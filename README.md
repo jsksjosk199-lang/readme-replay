@@ -2,7 +2,7 @@
 
 **Does your README work from a clean checkout?**
 
-Readme Replay runs a quickstart fence from each of two Git commits. It reports the source lines, actual exit codes, and whether both runs printed the success text you expected.
+Paste a GitHub line link to a quickstart and replay that example at two Git commits. Readme Replay reports the source lines, actual exit codes, and whether each run printed the success text you expected.
 
 [简体中文](README.zh-CN.md) · [Watch the 17-second replay](https://jsksjosk199-lang.github.io/readme-replay/) · [Single-file demo](#single-file-demo) · [Public CI results](https://github.com/jsksjosk199-lang/readme-replay/actions/workflows/replay.yml) · [GitHub Actions setup](docs/github-actions.md)
 
@@ -19,18 +19,18 @@ npx skills add jsksjosk199-lang/readme-replay --skill readme-replay
 GitHub CLI 2.90+ also supports installing a pinned release into the current Codex project.
 
 ```sh
-gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.4.0 --agent codex --scope project
+gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.5.0 --agent codex --scope project
 ```
 
-Open a Git repository in an agent that supports Agent Skills and ask:
+Open a Git repository in an agent that supports Agent Skills and try this prompt.
 
-> Use readme-replay to check the “Quick start” in README.md at the last release tag and HEAD. Expect stdout to contain `total=3`. Report whether the example itself changed and where the failing revision stopped.
+> Use readme-replay to check the example at `README.md:60` at HEAD and the last release tag. Expect stdout to contain `total=3`. Show the source lines and the outcome at each commit.
 
-Use the expected text from **your** example. The skill runs reviewed Bash and PowerShell fences from trusted local projects. Bash also handles terminal transcripts with `$ ` prompts. It needs Git 2.31+, Python 3.10+, and Bash or PowerShell 7.4+. On Windows use Git Bash for Bash fences and transcripts.
+Use your own README line or paste its GitHub permalink. Replace `total=3` with the success text for that command. The skill runs reviewed Bash and PowerShell fences from trusted local projects. Bash also handles terminal transcripts with `$ ` prompts. It needs Git 2.31+, Python 3.10+, and Bash or PowerShell 7.4+. On Windows use Git Bash for Bash fences and transcripts.
 
 ## Single-file demo
 
-Download [readme-replay.pyz](https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.4.0/readme-replay.pyz), then run this in the download folder. The offline demo uses the Python, Git and shell prerequisites above.
+Download [readme-replay.pyz](https://github.com/jsksjosk199-lang/readme-replay/releases/latest/download/readme-replay.pyz), then run this in the download folder. The offline demo uses the Python, Git and shell prerequisites above.
 
 ```sh
 python readme-replay.pyz demo
@@ -40,7 +40,7 @@ Use `python3` if needed. The same download accepts `inspect` and `run` for a tru
 
 ## Run the demo
 
-Clone the repository or download and extract the [source ZIP](https://github.com/jsksjosk199-lang/readme-replay/archive/refs/tags/v0.4.0.zip), then run this in the project directory.
+Clone the repository or download and extract the [source ZIP](https://github.com/jsksjosk199-lang/readme-replay/archive/refs/tags/v0.5.0.zip), then run this in the project directory.
 
 ```sh
 python examples/demo.py
@@ -53,11 +53,11 @@ The [Bash Handbook arithmetic check](docs/field-test.md#an-unchanged-example-mov
 ## Run without an agent
 
 ```text
-python skills/readme-replay/scripts/replay.py inspect --repo PROJECT --base OLD_REF --ref NEW_REF --heading "Quick start" --save-review replay-review.json
+python skills/readme-replay/scripts/replay.py inspect --repo PROJECT --base OLD_REF --ref NEW_REF --line 60 --save-review replay-review.json
 python skills/readme-replay/scripts/replay.py run --repo PROJECT --review replay-review.json --expect "EXPECTED_TEXT"
 ```
 
-Replace the uppercase placeholders. Review the command text in the saved JSON before running. Readme Replay reloads the pinned commits from Git and verifies that both command previews and their digests match. For a single commit, omit `--base`. Use `--doc docs/start.md` or `--block 2` with `inspect` to choose a different fence. Keep your review file local when it contains project commands you want to keep private. Explicit commit and digest flags remain available for scripts and CI.
+Replace the uppercase placeholders and use a line in the target fence. The baseline is matched by the same fence text and mode in the same document. If it changed or appears more than once, pass the reviewed baseline line with `--base-line`. For a single commit, omit `--base`. Use `--doc docs/start.md` for another document, or replace `--line` with `--heading "Quick start" --block 2` to select by heading. Review the commands in the JSON before running. The runner reloads the pinned commits and verifies both previews. Keep the review file local when it contains commands you want to keep private.
 
 | Report field | Interpretation |
 | --- | --- |

@@ -2,7 +2,7 @@
 
 **换一份干净的检出，你的 README 还能照着跑吗？**
 
-Readme Replay 从两个 Git 提交各自的 README 中取出选定的快速开始代码块，在独立的临时检出中运行，记录实际退出码、是否匹配预期输出，以及故障所在的文档行。
+贴出 README 的 GitHub 行链接，就能在两个 Git 提交中复跑这段示例。Readme Replay 在独立的临时检出中运行，给出两版的实际退出码、输出是否符合预期，以及故障所在的文档行。
 
 [English](README.md) · [看 17 秒实跑演示](https://jsksjosk199-lang.github.io/readme-replay/?lang=zh) · [单文件试跑](#单文件试跑) · [公开 CI](https://github.com/jsksjosk199-lang/readme-replay/actions/workflows/replay.yml) · [GitHub Actions 接入](docs/github-actions.md)
 
@@ -19,18 +19,18 @@ npx skills add jsksjosk199-lang/readme-replay --skill readme-replay
 也可以用 GitHub CLI 2.90+ 把指定版本装到当前 Codex 项目。
 
 ```sh
-gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.4.0 --agent codex --scope project
+gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.5.0 --agent codex --scope project
 ```
 
-在支持 Agent Skills 的工具中打开一个本地 Git 项目，然后说：
+在支持 Agent Skills 的工具中打开一个本地 Git 项目，可以这样说。
 
-> 用 readme-replay 检查上一个发布标签和 HEAD 中 README 的「Quick start」。预期 stdout 含有 `total=3`，请告诉我示例命令是否变化，以及旧版出错的位置。
+> 用 readme-replay 检查 HEAD 中 `README.md` 第 60 行的示例，并和上一个发布标签比较。预期标准输出包含 `total=3`。请给出两版的源文件行号和实际结果。
 
-把 `total=3` 换成你项目里可以观察到的成功输出。工具支持 Bash、PowerShell，以及带 `$ ` 提示符的 `console` 或 `shell-session` 终端示例。需要 Git 2.31+、Python 3.10+ 和 Bash 或 PowerShell 7.4+。Windows 的 Bash 和终端示例使用 Git Bash。
+换成自己的行号，也可以直接贴 GitHub 行链接。把 `total=3` 换成该命令的预期输出。旧版里有唯一相同的代码块时会自动匹配。示例改过或重复出现时，可以同时给出旧版的行号。工具支持 Bash、PowerShell，以及带 `$ ` 提示符的 `console` 或 `shell-session` 终端示例。需要 Git 2.31+、Python 3.10+ 和 Bash 或 PowerShell 7.4+。Windows 的 Bash 和终端示例使用 Git Bash。
 
 ## 单文件试跑
 
-下载 [readme-replay.pyz](https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.4.0/readme-replay.pyz)，在下载目录运行以下命令。试跑可以离线完成，需要上文列出的 Python、Git 和 Shell。
+下载 [readme-replay.pyz](https://github.com/jsksjosk199-lang/readme-replay/releases/latest/download/readme-replay.pyz)，在下载目录运行以下命令。试跑可以离线完成，需要上文列出的 Python、Git 和 Shell。
 
 ```sh
 python readme-replay.pyz demo
@@ -40,7 +40,7 @@ python readme-replay.pyz demo
 
 ## 试跑样例
 
-检出本仓库，或下载并解压[源码 ZIP](https://github.com/jsksjosk199-lang/readme-replay/archive/refs/tags/v0.4.0.zip)，然后在项目目录运行。
+检出本仓库，或下载并解压[源码 ZIP](https://github.com/jsksjosk199-lang/readme-replay/archive/refs/tags/v0.5.0.zip)，然后在项目目录运行。
 
 ```sh
 python examples/demo.py

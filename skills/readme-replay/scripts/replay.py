@@ -53,7 +53,23 @@ class ReplayError(Exception):
 
 
 REVIEW_FORMAT = "readme-replay/inspection-v1"
-REVIEW_OPTIONS = ("doc", "heading", "block", "ref", "base", "digest", "base_digest")
+LINE_REVIEW_FORMAT = "readme-replay/inspection-v2"
+REVIEW_OPTIONS = ("doc", "heading", "block", "line", "base_line", "ref", "base", "digest", "base_digest")
+
+
+@dataclass(frozen=True)
+class Heading:
+    level: int
+    title: str
+
+
+@dataclass(frozen=True)
+class ShellFence:
+    mode: str
+    first_line: int
+    last_line: int
+    body: str
+    closed: bool
 
 
 @dataclass(frozen=True)
@@ -123,10 +139,7 @@ def git(repo, *args, env=None):
     return result.stdout
 
 
-def select_fence(markdown, heading_name, block_number):
-    selected_level = None
-    headings_found = 0
-    blocks = []
+def scan_markdown(markdown):
     open_fence = None
     for line_number, raw_line in enumerate(markdown.split("\n"), 1):
         line = raw_line.removesuffix("\r")
@@ -134,7 +147,7 @@ def select_fence(markdown, heading_name, block_number):
             marker, indentation, mode, opener, body = open_fence
             if re.fullmatch(r" {0,3}" + re.escape(marker[0]) + r"{" + str(len(marker)) + r",}[ \t]*", line):
                 if mode:
-                    blocks.append((mode, opener + 1, line_number - 1, "\n".join(body) + "\n"))
+                    yield ShellFence(mode, opener + 1, line_number - 1, "\n".join(body) + "\n", True)
                 open_fence = None
             elif mode:
                 leading_spaces = len(line) - len(line.lstrip(" "))
@@ -146,37 +159,81 @@ def select_fence(markdown, heading_name, block_number):
             padding, marker, label = fence.groups()
             if marker[0] == "`" and "`" in label:
                 continue
-            mode = FENCE_MODES.get(label.strip().lower()) if selected_level is not None else None
+            mode = FENCE_MODES.get(label.strip().lower())
             open_fence = (marker, len(padding), mode, line_number, [])
             continue
 
         heading = HEADING.match(line)
         if heading:
             level, title = heading.groups()
-            if selected_level is not None and len(level) <= selected_level:
+            yield Heading(len(level), re.sub(r"[ \t]+#+$", "", title))
+    if open_fence and open_fence[2]:
+        _, _, mode, opener, body = open_fence
+        yield ShellFence(mode, opener + 1, line_number, "\n".join(body) + "\n", False)
+
+
+def select_fence(markdown, heading_name, block_number):
+    selected_level = None
+    headings_found = 0
+    blocks = []
+    for entry in scan_markdown(markdown):
+        if isinstance(entry, Heading):
+            if selected_level is not None and entry.level <= selected_level:
                 selected_level = None
-            if re.sub(r"[ \t]+#+$", "", title) == heading_name:
+            if entry.title == heading_name:
                 headings_found += 1
-                selected_level = len(level)
+                selected_level = entry.level
+        elif selected_level is not None:
+            blocks.append(entry)
 
     if headings_found != 1:
         raise ReplayError(f"Expected one ATX heading named {heading_name!r}, found {headings_found}.")
-    if open_fence and open_fence[2]:
+    if blocks and not blocks[-1].closed:
         raise ReplayError("The selected section contains an unclosed shell fence.")
     if block_number > len(blocks):
         raise ReplayError(f"Found {len(blocks)} supported shell fences under that heading. Check --block.")
-    selected = blocks[block_number - 1]
-    if not selected[3].strip():
-        raise ReplayError("The selected shell fence is empty.")
-    return selected
+    return blocks[block_number - 1]
 
 
-def load_snippet(repo, ref, doc, heading, block):
+def select_fence_at_line(markdown, line):
+    for entry in scan_markdown(markdown):
+        if not isinstance(entry, ShellFence):
+            continue
+        last = entry.last_line + int(entry.closed)
+        if entry.first_line - 1 <= line <= last:
+            if not entry.closed:
+                raise ReplayError(f"The shell fence at document line {line} is unclosed.")
+            return entry
+    raise ReplayError(f"No supported shell fence at document line {line}. Use a line inside the fenced example.")
+
+
+def find_matching_baseline(markdown, target):
+    matches = [
+        entry for entry in scan_markdown(markdown)
+        if isinstance(entry, ShellFence) and entry.closed and (entry.mode, entry.body) == (target.mode, target.body)
+    ]
+    if len(matches) == 1:
+        return matches[0]
+    if matches:
+        lines = ", ".join(str(entry.first_line) for entry in matches)
+        raise ReplayError(f"Multiple identical baseline fences at document lines {lines}. Pass --base-line to choose one.")
+    raise ReplayError("No identical baseline fence. Pass --base-line for a changed example.")
+
+
+def load_snippet(repo, ref, doc, heading, block, *, line=None, same_as=None):
     commit = git(repo, "rev-parse", "--verify", "--end-of-options", ref + "^{commit}").decode().strip()
     if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", commit):
         raise ReplayError("Git returned an unexpected commit ID.")
     markdown = git(repo, "show", f"{commit}:{doc}").decode("utf-8-sig")
-    snippet = Snippet(commit, *select_fence(markdown, heading, block))
+    if same_as is not None:
+        fence = find_matching_baseline(markdown, same_as)
+    elif line is not None:
+        fence = select_fence_at_line(markdown, line)
+    else:
+        fence = select_fence(markdown, heading, block)
+    if not fence.body.strip():
+        raise ReplayError("The selected shell fence is empty.")
+    snippet = Snippet(commit, fence.mode, fence.first_line, fence.last_line, fence.body)
     if snippet.mode == "console":
         if not snippet.commands:
             raise ReplayError("The selected console fence contains no lines starting with a '$ ' prompt.")
@@ -337,6 +394,8 @@ def parser_for_cli():
     parser.add_argument("--doc", help="repo-relative Markdown path (default: README.md)")
     parser.add_argument("--heading", help="exact ATX heading text (default: Quick start)")
     parser.add_argument("--block", type=int, help="1-based supported fence under the heading (default: 1)")
+    parser.add_argument("--line", type=int, help="1-based target document line inside or on a supported fence")
+    parser.add_argument("--base-line", type=int, help="1-based baseline fence line if it changed or occurs more than once")
     parser.add_argument("--ref", help="target ref (default: HEAD)")
     parser.add_argument("--base", help="optional baseline ref")
     parser.add_argument("--digest", help="reviewed target fence digest from inspect")
@@ -365,17 +424,25 @@ def read_review(path, args):
         raise ReplayError(f"Invalid inspection JSON on line {error.lineno}.") from error
     except (RecursionError, ValueError) as error:
         raise ReplayError("The inspection JSON exceeds supported nesting or number limits.") from error
-    if not isinstance(review, dict) or review.get("format") != REVIEW_FORMAT:
+    if not isinstance(review, dict) or review.get("format") not in (REVIEW_FORMAT, LINE_REVIEW_FORMAT):
         raise ReplayError("Expected a saved inspection. Generate one with inspect --save-review.")
     args.doc = review.get("document")
-    args.heading = review.get("heading")
-    args.block = review.get("block")
-    if not isinstance(args.doc, str) or not isinstance(args.heading, str) or type(args.block) is not int:
+    if not isinstance(args.doc, str):
         raise ReplayError("The saved inspection contains an invalid document selector.")
 
     runs = review.get("runs")
     if not isinstance(runs, dict) or set(runs) not in ({"target"}, {"base", "target"}):
         raise ReplayError("The saved inspection must include a target and may include a baseline.")
+    if review["format"] == LINE_REVIEW_FORMAT:
+        args.line = review.get("line")
+        args.base_line = review.get("base_line")
+        if type(args.line) is not int or ("base" in runs and type(args.base_line) is not int):
+            raise ReplayError("The saved inspection contains an invalid line selector.")
+    else:
+        args.heading = review.get("heading")
+        args.block = review.get("block")
+        if not isinstance(args.heading, str) or type(args.block) is not int:
+            raise ReplayError("The saved inspection contains an invalid heading selector.")
     for role, entry in runs.items():
         if not isinstance(entry, dict) or not isinstance(entry.get("snippet"), str):
             raise ReplayError(f"The {role} inspection is missing its preview.")
@@ -392,10 +459,11 @@ def read_review(path, args):
 def fill_selection(args):
     if args.doc is None:
         args.doc = "README.md"
-    if args.heading is None:
-        args.heading = "Quick start"
-    if args.block is None:
-        args.block = 1
+    if args.line is None:
+        if args.heading is None:
+            args.heading = "Quick start"
+        if args.block is None:
+            args.block = 1
     if args.ref is None:
         args.ref = "HEAD"
 
@@ -410,11 +478,15 @@ def main():
     try:
         reviewed = read_review(args.review, args) if args.review else None
         fill_selection(args)
+        if args.line is not None and (args.heading is not None or args.block is not None):
+            parser.error("--line cannot be combined with --heading or --block")
+        if args.base_line is not None and (args.line is None or not args.base):
+            parser.error("--base-line requires --line and --base")
         path = PurePosixPath(args.doc)
         if path.is_absolute() or ".." in path.parts or ":" in args.doc or "\\" in args.doc or not path.parts:
             parser.error("--doc must be a repository-relative path using forward slashes")
-        if args.block < 1 or args.timeout < 1:
-            parser.error("--block and --timeout must be positive")
+        if any(value is not None and value < 1 for value in (args.block, args.line, args.base_line, args.timeout)):
+            parser.error("--block, --line, --base-line and --timeout must be positive")
         if args.action == "run":
             if not args.digest or not args.expect or bool(args.base) != bool(args.base_digest):
                 parser.error("run requires --expect and either --review or pinned commits with digests")
@@ -424,17 +496,24 @@ def main():
 
         source = Path(args.repo).resolve()
         repo = Path(os.fsdecode(git(source, "rev-parse", "--path-format=absolute", "--show-toplevel").rstrip(b"\r\n")))
-        refs = {"target": args.ref}
+        target = load_snippet(repo, args.ref, path.as_posix(), args.heading, args.block, line=args.line)
+        snippets = {"target": target}
         if args.base:
-            refs = {"base": args.base, **refs}
-        snippets = {
-            role: load_snippet(repo, ref, path.as_posix(), args.heading, args.block) for role, ref in refs.items()
-        }
-        data = {"document": path.as_posix(), "heading": args.heading, "block": args.block}
+            same_as = target if args.line is not None and args.base_line is None else None
+            baseline = load_snippet(repo, args.base, path.as_posix(), args.heading, args.block,
+                                    line=args.base_line, same_as=same_as)
+            snippets = {"base": baseline, **snippets}
+        data = {"document": path.as_posix()}
+        if args.line is None:
+            data.update(heading=args.heading, block=args.block)
+        else:
+            data["line"] = args.line
+            if args.base:
+                data["base_line"] = args.base_line if args.base_line is not None else baseline.first_line
         if args.base:
-            data["same_fence"] = snippets["base"].digest == snippets["target"].digest
+            data["same_fence"] = baseline.digest == target.digest
         if args.action == "inspect":
-            data["format"] = REVIEW_FORMAT
+            data["format"] = REVIEW_FORMAT if args.line is None else LINE_REVIEW_FORMAT
             data["runs"] = {role: snippet.inspection() for role, snippet in snippets.items()}
             if args.save_review:
                 with args.save_review.open("x", encoding="utf-8", newline="\n") as output:
