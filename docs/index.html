@@ -3,12 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Watch Readme Replay verify an actual Bash Handbook fix in 17 seconds. Two Git commits, two exit codes of zero, and one wrong result.">
-<meta property="og:title" content="Readme Replay · A one-character README fix">
-<meta property="og:description" content="Both commands exited zero. One printed the wrong thing. Watch the actual two-commit replay.">
-<meta property="og:image" content="https://raw.githubusercontent.com/jsksjosk199-lang/readme-replay/v0.4.0/docs/replay-result.png">
+<meta name="description" content="Test README quickstart commands at two Git commits. See a real Bash Handbook fix and replay Bash or PowerShell examples before a release.">
+<meta property="og:title" content="Readme Replay · Test README quickstarts at two Git commits">
+<meta property="og:description" content="A real Bash Handbook example exited zero in both revisions. Watch how Readme Replay catches the wrong output.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jsksjosk199-lang.github.io/readme-replay/">
+<meta property="og:image" content="https://jsksjosk199-lang.github.io/readme-replay/bash-handbook-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="In Bash Handbook, echo now printed now. Adding a dollar sign made it print the current time.">
 <link rel="canonical" href="https://jsksjosk199-lang.github.io/readme-replay/">
-<title>Readme Replay · A one-character README fix</title>
+<title>Readme Replay · Test README quickstarts at two Git commits</title>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "Readme Replay",
+  "description": "Replay reviewed Bash or PowerShell README quickstarts at pinned Git commits and check the resulting stdout.",
+  "url": "https://jsksjosk199-lang.github.io/readme-replay/",
+  "codeRepository": "https://github.com/jsksjosk199-lang/readme-replay",
+  "license": "https://github.com/jsksjosk199-lang/readme-replay/blob/main/LICENSE",
+  "programmingLanguage": "Python"
+}
+</script>
 <style>
 :root{color-scheme:dark;--bg:#0d141f;--panel:#172433;--text:#f3f6fb;--soft:#acbcd2;--line:#34495c;--blue:#8ed7ff;--bad:#ffab91;--good:#a0ebc0}
 *{box-sizing:border-box}
@@ -38,6 +55,9 @@ h1,h2{font-size:5.2cqw;line-height:1.17;letter-spacing:-.035em;font-weight:750}
 .links{padding:0 .8rem .9rem;display:flex;gap:1rem;flex-wrap:wrap;font-size:.95rem}
 .links .primary{font-weight:700}
 .links .lang{margin-inline-start:auto}
+.case-notes{border-top:1px solid var(--line);padding:1.5rem .8rem 2rem;color:var(--soft);line-height:1.55;max-width:78ch}
+.case-notes h2{font-size:1.24rem;letter-spacing:normal;color:var(--text);margin-bottom:.65rem}
+.case-notes p+p{margin-top:.75rem}
 a{color:var(--blue)}
 [hidden]{display:none}
 @media(max-width:600px){
@@ -99,6 +119,11 @@ a{color:var(--blue)}
     <a class="lang" href="?lang=zh" hreflang="zh-CN">简体中文</a>
   </div>
 </div>
+<article class="case-notes" aria-labelledby="case-heading">
+  <h2 id="case-heading" data-zh="用两次 Git 提交验证 README 快速入门">Test a README quickstart before you release</h2>
+  <p data-zh="Readme Replay 是一个开源 Agent Skill 和 GitHub Action。它从干净检出中运行你审核过的 Bash 或 PowerShell 示例，报告每个提交的源文件行号、退出码和标准输出检查结果。">Readme Replay is an open-source Agent Skill and GitHub Action. It runs a reviewed Bash or PowerShell example from clean checkouts and reports the source lines, exit code and stdout check for each commit.</p>
+  <p><span data-zh="上面的案例来自 Bash Handbook。两个版本的退出码都是 0，旧版只打印 now，修复版本才输出时间。">The example above comes from Bash Handbook. Both versions exited zero. The old version printed the word <code>now</code>, and the fix printed the time.</span> <a href="https://github.com/jsksjosk199-lang/readme-replay/blob/main/docs/field-test.md#a-one-character-documentation-fix" data-zh="查看怎样复跑这个案例">Reproduce the check on the two public commits.</a></p>
+</article>
 <script>
 (() => {
   const root = document.getElementById("replay-demo");
