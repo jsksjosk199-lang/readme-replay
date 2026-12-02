@@ -21,6 +21,21 @@ Review the two fences in the inspection file, then replay them against the same 
 python skills/readme-replay/scripts/replay.py run --repo ../bash-handbook --review handbook-fix.review.json --expect ":"
 ```
 
+The same run with `--format markdown --github-repo denysdovhan/bash-handbook` produces the report below. Each link opens the example at its pinned commit.
+
+### Markdown report
+
+**Document** README.md
+
+**Host** Windows with Python 3.12.10
+
+The code block changed between commits.
+
+| Revision | Source lines | Result | Exit | Stdout matched | Failure line |
+| --- | --- | --- | ---: | --- | ---: |
+| Baseline `062889ca255970a2f6849c6e074f4a870c9aa1a7` | [297-301](https://github.com/denysdovhan/bash-handbook/blob/062889ca255970a2f6849c6e074f4a870c9aa1a7/README.md#L297-L301) | Expected output missing | 0 | No | n/a |
+| Target `e72abb55bc6ce219e43999416634b79af5cb91bf` | [297-301](https://github.com/denysdovhan/bash-handbook/blob/e72abb55bc6ce219e43999416634b79af5cb91bf/README.md#L297-L301) | Pass | 0 | Yes | n/a |
+
 ## An unchanged example moved to new lines
 
 The same arithmetic example passed on two commits of Bash Handbook. The documentation around it moved, and the report tracked the source line numbers independently. The check ran on Windows with Git Bash and required stdout to contain `9`.

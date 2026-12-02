@@ -19,7 +19,7 @@ npx skills add jsksjosk199-lang/readme-replay --skill readme-replay
 也可以用 GitHub CLI 2.90+ 把指定版本装到当前 Codex 项目。
 
 ```sh
-gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.5.0 --agent codex --scope project
+gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.6.0 --agent codex --scope project
 ```
 
 在支持 Agent Skills 的工具中打开一个本地 Git 项目，可以这样说。
@@ -40,7 +40,7 @@ python readme-replay.pyz demo
 
 ## 试跑样例
 
-检出本仓库，或下载并解压[源码 ZIP](https://github.com/jsksjosk199-lang/readme-replay/archive/refs/tags/v0.5.0.zip)，然后在项目目录运行。
+检出本仓库，或下载并解压[源码 ZIP](https://github.com/jsksjosk199-lang/readme-replay/archive/refs/tags/v0.6.0.zip)，然后在项目目录运行。
 
 ```sh
 python examples/demo.py
@@ -51,6 +51,8 @@ python examples/demo.py
 另一组 Bash Handbook 的算术示例在两个提交里行号不同，两次都通过。 [算术示例复跑记录](docs/field-test.md#an-unchanged-example-moved-to-new-lines)
 
 用自己的仓库时，可以用 `inspect --save-review replay-review.json` 保存待执行命令和对应提交，审核后把文件交给 `run --review replay-review.json`。运行前会重新从 Git 核对两份命令。 [完整命令示例](README.md#run-without-an-agent)
+
+需要把结果贴进 PR 时，给 `run` 加 `--format markdown`。指定包含提交的 `--github-repo OWNER/REPO` 后，可以从表格点到对应提交里的 README 原文。 [导出命令](README.md#share-the-result-in-a-pr) · [真实报告示例](docs/field-test.md#a-one-character-documentation-fix)
 
 执行前检查选中的代码块、依赖和副作用。终端示例会列出每一条待执行命令的文档行号。每条 `$ ` 命令需要在单行内写完，多行命令使用 Bash 代码块。每次测试从仓库根目录和临时 Home 开始，仍可访问本机文件和网络。 [命令行用法和报告字段](README.md#run-without-an-agent)
 

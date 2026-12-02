@@ -92,6 +92,20 @@ class LineSelectionTest(unittest.TestCase):
         self.assertEqual(result["runs"]["base"]["status"], "missing_expected_stdout")
         self.assertEqual(result["runs"]["target"]["status"], "pass")
 
+        markdown_args = ("run", "--review", str(review), "--format", "markdown")
+        markdown = self.cli(*markdown_args, "--github-repo", "owner/example", "--expect", "ready")
+        self.assertEqual(markdown.returncode, 0, markdown.stderr)
+        self.assertIn(f"/blob/{base}/README.md#L6", markdown.stdout)
+        self.assertIn("Expected output missing | 0 | No", markdown.stdout)
+        self.assertIn("Pass | 0 | Yes", markdown.stdout)
+        self.assertNotIn("ready", markdown.stdout)
+        failed = self.cli(*markdown_args, "--expect", "wrong")
+        self.assertEqual(failed.returncode, 1, failed.stderr)
+        self.assertEqual(failed.stdout.count("Expected output missing"), 2)
+        self.assertEqual(self.cli("inspect", "--format", "markdown").returncode, 2)
+        invalid = self.cli(*markdown_args, "--github-repo", "owner/..", "--expect", "ready")
+        self.assertEqual(invalid.returncode, 2)
+
     def test_saved_line_prevents_relocation_and_pins_target_when_branch_advances(self):
         marker = self.root / "baseline-ran"
         base = self.commit(f"printf old > {shlex.quote(marker.as_posix())}")

@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 from dataclasses import dataclass
+from urllib.parse import quote
 
 
 FENCE_MODES = {
@@ -23,6 +24,7 @@ FENCE_MODES = {
 }
 HEADING = re.compile(r"^ {0,3}(#{1,6})[ \t]+(.+?)\s*$")
 FENCE = re.compile(r"^( {0,3})(`{3,}|~{3,})(.*)$")
+GITHUB_REPO = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*/[A-Za-z0-9_.-]+")
 BASH_WRAPPER = """
 snippet_path=$1
 failure_path=$2
@@ -387,6 +389,39 @@ def execute(repo, snippet, executable, expected, timeout):
         }
 
 
+def markdown_report(data, github_repo):
+    labels = {
+        "pass": "Pass", "missing_expected_stdout": "Expected output missing",
+        "nonzero_exit": "Command failed", "timeout": "Timed out",
+    }
+    document = data["document"]
+    escaped = "".join(
+        char if char.isalnum() or char in "/._- " else f"&#{ord(char)};" for char in document
+    )
+    host = data["host"]
+    lines = ["## README replay", "", f"**Document** {escaped}", "",
+             f"**Host** {host['platform']} with Python {host['python']}"]
+    if "same_fence" in data:
+        lines.extend(["", "The code block is identical at both commits." if data["same_fence"]
+                      else "The code block changed between commits."])
+    lines.extend(["", "| Revision | Source lines | Result | Exit | Stdout matched | Failure line |",
+                  "| --- | --- | --- | ---: | --- | ---: |"])
+    for role, result in data["runs"].items():
+        commit = result["commit"]
+        first, last = result["lines"]
+        span = str(first) if first == last else f"{first}-{last}"
+        if github_repo:
+            anchor = f"L{first}" if first == last else f"L{first}-L{last}"
+            url = f"https://github.com/{github_repo}/blob/{commit}/{quote(document, safe='/')}#{anchor}"
+            span = f"[{span}]({url})"
+        exit_code = result["exit_code"] if result["exit_code"] is not None else "n/a"
+        matched = "Yes" if result["expected_stdout_matched"] else "No"
+        failure = result["failure_line"] or "n/a"
+        revision = "Baseline" if role == "base" else "Target"
+        lines.append(f"| {revision} `{commit}` | {span} | {labels[result['status']]} | {exit_code} | {matched} | {failure} |")
+    return "\n".join(lines)
+
+
 def parser_for_cli():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["inspect", "run"])
@@ -405,6 +440,8 @@ def parser_for_cli():
     parser.add_argument("--bash", help="explicit Bash executable, useful for Git Bash on Windows")
     parser.add_argument("--save-review", type=Path, help="save the inspection to a new local JSON file")
     parser.add_argument("--review", type=Path, help="run from a saved inspection after reviewing its commands")
+    parser.add_argument("--format", choices=("json", "markdown"), default="json", help="run report format (default: json)")
+    parser.add_argument("--github-repo", help="add pinned source links to Markdown using OWNER/REPO")
     return parser
 
 
@@ -475,6 +512,13 @@ def main():
         parser.error("--review is for run and supplies the document selector, commits, and digests")
     if args.save_review and args.action != "inspect":
         parser.error("--save-review is for inspect")
+    if args.format == "markdown" and args.action != "run":
+        parser.error("Markdown format is for run reports; inspect produces a JSON review")
+    if args.github_repo is not None:
+        if args.format != "markdown" or not GITHUB_REPO.fullmatch(args.github_repo):
+            parser.error("--github-repo requires --format markdown and a GitHub OWNER/REPO")
+        if args.github_repo.split("/", 1)[1] in {".", ".."}:
+            parser.error("--github-repo requires a GitHub OWNER/REPO")
     try:
         reviewed = read_review(args.review, args) if args.review else None
         fill_selection(args)
@@ -537,7 +581,11 @@ def main():
                 for role, snippet in snippets.items()
             }
             code = 0 if data["runs"]["target"]["status"] == "pass" else 1
-        print(json.dumps(data, ensure_ascii=True, indent=2))
+        if args.format == "markdown":
+            sys.stdout.reconfigure(encoding="utf-8")
+            print(markdown_report(data, args.github_repo))
+        else:
+            print(json.dumps(data, ensure_ascii=True, indent=2))
         return code
     except (ReplayError, OSError, UnicodeError, subprocess.TimeoutExpired) as error:
         print(f"readme-replay: {error}", file=sys.stderr)

@@ -19,7 +19,7 @@ npx skills add jsksjosk199-lang/readme-replay --skill readme-replay
 GitHub CLI 2.90+ also supports installing a pinned release into the current Codex project.
 
 ```sh
-gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.5.0 --agent codex --scope project
+gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.6.0 --agent codex --scope project
 ```
 
 Open a Git repository in an agent that supports Agent Skills and try this prompt.
@@ -40,7 +40,7 @@ Use `python3` if needed. The same download accepts `inspect` and `run` for a tru
 
 ## Run the demo
 
-Clone the repository or download and extract the [source ZIP](https://github.com/jsksjosk199-lang/readme-replay/archive/refs/tags/v0.5.0.zip), then run this in the project directory.
+Clone the repository or download and extract the [source ZIP](https://github.com/jsksjosk199-lang/readme-replay/archive/refs/tags/v0.6.0.zip), then run this in the project directory.
 
 ```sh
 python examples/demo.py
@@ -59,7 +59,15 @@ python skills/readme-replay/scripts/replay.py run --repo PROJECT --review replay
 
 Replace the uppercase placeholders and use a line in the target fence. The baseline is matched by the same fence text and mode in the same document. If it changed or appears more than once, pass the reviewed baseline line with `--base-line`. For a single commit, omit `--base`. Use `--doc docs/start.md` for another document, or replace `--line` with `--heading "Quick start" --block 2` to select by heading. Review the commands in the JSON before running. The runner reloads the pinned commits and verifies both previews. Keep the review file local when it contains commands you want to keep private.
 
-| Report field | Interpretation |
+### Share the result in a PR
+
+```text
+python skills/readme-replay/scripts/replay.py run --repo PROJECT --review replay-review.json --expect "EXPECTED_TEXT" --format markdown --github-repo OWNER/REPO > replay-report.md
+```
+
+Use the GitHub repository that contains both commits, or omit `--github-repo` for plain source line numbers. The table includes both results and their exit codes. It omits the command text, raw output, and expected text. [See the report from the Bash Handbook run](docs/field-test.md#a-one-character-documentation-fix).
+
+| JSON field | Interpretation |
 | --- | --- |
 | `same_fence` | Both fenced examples have the same mode and source text. |
 | `expected_stdout_matched` | Stdout contained the UTF-8 text passed to `--expect`. |
