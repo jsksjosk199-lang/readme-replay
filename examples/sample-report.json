@@ -1,0 +1,43 @@
+{
+  "document": "README.md",
+  "heading": "Quick start",
+  "block": 1,
+  "same_fence": true,
+  "host": {
+    "platform": "Windows",
+    "python": "3.12.10"
+  },
+  "expected_stdout_sha256": "4e235add0e3c1f6c9a399981e981fdfd04f33c472a451b4516bb6a569a9a4ef9",
+  "runs": {
+    "base": {
+      "commit": "771c87e28397ebde99b140e10ebe1084e2dfe5f9",
+      "shell": "pwsh",
+      "lines": [
+        6,
+        6
+      ],
+      "digest": "7342ae31e3cd94bc461f80cbe548b813267273c1171477d68c19425db689713a",
+      "status": "nonzero_exit",
+      "exit_code": 2,
+      "expected_stdout_matched": false,
+      "failure_line": 6,
+      "stdout_bytes": 0,
+      "stderr_bytes": 191
+    },
+    "target": {
+      "commit": "c14d8fdfd9852acbc5c5b718b5813ed485cfdbc2",
+      "shell": "pwsh",
+      "lines": [
+        6,
+        6
+      ],
+      "digest": "7342ae31e3cd94bc461f80cbe548b813267273c1171477d68c19425db689713a",
+      "status": "pass",
+      "exit_code": 0,
+      "expected_stdout_matched": true,
+      "failure_line": null,
+      "stdout_bytes": 9,
+      "stderr_bytes": 0
+    }
+  }
+}
