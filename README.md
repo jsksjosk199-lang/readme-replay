@@ -4,7 +4,7 @@
 
 Readme Replay runs a quickstart fence from each of two Git commits. It reports the source lines, actual exit codes, and whether both runs printed the success text you expected.
 
-[English](#try-it) · [简体中文](README.zh-CN.md) · [Sample report](examples/sample-report.json) · [GitHub Actions](docs/github-actions.md)
+[简体中文](README.zh-CN.md) · [Single-file demo](#single-file-demo) · [Sample report](examples/sample-report.json) · [Public CI results](https://github.com/jsksjosk199-lang/readme-replay/actions/workflows/replay.yml) · [GitHub Actions setup](docs/github-actions.md)
 
 ![Readme Replay demo. The same quickstart exits 2 on the old commit and passes on the fixed commit with expected output total=3.](docs/replay-result.png)
 
@@ -27,6 +27,16 @@ Open a Git repository in an agent that supports Agent Skills and ask:
 > Use readme-replay to check the “Quick start” in README.md at the last release tag and HEAD. Expect stdout to contain `total=3`. Report whether the example itself changed and where the failing revision stopped.
 
 Use the expected text from **your** example. The skill runs reviewed Bash and PowerShell fences from trusted local projects. Bash also handles terminal transcripts with `$ ` prompts. It needs Git 2.31+, Python 3.10+, and Bash or PowerShell 7.4+. On Windows use Git Bash for Bash fences and transcripts.
+
+## Single-file demo
+
+Download [readme-replay.pyz](https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.3.0/readme-replay.pyz), then run this in the download folder. The offline demo uses the Python, Git and shell prerequisites above.
+
+```sh
+python readme-replay.pyz demo
+```
+
+Use `python3` if needed. The same download accepts `inspect` and `run` for a trusted local project. See `python readme-replay.pyz inspect --help` for options. The [bundle builder](examples/build-demo-bundle.py) packages the source from the selected Git ref.
 
 ## Run the demo
 

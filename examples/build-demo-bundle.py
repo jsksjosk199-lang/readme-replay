@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""Build the single-file Readme Replay demo and CLI from a Git release."""
+
+import argparse
+from pathlib import Path
+import subprocess
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+
+ROOT = Path(__file__).resolve().parents[1]
+FILES = ("LICENSE", "examples/demo.py", "skills/readme-replay/scripts/replay.py")
+LAUNCHER = """import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+from zipfile import ZipFile
+
+if len(sys.argv) == 1 or sys.argv[1] in ("-h", "--help"):
+    print("Usage: python readme-replay.pyz demo | inspect [options] | run [options]")
+    print("Use inspect --help or run --help for replay options.")
+    raise SystemExit(0)
+
+command = sys.argv[1]
+if command not in ("demo", "inspect", "run"):
+    raise SystemExit("Choose demo, inspect, or run.")
+if command == "demo" and len(sys.argv) != 2:
+    raise SystemExit("The demo takes no arguments.")
+runner = "skills/readme-replay/scripts/replay.py"
+with tempfile.TemporaryDirectory(prefix="readme-replay-bundle-") as directory:
+    with ZipFile(sys.argv[0]) as archive:
+        for name in (runner, "examples/demo.py"):
+            path = Path(directory, name)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(archive.read(name))
+    entry = Path(directory, "examples/demo.py" if command == "demo" else runner)
+    args = [] if command == "demo" else sys.argv[1:]
+    result = subprocess.run([sys.executable, os.fspath(entry), *args], check=False)
+raise SystemExit(result.returncode)
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("ref", help="existing Git tag or commit to package")
+    parser.add_argument("output", type=Path, help="path for the new .pyz file")
+    args = parser.parse_args()
+    commit = subprocess.check_output(
+        ["git", "-C", str(ROOT), "rev-parse", "--verify", "--end-of-options", f"{args.ref}^{{commit}}"],
+        text=True,
+    ).strip()
+    payload = {
+        name: subprocess.check_output(["git", "-C", str(ROOT), "show", f"{commit}:{name}"])
+        for name in FILES
+    }
+    with ZipFile(args.output, "x") as archive:
+        for name, data in {"__main__.py": LAUNCHER.encode(), **payload}.items():
+            archive.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED, compresslevel=9)
+    print(f"Packaged {commit} in {args.output}")
+
+
+if __name__ == "__main__":
+    main()

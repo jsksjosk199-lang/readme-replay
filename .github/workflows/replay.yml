@@ -23,6 +23,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: python examples/demo.py
+      - name: Build the single-file demo
+        run: python examples/build-demo-bundle.py HEAD readme-replay.pyz
+      - name: Run the single-file demo
+        run: python readme-replay.pyz demo
       - name: Check both commits with the composite action
         id: checked
         if: github.event_name == 'push'
@@ -65,4 +69,11 @@ jobs:
           assert os.environ["REPLAY_FAILED_OUTCOME"] == "failure"
           assert failed["runs"]["target"]["status"] == "missing_expected_stdout"
           assert failed["runs"]["target"]["exit_code"] == 0
+
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write(f"## Readme Replay on {os.environ['RUNNER_OS']}\n\n")
+              summary.write("| Check | Observed result |\n| --- | --- |\n")
+              summary.write("| Same demo command at two commits | Exit 0 and stdout matched at both commits |\n")
+              summary.write("| Intentional missing-stdout check | Action failed as expected and returned JSON |\n")
+              summary.write("| Single-file demo | Bundled and replayed the example |\n")
           PY

@@ -4,7 +4,7 @@
 
 Readme Replay 从两个 Git 提交各自的 README 中取出选定的快速开始代码块，在独立的临时检出中运行，记录实际退出码、是否匹配预期输出，以及故障所在的文档行。
 
-[English](README.md) · [样例报告](examples/sample-report.json) · [GitHub Actions 接入](docs/github-actions.md)
+[English](README.md) · [单文件试跑](#单文件试跑) · [样例报告](examples/sample-report.json) · [公开 CI](https://github.com/jsksjosk199-lang/readme-replay/actions/workflows/replay.yml) · [GitHub Actions 接入](docs/github-actions.md)
 
 ![同一条快速开始命令在旧提交退出码为 2，修复后的提交通过，匹配预期输出 total=3。](docs/replay-result.png)
 
@@ -27,6 +27,16 @@ gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.3.0 --agent cod
 > 用 readme-replay 检查上一个发布标签和 HEAD 中 README 的「Quick start」。预期 stdout 含有 `total=3`，请告诉我示例命令是否变化，以及旧版出错的位置。
 
 把 `total=3` 换成你项目里可以观察到的成功输出。工具支持 Bash、PowerShell，以及带 `$ ` 提示符的 `console` 或 `shell-session` 终端示例。需要 Git 2.31+、Python 3.10+ 和 Bash 或 PowerShell 7.4+。Windows 的 Bash 和终端示例使用 Git Bash。
+
+## 单文件试跑
+
+下载 [readme-replay.pyz](https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.3.0/readme-replay.pyz)，在下载目录运行以下命令。试跑可以离线完成，需要上文列出的 Python、Git 和 Shell。
+
+```sh
+python readme-replay.pyz demo
+```
+
+也可用这个文件对可信的本地项目运行 `inspect` 和 `run`。用 `python readme-replay.pyz inspect --help` 查看参数。
 
 ## 试跑样例
 
