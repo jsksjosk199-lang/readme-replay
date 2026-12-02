@@ -4,7 +4,7 @@
 
 Readme Replay runs a quickstart fence from each of two Git commits. It reports the source lines, actual exit codes, and whether both runs printed the success text you expected.
 
-[English](#try-it) · [简体中文](README.zh-CN.md) · [Sample report](examples/sample-report.json)
+[English](#try-it) · [简体中文](README.zh-CN.md) · [Sample report](examples/sample-report.json) · [GitHub Actions](docs/github-actions.md)
 
 ![Readme Replay demo. The same quickstart exits 2 on the old commit and passes on the fixed commit with expected output total=3.](docs/replay-result.png)
 
@@ -17,7 +17,7 @@ npx skills add jsksjosk199-lang/readme-replay --skill readme-replay
 GitHub CLI 2.90+ also supports installing a pinned release into the current Codex project.
 
 ```sh
-gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.2.0 --agent codex --scope project
+gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.3.0 --agent codex --scope project
 ```
 
 Open a Git repository in an agent that supports Agent Skills and ask:
@@ -28,7 +28,7 @@ Use the expected text from **your** example. The skill runs reviewed Bash and Po
 
 ## Run the demo
 
-Clone the repository or download and extract the [source ZIP](https://github.com/jsksjosk199-lang/readme-replay/archive/refs/tags/v0.2.0.zip), then run this in the project directory.
+Clone the repository or download and extract the [source ZIP](https://github.com/jsksjosk199-lang/readme-replay/archive/refs/tags/v0.3.0.zip), then run this in the project directory.
 
 ```sh
 python examples/demo.py

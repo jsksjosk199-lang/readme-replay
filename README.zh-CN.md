@@ -4,7 +4,7 @@
 
 Readme Replay 从两个 Git 提交各自的 README 中取出选定的快速开始代码块，在独立的临时检出中运行，记录实际退出码、是否匹配预期输出，以及故障所在的文档行。
 
-[English](README.md) · [样例报告](examples/sample-report.json)
+[English](README.md) · [样例报告](examples/sample-report.json) · [GitHub Actions 接入](docs/github-actions.md)
 
 ![同一条快速开始命令在旧提交退出码为 2，修复后的提交通过，匹配预期输出 total=3。](docs/replay-result.png)
 
@@ -17,7 +17,7 @@ npx skills add jsksjosk199-lang/readme-replay --skill readme-replay
 也可以用 GitHub CLI 2.90+ 把指定版本装到当前 Codex 项目。
 
 ```sh
-gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.2.0 --agent codex --scope project
+gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.3.0 --agent codex --scope project
 ```
 
 在支持 Agent Skills 的工具中打开一个本地 Git 项目，然后说：
@@ -28,7 +28,7 @@ gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.2.0 --agent cod
 
 ## 试跑样例
 
-检出本仓库，或下载并解压[源码 ZIP](https://github.com/jsksjosk199-lang/readme-replay/archive/refs/tags/v0.2.0.zip)，然后在项目目录运行。
+检出本仓库，或下载并解压[源码 ZIP](https://github.com/jsksjosk199-lang/readme-replay/archive/refs/tags/v0.3.0.zip)，然后在项目目录运行。
 
 ```sh
 python examples/demo.py

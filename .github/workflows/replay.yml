@@ -18,7 +18,51 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - run: python examples/demo.py
+      - name: Check both commits with the composite action
+        id: checked
+        if: github.event_name == 'push'
+        uses: ./
+        with:
+          base: d407f37cce81e03bddafbf4e286dc45ea203b4ce
+          base-digest: 11f725760f53d3d2fb576f32f81a8d5cfc52da4f99e9d94af46c037142d50e01
+          ref: ${{ github.sha }}
+          digest: 11f725760f53d3d2fb576f32f81a8d5cfc52da4f99e9d94af46c037142d50e01
+          heading: Run the demo
+          expect: '"target": {'
+      - name: Check that a failed stdout expectation fails the step
+        id: failed
+        if: github.event_name == 'push'
+        continue-on-error: true
+        uses: ./
+        with:
+          ref: ${{ github.sha }}
+          digest: 11f725760f53d3d2fb576f32f81a8d5cfc52da4f99e9d94af46c037142d50e01
+          heading: Run the demo
+          expect: READMEREPLAY_TEST_NEVER_PRINTED
+      - name: Verify Action outputs
+        if: github.event_name == 'push'
+        shell: bash
+        env:
+          REPLAY_CHECKED: ${{ steps.checked.outputs.report }}
+          REPLAY_FAILED: ${{ steps.failed.outputs.report }}
+          REPLAY_FAILED_OUTCOME: ${{ steps.failed.outcome }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+
+          checked = json.loads(os.environ["REPLAY_CHECKED"])
+          assert checked["same_fence"] is True
+          assert checked["runs"]["base"]["status"] == "pass"
+          assert checked["runs"]["target"]["status"] == "pass"
+
+          failed = json.loads(os.environ["REPLAY_FAILED"])
+          assert os.environ["REPLAY_FAILED_OUTCOME"] == "failure"
+          assert failed["runs"]["target"]["status"] == "missing_expected_stdout"
+          assert failed["runs"]["target"]["exit_code"] == 0
+          PY

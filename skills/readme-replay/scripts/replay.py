@@ -190,8 +190,14 @@ def resolve_shell(shell, override):
             executable = shutil.which(override)
         elif os.name == "nt":
             git_executable = shutil.which("git")
-            candidate = Path(git_executable).parent.parent / "bin" / "bash.exe" if git_executable else None
-            executable = str(candidate) if candidate and candidate.is_file() else None
+            executable = None
+            if git_executable:
+                git_root = Path(git_executable).parent.parent
+                if git_root.name.lower() in {"mingw32", "mingw64", "ucrt64", "clangarm64", "usr"}:
+                    git_root = git_root.parent
+                candidate = git_root / "bin" / "bash.exe"
+                if candidate.is_file():
+                    executable = str(candidate)
         else:
             executable = shutil.which("bash")
         if executable:

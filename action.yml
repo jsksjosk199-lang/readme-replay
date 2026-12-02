@@ -1,0 +1,89 @@
+name: Readme Replay Quickstart Check
+description: Replays a reviewed README quickstart at pinned Git commits and checks its output.
+branding:
+  icon: terminal
+  color: blue
+
+inputs:
+  ref:
+    description: Full target commit ID from replay.py inspect
+    required: true
+  digest:
+    description: Reviewed target fence digest from replay.py inspect
+    required: true
+  expect:
+    description: Literal public UTF-8 text required in stdout
+    required: true
+  base:
+    description: Optional full baseline commit ID from replay.py inspect
+    required: false
+  base-digest:
+    description: Reviewed baseline fence digest, required when base is set
+    required: false
+  repository:
+    description: Path to the checked-out repository relative to the workspace
+    required: false
+    default: "."
+  doc:
+    description: Repository-relative Markdown path
+    required: false
+    default: README.md
+  heading:
+    description: Exact heading text
+    required: false
+    default: Quick start
+  block:
+    description: One-based supported code fence under the heading
+    required: false
+    default: "1"
+  timeout:
+    description: Per-fence timeout in seconds
+    required: false
+    default: "60"
+
+outputs:
+  report:
+    description: Compact JSON report when a replay result is available
+    value: ${{ steps.replay.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - name: Replay the reviewed quickstart
+      id: replay
+      shell: bash
+      working-directory: ${{ github.workspace }}
+      env:
+        REPLAY_TOOL: ${{ github.action_path }}/skills/readme-replay/scripts/replay.py
+        REPLAY_REF: ${{ inputs.ref }}
+        REPLAY_DIGEST: ${{ inputs.digest }}
+        REPLAY_EXPECT: ${{ inputs.expect }}
+        REPLAY_BASE: ${{ inputs.base }}
+        REPLAY_BASE_DIGEST: ${{ inputs.base-digest }}
+        REPLAY_REPOSITORY: ${{ inputs.repository }}
+        REPLAY_DOC: ${{ inputs.doc }}
+        REPLAY_HEADING: ${{ inputs.heading }}
+        REPLAY_BLOCK: ${{ inputs.block }}
+        REPLAY_TIMEOUT: ${{ inputs.timeout }}
+      run: |
+        args=(
+          "--repo=$REPLAY_REPOSITORY"
+          "--ref=$REPLAY_REF"
+          "--digest=$REPLAY_DIGEST"
+          "--expect=$REPLAY_EXPECT"
+          "--doc=$REPLAY_DOC"
+          "--heading=$REPLAY_HEADING"
+          "--block=$REPLAY_BLOCK"
+          "--timeout=$REPLAY_TIMEOUT"
+        )
+        if [[ -n "$REPLAY_BASE" || -n "$REPLAY_BASE_DIGEST" ]]; then
+          args+=("--base=$REPLAY_BASE" "--base-digest=$REPLAY_BASE_DIGEST")
+        fi
+        status=0
+        report="$(python "$REPLAY_TOOL" run "${args[@]}")" || status=$?
+        if [[ -n "$report" ]]; then
+          compact="$(python -c 'import json, sys; print(json.dumps(json.load(sys.stdin), separators=(",", ":")))' <<< "$report")"
+          printf 'report=%s\n' "$compact" >> "$GITHUB_OUTPUT"
+          printf '%s\n' "$report"
+        fi
+        exit "$status"
