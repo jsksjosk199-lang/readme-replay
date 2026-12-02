@@ -14,15 +14,21 @@ Readme Replay 从两个 Git 提交各自的 README 中取出选定的快速开�
 npx skills add jsksjosk199-lang/readme-replay --skill readme-replay
 ```
 
+也可以用 GitHub CLI 2.90+ 把指定版本装到当前 Codex 项目。
+
+```sh
+gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.2.0 --agent codex --scope project
+```
+
 在支持 Agent Skills 的工具中打开一个本地 Git 项目，然后说：
 
 > 用 readme-replay 检查上一个发布标签和 HEAD 中 README 的「Quick start」。预期 stdout 含有 `total=3`，请告诉我示例命令是否变化，以及旧版出错的位置。
 
-把 `total=3` 换成你项目里可以观察到的成功输出。需要 Git 2.31+、Python 3.10+ 和 Bash 或 PowerShell 7.4+。Windows 的 Bash 代码块使用 Git Bash。
+把 `total=3` 换成你项目里可以观察到的成功输出。工具支持 Bash、PowerShell，以及带 `$ ` 提示符的 `console` 或 `shell-session` 终端示例。需要 Git 2.31+、Python 3.10+ 和 Bash 或 PowerShell 7.4+。Windows 的 Bash 和终端示例使用 Git Bash。
 
 ## 试跑样例
 
-检出本仓库后运行：
+检出本仓库，或下载并解压[源码 ZIP](https://github.com/jsksjosk199-lang/readme-replay/archive/refs/tags/v0.2.0.zip)，然后在项目目录运行。
 
 ```sh
 python examples/demo.py
@@ -30,6 +36,8 @@ python examples/demo.py
 
 如果本机用 `python3` 启动 Python，请替换命令里的 `python`。脚本会创建一个临时的小项目。旧提交不支持文档里的参数，修复后的提交支持。样例以同一个代码块分别运行，验证旧版报错、新版命中 `total=3`。完成后自动清理临时目录。
 
-执行前检查选中的代码块、依赖和副作用。每次测试从仓库根目录和临时 Home 开始，仍可访问本机文件和网络。适合可信本地项目中可以独立结束的 Bash 或 PowerShell 示例。命令行用法和报告字段见英文说明。 [查看英文说明](README.md#run-without-an-agent)
+我也用 Bash Handbook 的两个公开提交跑了相同的文档示例。虽然代码块的行号变了，两次都通过。 [真实仓库复跑记录](docs/field-test.md)
+
+执行前检查选中的代码块、依赖和副作用。终端示例会列出每一条待执行命令的文档行号。每条 `$ ` 命令需要在单行内写完，多行命令使用 Bash 代码块。每次测试从仓库根目录和临时 Home 开始，仍可访问本机文件和网络。 [命令行用法和报告字段](README.md#run-without-an-agent)
 
 开源许可为 [MIT](LICENSE)。

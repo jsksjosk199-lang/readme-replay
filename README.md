@@ -14,21 +14,29 @@ Readme Replay runs a quickstart fence from each of two Git commits. It reports t
 npx skills add jsksjosk199-lang/readme-replay --skill readme-replay
 ```
 
+GitHub CLI 2.90+ also supports installing a pinned release into the current Codex project.
+
+```sh
+gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.2.0 --agent codex --scope project
+```
+
 Open a Git repository in an agent that supports Agent Skills and ask:
 
 > Use readme-replay to check the “Quick start” in README.md at the last release tag and HEAD. Expect stdout to contain `total=3`. Report whether the example itself changed and where the failing revision stopped.
 
-Use the expected text from **your** example. The skill runs reviewed Bash or PowerShell fences from trusted local projects. It needs Git 2.31+, Python 3.10+, and Bash or PowerShell 7.4+. On Windows use Git Bash for Bash fences.
+Use the expected text from **your** example. The skill runs reviewed Bash and PowerShell fences from trusted local projects. Bash also handles terminal transcripts with `$ ` prompts. It needs Git 2.31+, Python 3.10+, and Bash or PowerShell 7.4+. On Windows use Git Bash for Bash fences and transcripts.
 
 ## Run the demo
 
-In a clone of this repository, run:
+Clone the repository or download and extract the [source ZIP](https://github.com/jsksjosk199-lang/readme-replay/archive/refs/tags/v0.2.0.zip), then run this in the project directory.
 
 ```sh
 python examples/demo.py
 ```
 
-Use `python3` if that is your Python launcher. The demo creates a tiny local repository called Tally. The first commit rejects the documented `--format compact` flag. The second adds support. Both use the same quickstart, and the replay verifies that the second emits `total=3` and exits zero. The demo creates and cleans up its own files and needs no network after cloning.
+Use `python3` if that is your Python launcher. The demo creates a tiny local repository called Tally. The first commit rejects the documented `--format compact` flag. The second adds support. Both use the same quickstart, and the replay verifies that the second emits `total=3` and exits zero. The demo runs offline and cleans up its own files.
+
+The [Bash Handbook field check](docs/field-test.md) shows the same example passing on two public commits even though its source lines moved.
 
 ## Run without an agent
 
@@ -41,7 +49,7 @@ Replace the uppercase placeholders. Review the inspected fences, then pass their
 
 | Report field | Interpretation |
 | --- | --- |
-| `same_fence` | Both fenced examples have the same shell and command text. |
+| `same_fence` | Both fenced examples have the same mode and source text. |
 | `expected_stdout_matched` | Stdout contained the UTF-8 text passed to `--expect`. |
 | `failure_line` | Source line for a shell error when the shell supplies one. |
 | `status` | `pass`, `nonzero_exit`, `missing_expected_stdout`, or `timeout`. |
@@ -50,7 +58,8 @@ The CLI exits 0 when the target passes, 1 when the target fails its check, and 2
 
 ## Scope
 
-- A single standalone shell fence under a unique Markdown heading. Supported fence labels are `bash`, `sh`, `shell`, `powershell` and `pwsh`. On Windows the demo prefers native PowerShell when installed.
+- A single standalone fence under a unique Markdown heading. Supported script labels are `bash`, `sh`, `shell`, `powershell` and `pwsh`. On Windows the demo prefers native PowerShell when installed.
+- In `console` and `shell-session` fences, inspect lists each `$ ` prompt and its line number. The runner executes the reviewed commands in Bash. Documented output rows provide context and the runner checks actual stdout. Put multiline commands in a Bash fence.
 - Bash uses `errexit` and `pipefail`. PowerShell treats ordinary errors and nonzero native exits as terminating.
 - Each run starts at the repository root in a fresh local checkout with a temporary home directory and the host's tools. The host files and network remain accessible. Review the fence and the project before running it.
 - Use self-contained, finite examples. Cloud credentials, background services, privileged setup and full platform coverage require separate verification.

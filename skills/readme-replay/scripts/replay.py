@@ -16,9 +16,10 @@ import tempfile
 from dataclasses import dataclass
 
 
-SHELLS = {
+FENCE_MODES = {
     "bash": "bash", "sh": "bash", "shell": "bash",
     "powershell": "pwsh", "pwsh": "pwsh",
+    "console": "console", "shell-session": "console",
 }
 HEADING = re.compile(r"^ {0,3}(#{1,6})[ \t]+(.+?)\s*$")
 FENCE = re.compile(r"^( {0,3})(`{3,}|~{3,})(.*)$")
@@ -54,22 +55,47 @@ class ReplayError(Exception):
 @dataclass(frozen=True)
 class Snippet:
     commit: str
-    shell: str
+    mode: str
     first_line: int
     last_line: int
     body: str
 
     @property
+    def shell(self):
+        return "bash" if self.mode == "console" else self.mode
+
+    @property
+    def commands(self):
+        return {
+            self.first_line + offset: line[2:]
+            for offset, line in enumerate(self.body.split("\n"))
+            if line.startswith("$ ")
+        }
+
+    @property
+    def script(self):
+        if self.mode != "console":
+            return self.body
+        commands = self.commands
+        return "".join(f"{commands.get(line, '')}\n" for line in range(self.first_line, self.last_line + 1))
+
+    @property
     def digest(self):
-        return hashlib.sha256((self.shell + "\n" + self.body).encode()).hexdigest()
+        canonical = self.mode + "\n" + self.body
+        if self.mode == "console":
+            canonical += "\n" + self.script
+        return hashlib.sha256(canonical.encode()).hexdigest()
 
     def evidence(self):
-        return {
+        result = {
             "commit": self.commit,
             "shell": self.shell,
             "lines": [self.first_line, self.last_line],
             "digest": self.digest,
         }
+        if self.mode == "console":
+            result["fence_mode"] = "console"
+        return result
 
 
 def git(repo, *args, env=None):
@@ -92,12 +118,12 @@ def select_fence(markdown, heading_name, block_number):
     for line_number, raw_line in enumerate(markdown.split("\n"), 1):
         line = raw_line.removesuffix("\r")
         if open_fence:
-            marker, indentation, shell, opener, body = open_fence
+            marker, indentation, mode, opener, body = open_fence
             if re.fullmatch(r" {0,3}" + re.escape(marker[0]) + r"{" + str(len(marker)) + r",}[ \t]*", line):
-                if shell:
-                    blocks.append((shell, opener + 1, line_number - 1, "\n".join(body) + "\n"))
+                if mode:
+                    blocks.append((mode, opener + 1, line_number - 1, "\n".join(body) + "\n"))
                 open_fence = None
-            elif shell:
+            elif mode:
                 leading_spaces = len(line) - len(line.lstrip(" "))
                 body.append(line[min(indentation, leading_spaces):])
             continue
@@ -107,8 +133,8 @@ def select_fence(markdown, heading_name, block_number):
             padding, marker, label = fence.groups()
             if marker[0] == "`" and "`" in label:
                 continue
-            shell = SHELLS.get(label.strip().lower()) if selected_level is not None else None
-            open_fence = (marker, len(padding), shell, line_number, [])
+            mode = FENCE_MODES.get(label.strip().lower()) if selected_level is not None else None
+            open_fence = (marker, len(padding), mode, line_number, [])
             continue
 
         heading = HEADING.match(line)
@@ -137,7 +163,15 @@ def load_snippet(repo, ref, doc, heading, block):
     if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", commit):
         raise ReplayError("Git returned an unexpected commit ID.")
     markdown = git(repo, "show", f"{commit}:{doc}").decode("utf-8-sig")
-    return Snippet(commit, *select_fence(markdown, heading, block))
+    snippet = Snippet(commit, *select_fence(markdown, heading, block))
+    if snippet.mode == "console":
+        if not snippet.commands:
+            raise ReplayError("The selected console fence contains no lines starting with a '$ ' prompt.")
+        if any(line == ">" or line.startswith("> ") for line in snippet.body.split("\n")):
+            raise ReplayError("Console continuation prompts are unsupported. Select a Bash code fence for multiline commands.")
+        if any(not command.strip() or command.rstrip().endswith("\\") for command in snippet.commands.values()):
+            raise ReplayError("Each '$ ' prompt must contain one complete Bash command line.")
+    return snippet
 
 
 def clean_env(folder):
@@ -191,6 +225,20 @@ def kill_process_tree(process):
     process.wait()
 
 
+def check_console_commands(repo, snippet, executable):
+    if snippet.mode != "console":
+        return
+    with tempfile.TemporaryDirectory(prefix="readme-replay-syntax-") as home:
+        for line, command in snippet.commands.items():
+            result = subprocess.run(
+                [executable, "--noprofile", "--norc", "-n", "-c", command],
+                cwd=repo, env=clean_env(home), stdin=subprocess.DEVNULL, capture_output=True,
+                timeout=10, check=False,
+            )
+            if result.returncode or result.stderr:
+                raise ReplayError(f"Console command on document line {line} must be syntactically complete on that line.")
+
+
 def execute(repo, snippet, executable, expected, timeout):
     with tempfile.TemporaryDirectory(prefix="readme-replay-") as directory:
         temp = Path(directory)
@@ -216,7 +264,7 @@ def execute(repo, snippet, executable, expected, timeout):
             preamble = PWSH_PREAMBLE
             env["README_REPLAY_FAILURE"] = str(failure)
             invocation = [executable, "-NoProfile", "-NonInteractive", "-File", str(source)]
-        source.write_text(preamble + snippet.body, encoding="utf-8", newline="\n")
+        source.write_text(preamble + snippet.script, encoding="utf-8", newline="\n")
 
         timed_out = False
         with tempfile.TemporaryFile() as stdout, tempfile.TemporaryFile() as stderr:
@@ -308,7 +356,12 @@ def main():
         if args.base:
             data["same_fence"] = snippets["base"].digest == snippets["target"].digest
         if args.action == "inspect":
-            data["runs"] = {role: {**snippet.evidence(), "snippet": snippet.body} for role, snippet in snippets.items()}
+            data["runs"] = {
+                role: {
+                    **snippet.evidence(), "snippet": snippet.body,
+                    **({"commands": snippet.commands} if snippet.mode == "console" else {}),
+                } for role, snippet in snippets.items()
+            }
             code = 0
         else:
             approved = {"target": args.digest, "base": args.base_digest}
@@ -316,6 +369,8 @@ def main():
                 if snippet.digest != approved[role]:
                     raise ReplayError(f"The {role} digest does not match. Inspect both fences before running.")
             executables = {shell: resolve_shell(shell, args.bash) for shell in sorted({s.shell for s in snippets.values()})}
+            for snippet in snippets.values():
+                check_console_commands(repo, snippet, executables[snippet.shell])
             data["host"] = {"platform": platform.system(), "python": platform.python_version()}
             data["expected_stdout_sha256"] = hashlib.sha256(args.expect.encode()).hexdigest()
             data["runs"] = {

@@ -1,6 +1,6 @@
 ---
 name: readme-replay
-description: Verify a README or docs quickstart by executing its selected Bash or PowerShell fence in clean local checkouts at pinned Git commits. Use for broken install examples, before-and-after documentation checks, and release or PR evidence tied to an exact code block.
+description: Verify a README or docs quickstart by replaying a Bash, PowerShell, or console code fence in clean local checkouts at pinned Git commits. Use for broken install examples, before-and-after documentation checks, and release or PR evidence tied to an exact code block.
 license: MIT
 ---
 
@@ -10,8 +10,8 @@ Run one reviewed code fence against committed files. Use two revisions when the 
 
 Requires Git 2.31+, Python 3.10+, and Bash or PowerShell 7.4+. On Windows, use Git Bash for Bash fences.
 
-1. Identify the repo, documentation path, exact ATX heading (such as `Quick start`), and the ordinal of the supported Bash or PowerShell fence under it. Identify one observable success message already implied by the example. Choose the baseline from the user's reference or explain its provenance.
-2. Inspect before execution. Inspect prints the source, line span, commit ID, and digest for each revision. Confirm the selected commands, working directory, prerequisites, and effects. Execute trusted examples within the user's requested scope. Flag examples needing a secret, persistent service, privileged operation, or publication and explain what evidence is available locally.
+1. Identify the repo, documentation path, exact ATX heading (such as `Quick start`), and the ordinal of the supported fence under it. Identify one observable success message already implied by the example. Choose the baseline from the user's reference or explain its provenance.
+2. Inspect before execution. Inspect prints the source, line span, commit ID, and digest for each revision. For `console` and `shell-session`, inspect lists the commands taken from lines beginning with `$ `. Those commands must be complete on one line. Confirm the selected commands, working directory, prerequisites, and effects. Execute trusted examples within the user's requested scope. Flag examples needing a secret, persistent service, privileged operation, or publication and explain what evidence is available locally.
 3. Replay with the full commit IDs and digests from inspect. Set a literal stdout substring for success. Use the same expectation on both revisions. Both checkouts start at the repository root with transient home and temp directories. The host filesystem and network remain available to the reviewed commands.
 4. Report the per-revision status, commit, source line or span, and whether the fence itself changed. If a command exited successfully without the expected text, report the unmet expectation. If a failure line is absent, report the fenced span. Save the JSON when a PR or release needs reproducible evidence. Limit the conclusion to the selected fence and host. Make doc edits only within the requested scope.
 

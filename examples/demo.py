@@ -16,7 +16,7 @@ README = """# Tally
 ## Quick start
 
 ```{fence}
-{python} tally.py --format compact
+{python} tally.py --format compact{transcript}
 ```
 """
 PROGRAM = """import argparse
@@ -45,9 +45,13 @@ def main():
     # Quote the interpreter's full path so the demo uses the very Python that started it.
     if sys.platform == "win32" and shutil.which("pwsh"):
         executable = sys.executable.replace("'", "''")
-        command = {"fence": "pwsh", "python": f"& '{executable}'"}
+        command = {"fence": "pwsh", "python": f"& '{executable}'", "transcript": ""}
     else:
-        command = {"fence": "bash", "python": shlex.quote(Path(sys.executable).as_posix())}
+        command = {
+            "fence": "console",
+            "python": "$ " + shlex.quote(Path(sys.executable).as_posix()),
+            "transcript": "\ntotal=3",
+        }
     with tempfile.TemporaryDirectory(prefix="replay-demo-") as folder:
         repo = Path(folder)
         git(repo, "init", "--quiet")
@@ -73,6 +77,7 @@ def main():
         base_run, target_run = evidence["runs"]["base"], evidence["runs"]["target"]
         ok = (
             evidence["same_fence"] and base_run["exit_code"] == 2 and base_run["failure_line"] == 6
+            and not base_run["expected_stdout_matched"]
             and target_run["status"] == "pass" and target_run["expected_stdout_matched"]
         )
         return 0 if ok else 1
