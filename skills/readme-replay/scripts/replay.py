@@ -52,6 +52,10 @@ class ReplayError(Exception):
     pass
 
 
+REVIEW_FORMAT = "readme-replay/inspection-v1"
+REVIEW_OPTIONS = ("doc", "heading", "block", "ref", "base", "digest", "base_digest")
+
+
 @dataclass(frozen=True)
 class Snippet:
     commit: str
@@ -97,11 +101,20 @@ class Snippet:
             result["fence_mode"] = "console"
         return result
 
+    def inspection(self):
+        inspected = {**self.evidence(), "snippet": self.body}
+        if self.mode == "console":
+            inspected["commands"] = {str(line): command for line, command in self.commands.items()}
+        return inspected
+
 
 def git(repo, *args, env=None):
     if env is None:
         env = {key: value for key, value in os.environ.items() if not key.upper().startswith("GIT_")}
-    env = {**env, "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull, "GIT_TERMINAL_PROMPT": "0"}
+    env = {
+        **env, "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull,
+        "GIT_TERMINAL_PROMPT": "0", "GIT_NO_REPLACE_OBJECTS": "1",
+    }
     result = subprocess.run(
         ["git", "-C", str(repo), *args], check=False, capture_output=True, env=env, timeout=90,
     )
@@ -321,35 +334,94 @@ def parser_for_cli():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["inspect", "run"])
     parser.add_argument("--repo", default=".", help="local Git checkout")
-    parser.add_argument("--doc", default="README.md", help="repo-relative Markdown path")
-    parser.add_argument("--heading", default="Quick start", help="exact ATX heading text")
-    parser.add_argument("--block", type=int, default=1, help="1-based supported shell fence under the heading")
-    parser.add_argument("--ref", default="HEAD", help="target ref")
+    parser.add_argument("--doc", help="repo-relative Markdown path (default: README.md)")
+    parser.add_argument("--heading", help="exact ATX heading text (default: Quick start)")
+    parser.add_argument("--block", type=int, help="1-based supported fence under the heading (default: 1)")
+    parser.add_argument("--ref", help="target ref (default: HEAD)")
     parser.add_argument("--base", help="optional baseline ref")
     parser.add_argument("--digest", help="reviewed target fence digest from inspect")
     parser.add_argument("--base-digest", help="reviewed baseline fence digest from inspect")
     parser.add_argument("--expect", help="literal UTF-8 stdout substring required at each ref")
     parser.add_argument("--timeout", type=int, default=60, help="per-fence timeout in seconds")
     parser.add_argument("--bash", help="explicit Bash executable, useful for Git Bash on Windows")
+    parser.add_argument("--save-review", type=Path, help="save the inspection to a new local JSON file")
+    parser.add_argument("--review", type=Path, help="run from a saved inspection after reviewing its commands")
     return parser
+
+
+def unique_json_fields(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ReplayError("The saved inspection has a duplicate JSON field.")
+        result[key] = value
+    return result
+
+
+def read_review(path, args):
+    try:
+        review = json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=unique_json_fields)
+    except json.JSONDecodeError as error:
+        raise ReplayError(f"Invalid inspection JSON on line {error.lineno}.") from error
+    except (RecursionError, ValueError) as error:
+        raise ReplayError("The inspection JSON exceeds supported nesting or number limits.") from error
+    if not isinstance(review, dict) or review.get("format") != REVIEW_FORMAT:
+        raise ReplayError("Expected a saved inspection. Generate one with inspect --save-review.")
+    args.doc = review.get("document")
+    args.heading = review.get("heading")
+    args.block = review.get("block")
+    if not isinstance(args.doc, str) or not isinstance(args.heading, str) or type(args.block) is not int:
+        raise ReplayError("The saved inspection contains an invalid document selector.")
+
+    runs = review.get("runs")
+    if not isinstance(runs, dict) or set(runs) not in ({"target"}, {"base", "target"}):
+        raise ReplayError("The saved inspection must include a target and may include a baseline.")
+    for role, entry in runs.items():
+        if not isinstance(entry, dict) or not isinstance(entry.get("snippet"), str):
+            raise ReplayError(f"The {role} inspection is missing its preview.")
+        commit, digest = entry.get("commit"), entry.get("digest")
+        if not isinstance(commit, str) or not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise ReplayError(f"The {role} inspection has an invalid commit or digest.")
+        if role == "target":
+            args.ref, args.digest = commit, digest
+        else:
+            args.base, args.base_digest = commit, digest
+    return runs
+
+
+def fill_selection(args):
+    if args.doc is None:
+        args.doc = "README.md"
+    if args.heading is None:
+        args.heading = "Quick start"
+    if args.block is None:
+        args.block = 1
+    if args.ref is None:
+        args.ref = "HEAD"
 
 
 def main():
     parser = parser_for_cli()
     args = parser.parse_args()
-    path = PurePosixPath(args.doc)
-    if path.is_absolute() or ".." in path.parts or ":" in args.doc or "\\" in args.doc or not path.parts:
-        parser.error("--doc must be a repository-relative path using forward slashes")
-    if args.block < 1 or args.timeout < 1:
-        parser.error("--block and --timeout must be positive")
-    if args.action == "run":
-        if not args.digest or not args.expect or bool(args.base) != bool(args.base_digest):
-            parser.error("run requires --digest and a nonempty --expect. Supply --base and --base-digest together.")
-        pinned = [args.ref] + ([args.base] if args.base else [])
-        if any(not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", revision) for revision in pinned):
-            parser.error("run requires full commit IDs from inspect for --ref and --base")
-
+    if args.review and (args.action != "run" or any(getattr(args, key) is not None for key in REVIEW_OPTIONS)):
+        parser.error("--review is for run and supplies the document selector, commits, and digests")
+    if args.save_review and args.action != "inspect":
+        parser.error("--save-review is for inspect")
     try:
+        reviewed = read_review(args.review, args) if args.review else None
+        fill_selection(args)
+        path = PurePosixPath(args.doc)
+        if path.is_absolute() or ".." in path.parts or ":" in args.doc or "\\" in args.doc or not path.parts:
+            parser.error("--doc must be a repository-relative path using forward slashes")
+        if args.block < 1 or args.timeout < 1:
+            parser.error("--block and --timeout must be positive")
+        if args.action == "run":
+            if not args.digest or not args.expect or bool(args.base) != bool(args.base_digest):
+                parser.error("run requires --expect and either --review or pinned commits with digests")
+            pinned = [args.ref] + ([args.base] if args.base else [])
+            if any(not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", revision) for revision in pinned):
+                parser.error("run requires full commit IDs from inspect for --ref and --base")
+
         source = Path(args.repo).resolve()
         repo = Path(os.fsdecode(git(source, "rev-parse", "--path-format=absolute", "--show-toplevel").rstrip(b"\r\n")))
         refs = {"target": args.ref}
@@ -362,18 +434,20 @@ def main():
         if args.base:
             data["same_fence"] = snippets["base"].digest == snippets["target"].digest
         if args.action == "inspect":
-            data["runs"] = {
-                role: {
-                    **snippet.evidence(), "snippet": snippet.body,
-                    **({"commands": snippet.commands} if snippet.mode == "console" else {}),
-                } for role, snippet in snippets.items()
-            }
+            data["format"] = REVIEW_FORMAT
+            data["runs"] = {role: snippet.inspection() for role, snippet in snippets.items()}
+            if args.save_review:
+                with args.save_review.open("x", encoding="utf-8", newline="\n") as output:
+                    json.dump(data, output, ensure_ascii=True, indent=2)
+                    output.write("\n")
             code = 0
         else:
             approved = {"target": args.digest, "base": args.base_digest}
             for role, snippet in snippets.items():
                 if snippet.digest != approved[role]:
                     raise ReplayError(f"The {role} digest does not match. Inspect both fences before running.")
+                if reviewed and snippet.inspection() != reviewed[role]:
+                    raise ReplayError(f"The {role} preview does not match Git. Save a fresh inspection.")
             executables = {shell: resolve_shell(shell, args.bash) for shell in sorted({s.shell for s in snippets.values()})}
             for snippet in snippets.values():
                 check_console_commands(repo, snippet, executables[snippet.shell])

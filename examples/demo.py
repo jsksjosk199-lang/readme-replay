@@ -62,12 +62,12 @@ def main():
         program.write_text(PROGRAM.format(formats='["text", "compact"]'), encoding="utf-8")
         target = commit(repo, "Accept compact output")
         common = ["--repo", str(repo), "--base", base, "--ref", target]
-        inspection = subprocess.check_output([sys.executable, str(RUNNER), "inspect", *common], text=True)
-        reviewed = json.loads(inspection)["runs"]
+        review = repo / "replay-review.json"
+        subprocess.run([
+            sys.executable, str(RUNNER), "inspect", *common, "--save-review", str(review),
+        ], check=True, stdout=subprocess.DEVNULL)
         result = subprocess.run([
-            sys.executable, str(RUNNER), "run", *common,
-            "--base-digest", reviewed["base"]["digest"], "--digest", reviewed["target"]["digest"],
-            "--expect", "total=3",
+            sys.executable, str(RUNNER), "run", "--repo", str(repo), "--review", str(review), "--expect", "total=3",
         ], capture_output=True, text=True)
         if result.returncode:
             sys.stderr.write(result.stderr or result.stdout)

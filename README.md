@@ -19,7 +19,7 @@ npx skills add jsksjosk199-lang/readme-replay --skill readme-replay
 GitHub CLI 2.90+ also supports installing a pinned release into the current Codex project.
 
 ```sh
-gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.3.0 --agent codex --scope project
+gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.4.0 --agent codex --scope project
 ```
 
 Open a Git repository in an agent that supports Agent Skills and ask:
@@ -30,7 +30,7 @@ Use the expected text from **your** example. The skill runs reviewed Bash and Po
 
 ## Single-file demo
 
-Download [readme-replay.pyz](https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.3.0/readme-replay.pyz), then run this in the download folder. The offline demo uses the Python, Git and shell prerequisites above.
+Download [readme-replay.pyz](https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.4.0/readme-replay.pyz), then run this in the download folder. The offline demo uses the Python, Git and shell prerequisites above.
 
 ```sh
 python readme-replay.pyz demo
@@ -40,7 +40,7 @@ Use `python3` if needed. The same download accepts `inspect` and `run` for a tru
 
 ## Run the demo
 
-Clone the repository or download and extract the [source ZIP](https://github.com/jsksjosk199-lang/readme-replay/archive/refs/tags/v0.3.0.zip), then run this in the project directory.
+Clone the repository or download and extract the [source ZIP](https://github.com/jsksjosk199-lang/readme-replay/archive/refs/tags/v0.4.0.zip), then run this in the project directory.
 
 ```sh
 python examples/demo.py
@@ -53,11 +53,11 @@ The [Bash Handbook arithmetic check](docs/field-test.md#an-unchanged-example-mov
 ## Run without an agent
 
 ```text
-python skills/readme-replay/scripts/replay.py inspect --repo PROJECT --base OLD_REF --ref NEW_REF --heading "Quick start"
-python skills/readme-replay/scripts/replay.py run --repo PROJECT --base OLD_COMMIT --base-digest OLD_DIGEST --ref NEW_COMMIT --digest NEW_DIGEST --heading "Quick start" --expect "EXPECTED_TEXT"
+python skills/readme-replay/scripts/replay.py inspect --repo PROJECT --base OLD_REF --ref NEW_REF --heading "Quick start" --save-review replay-review.json
+python skills/readme-replay/scripts/replay.py run --repo PROJECT --review replay-review.json --expect "EXPECTED_TEXT"
 ```
 
-Replace the uppercase placeholders. Review the inspected fences, then pass their full commit IDs and digests to `run`. For a single commit, omit both baseline options. For a different document or fence, add `--doc docs/start.md` or `--block 2` to both commands.
+Replace the uppercase placeholders. Review the command text in the saved JSON before running. Readme Replay reloads the pinned commits from Git and verifies that both command previews and their digests match. For a single commit, omit `--base`. Use `--doc docs/start.md` or `--block 2` with `inspect` to choose a different fence. Keep your review file local when it contains project commands you want to keep private. Explicit commit and digest flags remain available for scripts and CI.
 
 | Report field | Interpretation |
 | --- | --- |

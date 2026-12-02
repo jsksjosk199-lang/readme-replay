@@ -23,6 +23,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: python examples/demo.py
+      - name: Test saved review before execution
+        run: python -m unittest discover -s tests
       - name: Build the single-file demo
         run: python examples/build-demo-bundle.py HEAD readme-replay.pyz
       - name: Run the single-file demo
