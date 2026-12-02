@@ -4,7 +4,7 @@
 
 Readme Replay 从两个 Git 提交各自的 README 中取出选定的快速开始代码块，在独立的临时检出中运行，记录实际退出码、是否匹配预期输出，以及故障所在的文档行。
 
-[English](README.md) · [单文件试跑](#单文件试跑) · [样例报告](examples/sample-report.json) · [公开 CI](https://github.com/jsksjosk199-lang/readme-replay/actions/workflows/replay.yml) · [GitHub Actions 接入](docs/github-actions.md)
+[English](README.md) · [看 17 秒实跑演示](https://jsksjosk199-lang.github.io/readme-replay/?lang=zh) · [单文件试跑](#单文件试跑) · [公开 CI](https://github.com/jsksjosk199-lang/readme-replay/actions/workflows/replay.yml) · [GitHub Actions 接入](docs/github-actions.md)
 
 ![同一条快速开始命令在旧提交退出码为 2，修复后的提交通过，匹配预期输出 total=3。](docs/replay-result.png)
 

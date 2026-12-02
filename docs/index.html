@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Watch Readme Replay verify an actual Bash Handbook fix in 17 seconds. Two Git commits, two exit codes of zero, and one wrong result.">
+<meta property="og:title" content="Readme Replay · A one-character README fix">
+<meta property="og:description" content="Both commands exited zero. One printed the wrong thing. Watch the actual two-commit replay.">
+<meta property="og:image" content="https://raw.githubusercontent.com/jsksjosk199-lang/readme-replay/v0.4.0/docs/replay-result.png">
+<link rel="canonical" href="https://jsksjosk199-lang.github.io/readme-replay/">
+<title>Readme Replay · A one-character README fix</title>
+<style>
+:root{color-scheme:dark;--bg:#0d141f;--panel:#172433;--text:#f3f6fb;--soft:#acbcd2;--line:#34495c;--blue:#8ed7ff;--bad:#ffab91;--good:#a0ebc0}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1280px;background:#080d14;color:var(--text);font-family:system-ui,sans-serif}
+code,.mono{font-family:ui-monospace,Consolas,monospace}
+#replay-demo{width:100%;aspect-ratio:16/9;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 100% 0,#162f40 0,transparent 60%),var(--bg);container-type:inline-size}
+.top{position:absolute;left:5.7%;right:5.7%;top:7.3%;display:flex;justify-content:space-between;align-items:center;font-size:2.1cqw;font-weight:700;letter-spacing:-.025em}
+.sample{color:var(--blue);font-size:1.22cqw;font-weight:700;letter-spacing:.09em}
+.scene{position:absolute;inset:19% 5.7% 11%;visibility:hidden;display:flex;flex-direction:column;justify-content:center}
+.scene:first-of-type{visibility:visible}
+h1,h2,p{margin:0}
+h1,h2{font-size:5.2cqw;line-height:1.17;letter-spacing:-.035em;font-weight:750}
+.note{color:var(--soft);font-size:2.05cqw;margin-top:2.12cqw;line-height:1.45}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:1.7cqw;margin-top:2.7cqw}
+.card{min-width:0;padding:1.7cqw 2.1cqw;border:1px solid var(--line);border-radius:1.15cqw;background:var(--panel)}
+.label{font-size:1.44cqw;color:var(--soft);font-weight:650;margin-bottom:1.05cqw}
+.cmd{font-size:3.3cqw;line-height:1.2;white-space:nowrap}
+.out{font-size:1.55cqw;margin-top:1.05cqw;color:var(--soft)}
+.bad{color:var(--bad)} .good{color:var(--good)}
+.command{margin-top:2.55cqw;background:#070f19;border:1px solid var(--line);border-radius:1.2cqw;padding:1.8cqw 2.05cqw;color:var(--blue);font-size:2.6cqw;line-height:1.3;white-space:nowrap}
+.ticks{position:absolute;left:5.7%;right:5.7%;bottom:7%;display:grid;grid-template-columns:repeat(4,1fr);gap:1cqw}
+.ticks div{height:.37cqw;border-radius:.5cqw;background:var(--line)}
+.ticks i{display:block;height:100%;border-radius:inherit;background:var(--blue);transform-origin:left;transform:scaleX(0)}
+.controls{display:grid;grid-template-columns:auto minmax(1px,1fr) auto;gap:.9rem;padding:.8rem;align-items:center;font-size:.9rem}
+.controls button{cursor:pointer;padding:.45rem .9rem;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text)}
+.controls input{width:100%;accent-color:var(--blue)}
+.links{padding:0 .8rem .9rem;display:flex;gap:1rem;flex-wrap:wrap;font-size:.95rem}
+.links .primary{font-weight:700}
+.links .lang{margin-inline-start:auto}
+a{color:var(--blue)}
+[hidden]{display:none}
+@media(max-width:600px){
+  #replay-demo{aspect-ratio:4/3}
+  .top{font-size:16px}
+  .sample{font-size:9px;letter-spacing:.025em}
+  h1,h2{font-size:6.3cqw}
+  .note{font-size:3.1cqw}
+  .label,.out{font-size:2.5cqw}
+  .cmd{font-size:4.3cqw}
+  .command{font-size:3.7cqw}
+}
+</style>
+</head>
+<body>
+<div id="replay-demo" data-composition-id="readme-replay-demo" data-width="1280" data-height="720" data-duration="17">
+  <header class="top"><span>Readme Replay</span><span class="sample" data-zh="BASH HANDBOOK · 真实提交">BASH HANDBOOK · REAL REVISIONS</span></header>
+  <section class="clip scene" data-start="0" data-duration="3.75" data-track-index="1">
+    <h1 data-zh="退出码是 0，示例还是错的。">It exited 0 and still got it wrong.</h1>
+    <p class="note" data-zh="同一节 README，在两个公开的 Git 提交中复跑。">The same section of a README, replayed at two public Git commits.</p>
+    <div class="cols">
+      <div class="card"><p class="label"><span data-zh="旧提交">Old revision</span> · <code>062889c</code></p><p class="cmd mono">exit 0</p></div>
+      <div class="card"><p class="label"><span data-zh="修复后">Fixed revision</span> · <code>e72abb5</code></p><p class="cmd mono">exit 0</p></div>
+    </div>
+  </section>
+  <section class="clip scene" data-start="3.75" data-duration="4.75" data-track-index="1">
+    <h2><span data-zh="修复只加了一个">The fix added one</span> <code class="good">$</code></h2>
+    <div class="cols">
+      <div class="card"><p class="label" data-zh="旧示例 · README 第 301 行">Old example · README line 301</p><p class="cmd mono bad">echo now</p><p class="out"><span data-zh="实际输出">Printed</span> <code>now</code></p></div>
+      <div class="card"><p class="label" data-zh="修复后 · README 第 301 行">Fixed example · README line 301</p><p class="cmd mono good">echo $now</p><p class="out"><span data-zh="实际输出当前时间">Printed the current time</span> (<code>HH:mm:ss</code>)</p></div>
+    </div>
+    <p class="note" data-zh="运行时间会变，格式里的冒号会保留。">The time changes on each run. The colons stay.</p>
+  </section>
+  <section class="clip scene" data-start="8.5" data-duration="4.9" data-track-index="1">
+    <h2 data-zh="把预期输出也纳入检查">Check what it actually prints</h2>
+    <div class="cols">
+      <div class="card"><p class="label"><span data-zh="旧提交">Old revision</span> · <code>062889c</code></p><p class="cmd bad" data-zh="未匹配">Failed</p><p class="out mono">missing_expected_stdout</p></div>
+      <div class="card"><p class="label"><span data-zh="修复后">Fixed revision</span> · <code>e72abb5</code></p><p class="cmd good" data-zh="通过">Passed</p><p class="out mono">pass</p></div>
+    </div>
+    <p class="note"><span data-zh="本次比对检查标准输出是否包含冒号。">This run checked stdout for a colon.</span> <span data-zh="下方可查看运行结果。">See the actual report below.</span></p>
+  </section>
+  <section class="clip scene" data-start="13.4" data-duration="3.6" data-track-index="1">
+    <h2 data-zh="在发版前复跑你的 README">Replay your README before release</h2>
+    <div class="command mono">python readme-replay.pyz demo</div>
+    <p class="note" data-zh="GitHub 上可下载试跑包，也可安装成 Agent Skill。">Download the demo or install it as an Agent Skill on GitHub.</p>
+  </section>
+  <div class="ticks" aria-hidden="true" data-layout-ignore><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div></div>
+</div>
+<div id="preview-ui">
+  <div class="controls">
+    <button id="toggle" type="button">Play</button>
+    <input id="seek" type="range" min="0" max="17" step="0.05" value="0" aria-label="Demo playback position">
+    <output id="clock">0.0 / 17 s</output>
+  </div>
+  <div class="links">
+    <a class="primary" href="https://github.com/jsksjosk199-lang/readme-replay" data-zh="GitHub 仓库">View on GitHub</a>
+    <a href="https://github.com/jsksjosk199-lang/readme-replay/blob/caffd373766797cd1218d0ac9dc7f400bcaa0f33/examples/bash-handbook-fix.json" data-zh="真实运行 JSON">Actual report JSON</a>
+    <a href="https://github.com/jsksjosk199-lang/readme-replay/releases/tag/v0.4.0" data-zh="下载试跑包">Download the demo</a>
+    <a class="lang" href="?lang=zh" hreflang="zh-CN">简体中文</a>
+  </div>
+</div>
+<script>
+(() => {
+  const root = document.getElementById("replay-demo");
+  const scenes = [...root.querySelectorAll(".scene")];
+  const progress = [...root.querySelectorAll(".ticks i")];
+  const range = document.getElementById("seek");
+  const toggle = document.getElementById("toggle");
+  const clock = document.getElementById("clock");
+  const duration = Number(root.dataset.duration);
+  const bounds = scenes.map(scene => [Number(scene.dataset.start), Number(scene.dataset.duration)]);
+  const zh = new URLSearchParams(location.search).get("lang") === "zh";
+  const words = zh ? ["播放", "暂停", "重播", "秒"] : ["Play", "Pause", "Replay", "s"];
+  if (zh) {
+    document.documentElement.lang = "zh-CN";
+    document.title = "Readme Replay · 一个字符修好 README";
+    document.querySelectorAll("[data-zh]").forEach(item => { item.textContent = item.dataset.zh; });
+    range.setAttribute("aria-label", "演示时间");
+    const languageLink = document.querySelector(".lang");
+    languageLink.href = "./";
+    languageLink.hreflang = "en";
+    languageLink.textContent = "English";
+  }
+  toggle.textContent = words[0];
+  const animations = [];
+  scenes.forEach((scene, index) => {
+    const [start, length] = bounds[index];
+    animations.push(progress[index].animate(
+      [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }],
+      { delay: start * 1000, duration: length * 1000, fill: "both" }
+    ));
+    if (index > 0) {
+      animations.push(scene.querySelector("h2").animate(
+        [{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "translateY(0)" }],
+        { delay: start * 1000, duration: 330, easing: "ease-out", fill: "both" }
+      ));
+    }
+  });
+  animations.forEach(animation => animation.pause());
+  let time = 0;
+  let marker = null;
+  let request = null;
+  function choose(next) {
+    time = Math.min(duration, Math.max(0, next));
+    scenes.forEach((scene, index) => {
+      const [start, length] = bounds[index];
+      const show = time >= start && (time < start + length || index === scenes.length - 1);
+      scene.style.visibility = show ? "visible" : "hidden";
+      scene.setAttribute("aria-hidden", String(!show));
+    });
+    animations.forEach(animation => { animation.currentTime = time * 1000; });
+    range.value = String(time);
+    clock.value = time.toFixed(1) + " / 17 " + words[3];
+  }
+  function pause() {
+    cancelAnimationFrame(request);
+    request = null;
+    marker = null;
+    toggle.textContent = time >= duration ? words[2] : words[0];
+  }
+  function tick(timestamp) {
+    if (marker === null) marker = timestamp - time * 1000;
+    choose((timestamp - marker) / 1000);
+    if (time >= duration) pause();
+    else request = requestAnimationFrame(tick);
+  }
+  toggle.addEventListener("click", () => {
+    if (request !== null) return pause();
+    if (time >= duration) choose(0);
+    toggle.textContent = words[1];
+    request = requestAnimationFrame(tick);
+  });
+  range.addEventListener("input", () => { pause(); choose(Number(range.value)); });
+  const at = Number(new URLSearchParams(location.hash.slice(1)).get("t"));
+  choose(Number.isFinite(at) ? at : 0);
+})();
+</script>
+</body>
+</html>
