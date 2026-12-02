@@ -8,6 +8,8 @@ Readme Replay 从两个 Git 提交各自的 README 中取出选定的快速开�
 
 ![同一条快速开始命令在旧提交退出码为 2，修复后的提交通过，匹配预期输出 total=3。](docs/replay-result.png)
 
+Bash Handbook 的一个真实示例退出码是 0，却打印了错误的文字。Readme Replay 识别出输出错误，并验证了上游只改一个字符的修复。 [复跑这个真实案例](docs/field-test.md#a-one-character-documentation-fix)
+
 ## 安装
 
 ```sh
@@ -36,7 +38,7 @@ python examples/demo.py
 
 如果本机用 `python3` 启动 Python，请替换命令里的 `python`。脚本会创建一个临时的小项目。旧提交不支持文档里的参数，修复后的提交支持。样例以同一个代码块分别运行，验证旧版报错、新版命中 `total=3`。完成后自动清理临时目录。
 
-我也用 Bash Handbook 的两个公开提交跑了相同的文档示例。虽然代码块的行号变了，两次都通过。 [真实仓库复跑记录](docs/field-test.md)
+另一组 Bash Handbook 的算术示例在两个提交里行号不同，两次都通过。 [算术示例复跑记录](docs/field-test.md#an-unchanged-example-moved-to-new-lines)
 
 执行前检查选中的代码块、依赖和副作用。终端示例会列出每一条待执行命令的文档行号。每条 `$ ` 命令需要在单行内写完，多行命令使用 Bash 代码块。每次测试从仓库根目录和临时 Home 开始，仍可访问本机文件和网络。 [命令行用法和报告字段](README.md#run-without-an-agent)
 

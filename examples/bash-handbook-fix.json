@@ -1,0 +1,43 @@
+{
+  "document": "README.md",
+  "heading": "Command substitution",
+  "block": 1,
+  "same_fence": false,
+  "host": {
+    "platform": "Windows",
+    "python": "3.12.10"
+  },
+  "expected_stdout_sha256": "e7ac0786668e0ff0f02b62bd04f45ff636fd82db63b1104601c975dc005f3a67",
+  "runs": {
+    "base": {
+      "commit": "062889ca255970a2f6849c6e074f4a870c9aa1a7",
+      "shell": "bash",
+      "lines": [
+        297,
+        301
+      ],
+      "digest": "40ddfd71051491f413ba48d0ec60028da54af47be06dddbd803ca69a3ed6b13a",
+      "status": "missing_expected_stdout",
+      "exit_code": 0,
+      "expected_stdout_matched": false,
+      "failure_line": null,
+      "stdout_bytes": 4,
+      "stderr_bytes": 0
+    },
+    "target": {
+      "commit": "e72abb55bc6ce219e43999416634b79af5cb91bf",
+      "shell": "bash",
+      "lines": [
+        297,
+        301
+      ],
+      "digest": "2dad4aa17034e86adbc4da917e4234963b5665871569c096b548877ea8f3a7a5",
+      "status": "pass",
+      "exit_code": 0,
+      "expected_stdout_matched": true,
+      "failure_line": null,
+      "stdout_bytes": 9,
+      "stderr_bytes": 0
+    }
+  }
+}

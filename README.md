@@ -8,6 +8,8 @@ Readme Replay runs a quickstart fence from each of two Git commits. It reports t
 
 ![Readme Replay demo. The same quickstart exits 2 on the old commit and passes on the fixed commit with expected output total=3.](docs/replay-result.png)
 
+In Bash Handbook, a documented example exited 0 while printing the wrong text. Readme Replay catches the failure and verifies the upstream fix. [Reproduce the one-character fix](docs/field-test.md#a-one-character-documentation-fix)
+
 ## Try it
 
 ```sh
@@ -36,7 +38,7 @@ python examples/demo.py
 
 Use `python3` if that is your Python launcher. The demo creates a tiny local repository called Tally. The first commit rejects the documented `--format compact` flag. The second adds support. Both use the same quickstart, and the replay verifies that the second emits `total=3` and exits zero. The demo runs offline and cleans up its own files.
 
-The [Bash Handbook field check](docs/field-test.md) shows the same example passing on two public commits even though its source lines moved.
+The [Bash Handbook arithmetic check](docs/field-test.md#an-unchanged-example-moved-to-new-lines) also shows one example passing at two commits even though its source lines moved.
 
 ## Run without an agent
 
