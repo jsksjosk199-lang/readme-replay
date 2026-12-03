@@ -19,7 +19,7 @@ npx skills add jsksjosk199-lang/readme-replay --skill readme-replay
 也可以用 GitHub CLI 2.90+ 把指定版本装到当前 Codex 项目。
 
 ```sh
-gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.6.0 --agent codex --scope project
+gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.7.0 --agent codex --scope project
 ```
 
 在支持 Agent Skills 的工具中打开一个本地 Git 项目，可以这样说。
@@ -40,7 +40,7 @@ python readme-replay.pyz demo
 
 ## 试跑样例
 
-检出本仓库，或下载并解压[源码 ZIP](https://github.com/jsksjosk199-lang/readme-replay/archive/refs/tags/v0.6.0.zip)，然后在项目目录运行。
+检出本仓库，或下载并解压[源码 ZIP](https://github.com/jsksjosk199-lang/readme-replay/archive/refs/tags/v0.7.0.zip)，然后在项目目录运行。
 
 ```sh
 python examples/demo.py

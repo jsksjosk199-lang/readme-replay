@@ -441,6 +441,7 @@ def parser_for_cli():
     parser.add_argument("--save-review", type=Path, help="save the inspection to a new local JSON file")
     parser.add_argument("--review", type=Path, help="run from a saved inspection after reviewing its commands")
     parser.add_argument("--format", choices=("json", "markdown"), default="json", help="run report format (default: json)")
+    parser.add_argument("--summary-file", type=Path, help="append a Markdown report to a UTF-8 file")
     parser.add_argument("--github-repo", help="add pinned source links to Markdown using OWNER/REPO")
     return parser
 
@@ -512,12 +513,13 @@ def main():
         parser.error("--review is for run and supplies the document selector, commits, and digests")
     if args.save_review and args.action != "inspect":
         parser.error("--save-review is for inspect")
-    if args.format == "markdown" and args.action != "run":
-        parser.error("Markdown format is for run reports; inspect produces a JSON review")
+    wants_markdown = args.format == "markdown" or args.summary_file is not None
+    if wants_markdown and args.action != "run":
+        parser.error("Markdown output is for run reports; inspect produces a JSON review")
     if args.github_repo is not None:
-        if args.format != "markdown" or not GITHUB_REPO.fullmatch(args.github_repo):
-            parser.error("--github-repo requires --format markdown and a GitHub OWNER/REPO")
-        if args.github_repo.split("/", 1)[1] in {".", ".."}:
+        if not wants_markdown:
+            parser.error("--github-repo requires Markdown output")
+        if not GITHUB_REPO.fullmatch(args.github_repo) or args.github_repo.split("/", 1)[1] in {".", ".."}:
             parser.error("--github-repo requires a GitHub OWNER/REPO")
     try:
         reviewed = read_review(args.review, args) if args.review else None
@@ -581,9 +583,17 @@ def main():
                 for role, snippet in snippets.items()
             }
             code = 0 if data["runs"]["target"]["status"] == "pass" else 1
+        if wants_markdown:
+            summary = markdown_report(data, args.github_repo)
+            if args.summary_file is not None:
+                try:
+                    with args.summary_file.open("a", encoding="utf-8", newline="\n") as output:
+                        output.write("\n" + summary + "\n\n")
+                except OSError:
+                    print("readme-replay: could not write the Markdown summary file", file=sys.stderr)
         if args.format == "markdown":
             sys.stdout.reconfigure(encoding="utf-8")
-            print(markdown_report(data, args.github_repo))
+            print(summary)
         else:
             print(json.dumps(data, ensure_ascii=True, indent=2))
         return code

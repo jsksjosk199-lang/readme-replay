@@ -19,7 +19,7 @@ npx skills add jsksjosk199-lang/readme-replay --skill readme-replay
 GitHub CLI 2.90+ also supports installing a pinned release into the current Codex project.
 
 ```sh
-gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.6.0 --agent codex --scope project
+gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.7.0 --agent codex --scope project
 ```
 
 Open a Git repository in an agent that supports Agent Skills and try this prompt.
@@ -40,7 +40,7 @@ Use `python3` if needed. The same download accepts `inspect` and `run` for a tru
 
 ## Run the demo
 
-Clone the repository or download and extract the [source ZIP](https://github.com/jsksjosk199-lang/readme-replay/archive/refs/tags/v0.6.0.zip), then run this in the project directory.
+Clone the repository or download and extract the [source ZIP](https://github.com/jsksjosk199-lang/readme-replay/archive/refs/tags/v0.7.0.zip), then run this in the project directory.
 
 ```sh
 python examples/demo.py

@@ -88,9 +88,17 @@ class LineSelectionTest(unittest.TestCase):
         data = self.checked_json("inspect", "--base", base, "--line", "6", "--base-line", "6",
                                  "--save-review", str(review))
         self.assertFalse(data["same_fence"])
-        result = self.checked_json("run", "--review", str(review), "--expect", "ready")
+        summary = self.root / "job summary.md"
+        summary.write_text("Earlier summary.\n", encoding="utf-8")
+        result = self.checked_json("run", "--review", str(review), "--expect", "ready",
+                                   "--summary-file", str(summary), "--github-repo", "owner/example")
         self.assertEqual(result["runs"]["base"]["status"], "missing_expected_stdout")
         self.assertEqual(result["runs"]["target"]["status"], "pass")
+        written = summary.read_text(encoding="utf-8")
+        self.assertTrue(written.startswith("Earlier summary.\n"))
+        self.assertIn(f"/blob/{base}/README.md#L6", written)
+        self.assertIn("Expected output missing | 0 | No", written)
+        self.assertIn("Pass | 0 | Yes", written)
 
         markdown_args = ("run", "--review", str(review), "--format", "markdown")
         markdown = self.cli(*markdown_args, "--github-repo", "owner/example", "--expect", "ready")
