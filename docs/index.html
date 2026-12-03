@@ -55,9 +55,13 @@ h1,h2{font-size:5.2cqw;line-height:1.17;letter-spacing:-.035em;font-weight:750}
 .links{padding:0 .8rem .9rem;display:flex;gap:1rem;flex-wrap:wrap;font-size:.95rem}
 .links .primary{font-weight:700}
 .links .lang{margin-inline-start:auto}
-.case-notes{border-top:1px solid var(--line);padding:1.5rem .8rem 2rem;color:var(--soft);line-height:1.55;max-width:78ch}
+.case-notes{border-top:1px solid var(--line);padding:1.5rem .8rem 2rem;color:var(--soft);line-height:1.55;max-width:55rem}
 .case-notes h2{font-size:1.24rem;letter-spacing:normal;color:var(--text);margin-bottom:.65rem}
-.case-notes p+p{margin-top:.75rem}
+.case-result{margin-top:.85rem;border:1px solid var(--line);border-radius:.6rem;background:var(--panel)}
+.case-result summary{cursor:pointer;padding:.8rem 1rem;color:var(--text);font-weight:650}
+.case-body{padding:0 1rem 1rem}
+.case-body table{width:100%;margin:.65rem 0;border-collapse:collapse;font-size:.9rem;text-align:left}
+.case-body th,.case-body td{padding:.45rem .4rem;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 a{color:var(--blue)}
 [hidden]{display:none}
 @media(max-width:600px){
@@ -114,16 +118,45 @@ a{color:var(--blue)}
   </div>
   <div class="links">
     <a class="primary" href="https://github.com/jsksjosk199-lang/readme-replay" data-zh="GitHub 仓库">View on GitHub</a>
-    <a href="https://github.com/jsksjosk199-lang/readme-replay/blob/caffd373766797cd1218d0ac9dc7f400bcaa0f33/examples/bash-handbook-fix.json" data-zh="真实运行 JSON">Actual report JSON</a>
+    <a href="#case-results" data-zh="查看两次真实案例">View two real cases</a>
     <a href="https://github.com/jsksjosk199-lang/readme-replay/releases/latest/download/readme-replay.pyz" data-zh="下载 .pyz 试跑包">Download the .pyz demo</a>
     <a href="https://github.com/jsksjosk199-lang/readme-replay#try-it" data-zh="安装 Skill">Install the Skill</a>
     <a class="lang" href="?lang=zh" hreflang="zh-CN">简体中文</a>
   </div>
 </div>
-<article class="case-notes" aria-labelledby="case-heading">
-  <h2 id="case-heading" data-zh="用两次 Git 提交验证 README 快速入门">Test a README quickstart before you release</h2>
-  <p data-zh="Readme Replay 是一个开源 Agent Skill 和 GitHub Action。它从干净检出中运行你审核过的 Bash 或 PowerShell 示例，报告每个提交的源文件行号、退出码和标准输出检查结果。">Readme Replay is an open-source Agent Skill and GitHub Action. It runs a reviewed Bash or PowerShell example from clean checkouts and reports the source lines, exit code and stdout check for each commit.</p>
-  <p><span data-zh="上面的案例来自 Bash Handbook。两个版本的退出码都是 0，旧版只打印 now，修复版本才输出时间。">The example above comes from Bash Handbook. Both versions exited zero. The old version printed the word <code>now</code>, and the fix printed the time.</span> <a href="https://github.com/jsksjosk199-lang/readme-replay/blob/main/docs/field-test.md#a-one-character-documentation-fix" data-zh="查看怎样复跑这个案例">Reproduce the check on the two public commits.</a></p>
+<article id="case-results" class="case-notes" aria-labelledby="case-heading">
+  <h2 id="case-heading" data-zh="Bash Handbook 的两次复跑">Two replays from Bash Handbook</h2>
+  <p data-zh="展开案例，查看已记录的结果、GitHub 原文和复跑步骤。">Open a case to see the recorded results, pinned source, and reproduction steps.</p>
+  <details id="output-case" class="case-result" open>
+    <summary id="output-case-title" data-zh="退出码都是 0，旧版输出有误">Both exited zero. The old output was wrong.</summary>
+    <div class="case-body">
+      <p data-zh="旧版打印了 now。加上一个美元符号后，命令输出的时间包含预期的冒号。">The old example printed <code>now</code>. Adding a dollar sign made it print the time, which contains the expected colon.</p>
+      <table aria-labelledby="output-case-title">
+        <thead><tr><th scope="col" data-zh="提交">Commit</th><th scope="col" data-zh="源文件行">Source lines</th><th scope="col" data-zh="退出码">Exit</th><th scope="col" data-zh="输出匹配">Stdout matched</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>062889c</code></th><td><a href="https://github.com/denysdovhan/bash-handbook/blob/062889ca255970a2f6849c6e074f4a870c9aa1a7/README.md#L297-L301">297–301</a></td><td>0</td><td class="bad" data-zh="否">No</td></tr>
+          <tr><th scope="row"><code>e72abb5</code></th><td><a href="https://github.com/denysdovhan/bash-handbook/blob/e72abb55bc6ce219e43999416634b79af5cb91bf/README.md#L297-L301">297–301</a></td><td>0</td><td class="good" data-zh="是">Yes</td></tr>
+        </tbody>
+      </table>
+      <a href="https://github.com/jsksjosk199-lang/readme-replay/blob/main/docs/field-test.md#a-one-character-documentation-fix" data-zh="复跑步骤">Reproduce this check</a>
+      · <a href="https://github.com/jsksjosk199-lang/readme-replay/blob/caffd373766797cd1218d0ac9dc7f400bcaa0f33/examples/bash-handbook-fix.json" data-zh="原始报告 JSON">Original report JSON</a>
+    </div>
+  </details>
+  <details id="moved-case" class="case-result">
+    <summary id="moved-case-title" data-zh="示例向后移了三行，两版都通过">The example moved down three lines. Both runs passed.</summary>
+    <div class="case-body">
+      <p data-zh="从新版第 313 行出发，Readme Replay 在旧版第 310 行找到唯一相同的代码块，两次输出都匹配 9。">Starting from line 313, Readme Replay found the unique identical example at line 310 in the baseline. Both runs matched <code>9</code> in stdout.</p>
+      <table aria-labelledby="moved-case-title">
+        <thead><tr><th scope="col" data-zh="提交">Commit</th><th scope="col" data-zh="源文件行">Source lines</th><th scope="col" data-zh="退出码">Exit</th><th scope="col" data-zh="输出匹配">Stdout matched</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>c3741a8</code></th><td><a href="https://github.com/denysdovhan/bash-handbook/blob/c3741a8775c0c65403cb7ab3dc3297bb8337c6a6/README.md#L310-L311">310–311</a></td><td>0</td><td class="good" data-zh="是">Yes</td></tr>
+          <tr><th scope="row"><code>662be28</code></th><td><a href="https://github.com/denysdovhan/bash-handbook/blob/662be2812b342f1f96581e444a3ab5b9df286963/README.md#L313-L314">313–314</a></td><td>0</td><td class="good" data-zh="是">Yes</td></tr>
+        </tbody>
+      </table>
+      <a href="https://github.com/jsksjosk199-lang/readme-replay/blob/main/docs/field-test.md#an-unchanged-example-moved-to-new-lines" data-zh="复跑步骤">Reproduce this check</a>
+      · <a href="https://github.com/jsksjosk199-lang/readme-replay/blob/main/examples/bash-handbook-relocated.json" data-zh="原始报告 JSON">Original report JSON</a>
+    </div>
+  </details>
 </article>
 <script>
 (() => {

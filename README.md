@@ -8,7 +8,7 @@ Paste a GitHub line link to a quickstart and replay that example at two Git comm
 
 ![Readme Replay demo. The same quickstart exits 2 on the old commit and passes on the fixed commit with expected output total=3.](docs/replay-result.png)
 
-In Bash Handbook, a documented example exited 0 while printing the wrong text. Readme Replay catches the failure and verifies the upstream fix. [Reproduce the one-character fix](docs/field-test.md#a-one-character-documentation-fix)
+In Bash Handbook, both revisions exited 0. Readme Replay caught the bad output and verified the fix. [Compare two real cases](https://jsksjosk199-lang.github.io/readme-replay/#case-results) · [Reproduce the one-character fix](docs/field-test.md#a-one-character-documentation-fix)
 
 ## Try it
 
@@ -80,7 +80,7 @@ The CLI exits 0 when the target passes, 1 when the target fails its check, and 2
 
 ## Scope
 
-- A single standalone fence under a unique Markdown heading. Supported script labels are `bash`, `sh`, `shell`, `powershell` and `pwsh`. On Windows the demo prefers native PowerShell when installed.
+- Select a single standalone fence by source line or by its position under a unique ATX heading. Supported script labels are `bash`, `sh`, `shell`, `powershell` and `pwsh`. On Windows the demo prefers native PowerShell when installed.
 - In `console` and `shell-session` fences, inspect lists each `$ ` prompt and its line number. The runner executes the reviewed commands in Bash. Documented output rows provide context and the runner checks actual stdout. Put multiline commands in a Bash fence.
 - Bash uses `errexit` and `pipefail`. PowerShell treats ordinary errors and nonzero native exits as terminating.
 - Each run starts at the repository root in a fresh local checkout with a temporary home directory and the host's tools. The host files and network remain accessible. Review the fence and the project before running it.

@@ -8,7 +8,7 @@
 
 ![同一条快速开始命令在旧提交退出码为 2，修复后的提交通过，匹配预期输出 total=3。](docs/replay-result.png)
 
-Bash Handbook 的一个真实示例退出码是 0，却打印了错误的文字。Readme Replay 识别出输出错误，并验证了上游只改一个字符的修复。 [复跑这个真实案例](docs/field-test.md#a-one-character-documentation-fix)
+Bash Handbook 的两版示例都退出 0。Readme Replay 识别出旧版输出有误，并验证了只改一个字符的修复。 [对照两组真实结果](https://jsksjosk199-lang.github.io/readme-replay/?lang=zh#case-results) · [复跑步骤](docs/field-test.md#a-one-character-documentation-fix)
 
 ## 安装
 
