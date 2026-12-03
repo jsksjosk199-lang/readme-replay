@@ -1,0 +1,17 @@
+{
+  "name": "readme-replay-tools",
+  "owner": {
+    "name": "jsksjosk199-lang"
+  },
+  "metadata": {
+    "description": "Tools for checking shell examples in project documentation."
+  },
+  "plugins": [
+    {
+      "name": "readme-replay",
+      "source": "./",
+      "description": "Replay README examples at pinned Git commits and share the results.",
+      "category": "development"
+    }
+  ]
+}

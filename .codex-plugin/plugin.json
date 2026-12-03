@@ -1,0 +1,12 @@
+{
+  "name": "readme-replay",
+  "version": "0.8.0",
+  "description": "Replay README examples at pinned Git commits and share the results.",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Readme Replay",
+    "shortDescription": "Check that README quickstarts still run.",
+    "developerName": "jsksjosk199-lang",
+    "category": "Developer Tools"
+  }
+}

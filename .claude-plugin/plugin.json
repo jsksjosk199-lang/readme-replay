@@ -1,0 +1,11 @@
+{
+  "name": "readme-replay",
+  "version": "0.8.0",
+  "description": "Replay README examples at pinned Git commits and share the results.",
+  "author": {
+    "name": "jsksjosk199-lang",
+    "url": "https://github.com/jsksjosk199-lang"
+  },
+  "repository": "https://github.com/jsksjosk199-lang/readme-replay",
+  "license": "MIT"
+}

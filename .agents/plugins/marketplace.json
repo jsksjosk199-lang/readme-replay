@@ -1,0 +1,20 @@
+{
+  "name": "readme-replay-tools",
+  "interface": {
+    "displayName": "Readme Replay Tools"
+  },
+  "plugins": [
+    {
+      "name": "readme-replay",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

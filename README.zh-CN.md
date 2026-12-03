@@ -19,7 +19,7 @@ npx skills add jsksjosk199-lang/readme-replay --skill readme-replay
 也可以用 GitHub CLI 2.90+ 把指定版本装到当前 Codex 项目。
 
 ```sh
-gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.7.0 --agent codex --scope project
+gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.8.0 --agent codex --scope project
 ```
 
 在支持 Agent Skills 的工具中打开一个本地 Git 项目，可以这样说。
@@ -27,6 +27,8 @@ gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.7.0 --agent cod
 > 用 readme-replay 检查 HEAD 中 `README.md` 第 60 行的示例，并和上一个发布标签比较。预期标准输出包含 `total=3`。请给出两版的源文件行号和实际结果。
 
 换成自己的行号，也可以直接贴 GitHub 行链接。把 `total=3` 换成该命令的预期输出。旧版里有唯一相同的代码块时会自动匹配。示例改过或重复出现时，可以同时给出旧版的行号。工具支持 Bash、PowerShell，以及带 `$ ` 提示符的 `console` 或 `shell-session` 终端示例。需要 Git 2.31+、Python 3.10+ 和 Bash 或 PowerShell 7.4+。Windows 的 Bash 和终端示例使用 Git Bash。
+
+平时用 Codex 或 Claude Code 管理插件的话，可以直接添加这个仓库作为插件源。 [原生插件安装命令](docs/plugins.md)
 
 ## 单文件试跑
 
@@ -40,7 +42,7 @@ python readme-replay.pyz demo
 
 ## 试跑样例
 
-检出本仓库，或下载并解压[源码 ZIP](https://github.com/jsksjosk199-lang/readme-replay/archive/refs/tags/v0.7.0.zip)，然后在项目目录运行。
+检出本仓库，或下载并解压[源码 ZIP](https://github.com/jsksjosk199-lang/readme-replay/archive/refs/tags/v0.8.0.zip)，然后在项目目录运行。
 
 ```sh
 python examples/demo.py
