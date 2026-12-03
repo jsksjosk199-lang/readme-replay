@@ -21,3 +21,9 @@ claude plugin list
 ```
 
 In a new session, use `/readme-replay:readme-replay` with a README example to check. Both clients use the same [Skill](../skills/readme-replay/SKILL.md) and runner. The first run requires Git, Python and the shell used by the example.
+
+## Verified installations
+
+Codex CLI 0.155.1 and Claude Code 2.1.261 both installed v0.8.0 from the public GitHub repository on Windows, Ubuntu, and Intel macOS. The installed scripts replayed the Bash Handbook example. [Ubuntu and Intel macOS run](https://github.com/jsksjosk199-lang/readme-replay/actions/runs/47024454474)
+
+For a hands-on check inside an interactive agent session, see [issue #1](https://github.com/jsksjosk199-lang/readme-replay/issues/1).
