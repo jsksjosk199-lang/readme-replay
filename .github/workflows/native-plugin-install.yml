@@ -1,0 +1,92 @@
+name: Verify native plugin installation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    env:
+      CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
+      CLAUDE_CODE_PLUGIN_PREFER_HTTPS: "1"
+      GIT_TERMINAL_PROMPT: "0"
+    steps:
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install pinned clients
+        shell: bash
+        run: |
+          prefix="$RUNNER_TEMP/replay-native-tools"
+          npm install --prefix "$prefix" --no-audit --no-fund @openai/codex@0.155.1 @anthropic-ai/claude-code@2.1.261
+          printf '%s\n' "$prefix/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Install both plugins from the public release
+        shell: bash
+        env:
+          CODEX_HOME: ${{ runner.temp }}/replay-codex
+          CLAUDE_CONFIG_DIR: ${{ runner.temp }}/replay-claude
+        run: |
+          codex --version
+          claude --version
+          mkdir -p "$CODEX_HOME" "$CLAUDE_CONFIG_DIR"
+          codex plugin marketplace add jsksjosk199-lang/readme-replay --ref v0.8.0
+          codex plugin add readme-replay@readme-replay-tools
+          codex plugin list --marketplace readme-replay-tools --json > "$RUNNER_TEMP/codex-plugins.json"
+          claude plugin marketplace add 'jsksjosk199-lang/readme-replay#v0.8.0'
+          claude plugin install readme-replay@readme-replay-tools
+          claude plugin list --json > "$RUNNER_TEMP/claude-plugins.json"
+      - name: Replay a public README with each installed copy
+        shell: bash
+        run: |
+          fixture="$RUNNER_TEMP/bash-handbook"
+          git clone --quiet https://github.com/denysdovhan/bash-handbook.git "$fixture"
+          python - "$fixture" <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+
+          temp = Path(os.environ["RUNNER_TEMP"])
+          fixture = sys.argv[1]
+          codex_plugins = json.loads((temp / "codex-plugins.json").read_text())["installed"]
+          claude_plugins = json.loads((temp / "claude-plugins.json").read_text())
+          plugin_id = "readme-replay@readme-replay-tools"
+          codex = next(item for item in codex_plugins if item["pluginId"] == plugin_id)
+          claude = next(item for item in claude_plugins if item["id"] == plugin_id)
+          cache = Path("plugins/cache/readme-replay-tools/readme-replay/0.8.0")
+          installations = {
+              "Codex": temp / "replay-codex" / cache,
+              "Claude Code": Path(claude["installPath"]),
+          }
+          for plugin in (codex, claude):
+              assert plugin["enabled"] and plugin["version"] == "0.8.0", plugin
+
+          for client, location in installations.items():
+              skill = location / "skills/readme-replay"
+              assert "name: readme-replay" in (skill / "SKILL.md").read_text()
+              runner = [sys.executable, str(skill / "scripts/replay.py")]
+              review = temp / (client.lower().replace(" ", "-") + "-review.json")
+              subprocess.run(runner + [
+                  "inspect", "--repo", fixture, "--line", "313", "--save-review", str(review),
+                  "--base", "c3741a8775c0c65403cb7ab3dc3297bb8337c6a6",
+                  "--ref", "662be2812b342f1f96581e444a3ab5b9df286963",
+              ], check=True, stdout=subprocess.DEVNULL)
+              data = json.loads(subprocess.check_output(runner + [
+                  "run", "--repo", fixture, "--review", str(review), "--expect", "9",
+              ], text=True))
+              assert data["same_fence"] and data["base_line"] == 310 and data["line"] == 313
+              assert all(run["status"] == "pass" and run["exit_code"] == 0 for run in data["runs"].values())
+              print(f"{client} v0.8.0 installed and replayed Bash Handbook successfully.")
+          PY
