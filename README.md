@@ -4,7 +4,7 @@
 
 Paste a GitHub line link to a quickstart and replay that example at two Git commits. Readme Replay reports the source lines, actual exit codes, and whether each run printed the success text you expected.
 
-[简体中文](README.zh-CN.md) · [Watch the 17-second replay](https://jsksjosk199-lang.github.io/readme-replay/) · [Single-file demo](#single-file-demo) · [Public CI results](https://github.com/jsksjosk199-lang/readme-replay/actions/workflows/replay.yml) · [GitHub Actions setup](docs/github-actions.md)
+[简体中文](README.zh-CN.md) · [Watch the 17-second replay](https://jsksjosk199-lang.github.io/readme-replay/readme-replay-demo-en.mp4) · [Single-file demo](#single-file-demo) · [Public CI results](https://github.com/jsksjosk199-lang/readme-replay/actions/workflows/replay.yml) · [GitHub Actions setup](docs/github-actions.md)
 
 ![Readme Replay demo. The same quickstart exits 2 on the old commit and passes on the fixed commit with expected output total=3.](docs/replay-result.png)
 

@@ -4,7 +4,7 @@
 
 贴出 README 的 GitHub 行链接，就能在两个 Git 提交中复跑这段示例。Readme Replay 在独立的临时检出中运行，给出两版的实际退出码、输出是否符合预期，以及故障所在的文档行。
 
-[English](README.md) · [看 17 秒实跑演示](https://jsksjosk199-lang.github.io/readme-replay/?lang=zh) · [单文件试跑](#单文件试跑) · [公开 CI](https://github.com/jsksjosk199-lang/readme-replay/actions/workflows/replay.yml) · [GitHub Actions 接入](docs/github-actions.md)
+[English](README.md) · [看 17 秒实跑演示](https://jsksjosk199-lang.github.io/readme-replay/readme-replay-demo-zh.mp4) · [单文件试跑](#单文件试跑) · [公开 CI](https://github.com/jsksjosk199-lang/readme-replay/actions/workflows/replay.yml) · [GitHub Actions 接入](docs/github-actions.md)
 
 ![同一条快速开始命令在旧提交退出码为 2，修复后的提交通过，匹配预期输出 total=3。](docs/replay-result.png)
 
