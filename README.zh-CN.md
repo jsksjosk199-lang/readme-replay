@@ -12,6 +12,8 @@
 
 Bash Handbook 的两版示例都退出 0。Readme Replay 识别出旧版输出有误，并验证了只改一个字符的修复。 [对照两组真实结果](https://jsksjosk199-lang.github.io/readme-replay/?lang=zh#case-results) · [复跑步骤](docs/field-test.md#a-one-character-documentation-fix)
 
+**外部测试记录：** 一位开源开发者报告，在 Ubuntu 24.04（WSL2）的 Codex CLI 中成功安装并发现 Skill，对 Bash Handbook 的两个指定历史版本均复跑通过。[查看测试原文](https://github.com/jsksjosk199-lang/readme-replay/issues/1#issuecomment-7475410220)。
+
 ## 安装
 
 ```sh
