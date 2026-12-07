@@ -115,6 +115,10 @@ The CLI exits 0 when the target passes, 1 when the target fails its check, and 2
 - Each run starts at the repository root in a fresh local checkout with a temporary home directory and the host's tools. The host files and network remain accessible. Review the fence and the project before running it.
 - Use self-contained, finite examples. Cloud credentials, background services, privileged setup and full platform coverage require separate verification.
 
+## Acknowledgements
+
+Thanks to [@mithra916](https://github.com/mithra916) for independently verifying Readme Replay in an interactive Codex CLI session on Ubuntu 24.04 (WSL2) and [sharing the test results](https://github.com/jsksjosk199-lang/readme-replay/issues/1#issuecomment-7475410220).
+
 ## License
 
 [MIT](LICENSE)
