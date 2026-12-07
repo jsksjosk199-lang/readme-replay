@@ -12,6 +12,8 @@ Software changes. Its setup instructions can silently stop working—even when t
 
 In Bash Handbook, both revisions exited 0. Readme Replay caught the bad output and verified the fix. [Compare two real cases](https://jsksjosk199-lang.github.io/readme-replay/#case-results) · [Reproduce the one-character fix](docs/field-test.md#a-one-character-documentation-fix)
 
+**Independent verification:** an external tester reported successful plugin discovery and replay of both pinned Bash Handbook revisions on Ubuntu 24.04 (WSL2) using Codex CLI. [Read the test report](https://github.com/jsksjosk199-lang/readme-replay/issues/1#issuecomment-7475410220).
+
 ## Try it
 
 ```sh
