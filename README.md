@@ -34,6 +34,16 @@ Use your own README line or paste its GitHub permalink. Replace `total=3` with t
 
 Use the [native plugin setup](docs/plugins.md) if you manage skills through the Codex or Claude Code plugin interface.
 
+## Use it in a real project, not just a demo
+
+If you maintain a README, pick a short example that runs locally and has a known success message. After one reviewed successful run, the new `workflow` command (current `main` source) generates a proposed GitHub Actions check for future pushes to a trusted branch. No manual commit ID entry on each update; unexpected output fails the check and changed command text requires a fresh review.
+
+> Use readme-replay to inspect one self-contained example in my README, and show the exact commands for review. After approval, test it against the expected output and generate a proposed recurring check for the trusted main branch. Do not add a workflow until I approve it.
+
+[Step-by-step setup](docs/github-actions.md#keep-a-reviewed-example-working-on-every-trusted-update) · [Real Table Delta check: a wrong CSV report was detected in a controlled local regression](docs/adoption-example.md) · [Share an actual use case or integration need](https://github.com/jsksjosk199-lang/readme-replay/issues/2)
+
+The generator prints YAML for review; it does not install anything or run commands. Use only trusted project changes; execution is not sandboxed. The released v0.8.0 single-file download still supports `inspect` and `run`, not `workflow`.
+
 ## Single-file demo
 
 Download [readme-replay.pyz](https://github.com/jsksjosk199-lang/readme-replay/releases/latest/download/readme-replay.pyz), then run this in the download folder. The offline demo uses the Python, Git and shell prerequisites above.

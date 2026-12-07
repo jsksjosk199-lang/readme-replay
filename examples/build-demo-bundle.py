@@ -17,13 +17,13 @@ import tempfile
 from zipfile import ZipFile
 
 if len(sys.argv) == 1 or sys.argv[1] in ("-h", "--help"):
-    print("Usage: python readme-replay.pyz demo | inspect [options] | run [options]")
-    print("Use inspect --help or run --help for replay options.")
+    print("Usage: python readme-replay.pyz demo | inspect [options] | run [options] | workflow [options]")
+    print("Use <command> --help for options. Older runner revisions may not support workflow.")
     raise SystemExit(0)
 
 command = sys.argv[1]
-if command not in ("demo", "inspect", "run"):
-    raise SystemExit("Choose demo, inspect, or run.")
+if command not in ("demo", "inspect", "run", "workflow"):
+    raise SystemExit("Choose demo, inspect, run, or workflow.")
 if command == "demo" and len(sys.argv) != 2:
     raise SystemExit("The demo takes no arguments.")
 runner = "skills/readme-replay/scripts/replay.py"

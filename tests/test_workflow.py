@@ -1,0 +1,165 @@
+import json
+from pathlib import Path
+import shlex
+import subprocess
+import sys
+import tempfile
+import unittest
+
+
+RUNNER = Path(__file__).resolve().parents[1] / "skills/readme-replay/scripts/replay.py"
+
+
+class RecurringWorkflowTest(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory(prefix="replay-workflow-test-")
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        self.repo = self.root / "source"
+        self.repo.mkdir()
+        self.git("init", "--quiet", "-b", "main")
+
+    def git(self, *args):
+        return subprocess.check_output(
+            ["git", "-C", str(self.repo), *args], text=True, stderr=subprocess.PIPE,
+        ).strip()
+
+    def commit(self, message, **files):
+        for path, content in files.items():
+            destination = self.repo / path
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_text(content, encoding="utf-8", newline="\n")
+        self.git("add", ".")
+        self.git("-c", "user.name=Workflow test", "-c", "user.email=workflow@example.invalid",
+                 "-c", "commit.gpgsign=false", "commit", "--quiet", "-m", message)
+        return self.git("rev-parse", "HEAD")
+
+    def cli(self, *args):
+        return subprocess.run(
+            [sys.executable, str(RUNNER), "--repo", str(self.repo), *args],
+            capture_output=True, text=True, encoding="utf-8", timeout=40,
+        )
+
+    def inspect(self, *args, name="review.json"):
+        review = self.root / name
+        result = self.cli("inspect", *args, "--save-review", str(review))
+        self.assertEqual(result.returncode, 0, result.stderr or result.stdout)
+        return review, json.loads(result.stdout)
+
+    def workflow(self, review, *overrides, expect="ready", branch="main"):
+        return self.cli("workflow", "--review", str(review), "--expect", expect,
+                        "--branch", branch, *overrides)
+
+    def action_inputs(self, yaml):
+        # The generator deliberately emits JSON-quoted scalar values for all
+        # user-controlled action inputs. Read those values back without adding
+        # a YAML package dependency to the project's test suite.
+        labels = {"digest", "doc", "heading", "block", "expect", "timeout"}
+        values = {}
+        for line in yaml.splitlines():
+            if line.startswith("          ") and ": " in line:
+                key, value = line.strip().split(": ", 1)
+                if key in labels:
+                    values[key] = json.loads(value)
+        self.assertEqual(set(values), labels)
+        return values
+
+    def run_inputs(self, commit, inputs):
+        args = ["run", "--ref", commit]
+        for key, value in inputs.items():
+            args += ["--" + key, value]
+        return self.cli(*args)
+
+    def test_generated_check_detects_real_program_regression_and_refuses_changed_command(self):
+        python = shlex.quote(Path(sys.executable).as_posix())
+        command = f"{python} app.py"
+        readme = ("# App\n\n## Setup\n\n```sh\nprintf setup\n```\n\n"
+                  "## Quick start\n\n### Run the tool\n\n```bash\n" + command + "\n```\n")
+        good = self.commit("Working program", **{"README.md": readme, "app.py": 'print("ready")\n'})
+        line = readme.splitlines().index(command) + 1
+        review, data = self.inspect("--line", str(line))
+        generated = self.workflow(review)
+        self.assertEqual(generated.returncode, 0, generated.stderr or generated.stdout)
+        self.assertEqual(self.git("status", "--short"), "")
+        self.assertIn("# Example reviewed at " + good, generated.stdout)
+        self.assertIn('      - "main"', generated.stdout)
+        self.assertIn("  contents: read", generated.stdout)
+        self.assertIn("persist-credentials: false", generated.stdout)
+        self.assertIn("ref: ${{ github.sha }}", generated.stdout)
+        self.assertIn("jsksjosk199-lang/readme-replay@111227bdb82e4e386d86abdf18fc03c756b3526d", generated.stdout)
+        self.assertNotIn("pull_request:", generated.stdout)
+        self.assertNotIn("pull_request_target:", generated.stdout)
+        inputs = self.action_inputs(generated.stdout)
+        self.assertEqual(inputs["digest"], data["runs"]["target"]["digest"])
+        self.assertEqual(inputs["heading"], "Run the tool")
+        self.assertEqual(inputs["block"], "1")
+        first = self.run_inputs(good, inputs)
+        self.assertEqual(first.returncode, 0, first.stderr or first.stdout)
+        self.assertEqual(json.loads(first.stdout)["runs"]["target"]["status"], "pass")
+
+        # The README is still exactly the same; changing only the program must
+        # make the recurring check fail, rather than merely checking doc text.
+        broken = self.commit("Break program output", **{"app.py": 'print("different output")\n'})
+        second = self.run_inputs(broken, inputs)
+        self.assertEqual(second.returncode, 1, second.stderr or second.stdout)
+        report = json.loads(second.stdout)["runs"]["target"]
+        self.assertEqual(report["status"], "missing_expected_stdout")
+        self.assertEqual(report["exit_code"], 0)
+
+        marker = self.root / "unexpected-execution"
+        new_command = f"printf unexpected > {shlex.quote(marker.as_posix())}"
+        changed = self.commit("Alter unapproved command", **{"README.md": readme.replace(command, new_command)})
+        rejected = self.run_inputs(changed, inputs)
+        self.assertEqual(rejected.returncode, 2, rejected.stdout)
+        self.assertIn("digest does not match", rejected.stderr)
+        self.assertFalse(marker.exists())
+
+    def test_generation_is_read_only_and_rechecks_saved_preview(self):
+        marker = self.root / "ran"
+        command = f"printf marker > {shlex.quote(marker.as_posix())}\nprintf ready"
+        self.commit("Example", **{"README.md": f"# Repo\n\n## Quick start\n\n```bash\n{command}\n```\n"})
+        review, data = self.inspect()
+        generated = self.workflow(review, expect='résultat: "ok"')
+        self.assertEqual(generated.returncode, 0, generated.stderr)
+        self.assertEqual(self.action_inputs(generated.stdout)["expect"], 'résultat: "ok"')
+        self.assertFalse(marker.exists())
+        self.assertEqual(self.git("status", "--short"), "")
+        data["runs"]["target"]["snippet"] = "printf fake\n"
+        edited = self.root / "edited.json"
+        edited.write_text(json.dumps(data), encoding="utf-8")
+        rejected = self.workflow(edited)
+        self.assertEqual(rejected.returncode, 2, rejected.stdout)
+        self.assertIn("preview does not match", rejected.stderr)
+        self.assertFalse(marker.exists())
+
+    def test_a_unique_ancestor_can_select_a_fence_under_repeated_headings(self):
+        readme = "# Root\n\n## Example\n```sh\nprintf earlier\n```\n\n## Example\n```sh\nprintf ready\n```\n"
+        self.commit("Repeated headings", **{"README.md": readme})
+        review, _ = self.inspect("--line", str(readme.splitlines().index("printf ready") + 1))
+        result = self.workflow(review)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        inputs = self.action_inputs(result.stdout)
+        self.assertEqual((inputs["heading"], inputs["block"]), ("Root", "2"))
+
+    def test_missing_unique_heading_and_unsafe_settings_are_rejected(self):
+        self.commit("Heading-free doc", **{"README.md": "```bash\nprintf ready\n```\n"})
+        review, _ = self.inspect("--line", "2")
+        no_heading = self.workflow(review)
+        self.assertEqual(no_heading.returncode, 2)
+        self.assertIn("unique heading", no_heading.stderr)
+        base = self.commit("Add heading", **{"README.md": "## Quick start\n```bash\nprintf ready\n```\n"})
+        review, _ = self.inspect(name="with-heading.json")
+        for result in (self.workflow(review, branch="main*"), self.workflow(review, branch="../main"),
+                       self.workflow(review, expect="${{ secrets.TEST }}"), self.workflow(review, expect="\n"),
+                       self.workflow(review, "--timeout", "301"), self.cli("workflow", "--review", str(review))):
+            self.assertEqual(result.returncode, 2, result.stdout)
+            self.assertEqual(result.stdout, "")
+        self.commit("Advance branch", **{"another.txt": "new code"})
+        compared, _ = self.inspect("--base", base, name="compared.json")
+        rejected = self.workflow(compared)
+        self.assertEqual(rejected.returncode, 2)
+        self.assertIn("single-target review", rejected.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()
