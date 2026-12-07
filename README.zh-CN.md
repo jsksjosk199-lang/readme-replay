@@ -1,8 +1,10 @@
 # Readme Replay
 
-**换一份干净的检出，你的 README 还能照着跑吗？**
+**软件更新之后，自动检查使用说明是否还能照着跑。**
 
-贴出 README 的 GitHub 行链接，就能在两个 Git 提交中复跑这段示例。Readme Replay 在独立的临时检出中运行，给出两版的实际退出码、输出是否符合预期，以及故障所在的文档行。
+软件改版后，README 里的安装或上手命令可能悄悄失效，甚至命令正常退出但输出却不正确。Readme Replay 在可信的本地 Git 项目中运行一段经过审核的 Bash 或 PowerShell 示例，对比指定版本的实际退出码和预期输出是否匹配，并生成可以放在 PR 中的验证报告。可以在 Codex、Claude Code、命令行或 GitHub Actions 中使用。
+
+**你也在维护项目文档吗？** [欢迎用真实的 README 示例试跑，并告诉我们哪里有用、哪里不好用](https://github.com/jsksjosk199-lang/readme-replay/issues/2)。
 
 [English](README.md) · [看 17 秒实跑演示](https://jsksjosk199-lang.github.io/readme-replay/readme-replay-demo-zh.mp4) · [单文件试跑](#单文件试跑) · [公开 CI](https://github.com/jsksjosk199-lang/readme-replay/actions/workflows/replay.yml) · [GitHub Actions 接入](docs/github-actions.md)
 
