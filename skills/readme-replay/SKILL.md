@@ -1,6 +1,6 @@
 ---
 name: readme-replay
-description: Verify a README or docs quickstart by replaying a Bash, PowerShell, or console code fence in clean local checkouts at pinned Git commits. Use for broken install examples, README line links, and before-and-after evidence for a release or PR.
+description: Verify a README or docs quickstart by replaying a Bash, PowerShell, or console code fence in clean local checkouts at pinned Git commits. Also inventory direct POSIX CLI invocations across committed Markdown and validate them with a maintainer-approved parser without running the examples. Use for broken install examples, README line links, outdated commands/flags, and release or PR evidence.
 license: MIT
 ---
 
@@ -16,6 +16,8 @@ Requires Git 2.31+, Python 3.10+, and Bash or PowerShell 7.4+. On Windows, use G
 4. Report the per-revision status, commit, source line or span, and whether the fence itself changed. Use `run --format markdown` for a table to paste into a PR. Add `--github-repo OWNER/REPO` if that GitHub repository contains the compared commits. Default JSON remains available for scripts. Limit conclusions to the selected fence and host. Make doc edits within the requested scope.
 
 5. If the user wants a recurring check in their own trusted GitHub.com project, first choose and review a **single-target** example and run it successfully with a public, stable expected stdout substring. With a current runner that supports `workflow`, ask which dedicated or protected branch is appropriate (or use the explicit branch the user already supplied), then generate YAML with `workflow --repo PROJECT --review replay-review.json --expect "EXPECTED_TEXT" --branch TRUSTED_BRANCH`. Show the proposed workflow and its limitations. It pins reviewed command content, not all future project code; execute only trusted project changes, with read-only permissions and no secrets. Do not add or publish a workflow unless authorized. If the document has no unique enclosing heading for a line selection, identify or add a stable heading within scope and inspect again. For a two-revision review use `run`, not the recurring workflow generator.
+
+6. If the request is to check command names or options across documentation without executing examples, choose `audit` instead of `run`. Use `audit --repo PROJECT --scan README.md --scan DOCS_DIR --command CLI --inventory-only` for a committed inventory; do not label it a parser pass. For validation, use an explicitly trusted adapter (`--validator` with repeated `--validator-arg`) that calls the project's actual argument parser, or integrate the inventory into its native tests. Never execute documentation commands in this mode. Report the pinned commit, file/line, parser rejection or diagnostic, and whether dynamic tokens were replaced with explicit representative literals or pipeline tails omitted. Unsupported matched constructs and empty inventories must not be treated as success. Inspect the trusted parser and adapter; neither runs in a security sandbox. If CI integration is requested, ensure the check also runs on documentation-only PRs; don't modify other people's repositories or install workflow changes without authorization.
 
 Run the bundled [replay.py](scripts/replay.py) with the project repo as `--repo`. Replace the uppercase placeholders for the project. Omit `--base` for a single revision.
 

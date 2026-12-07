@@ -9,6 +9,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = ("LICENSE", "examples/demo.py", "skills/readme-replay/scripts/replay.py")
+AUDIT = "skills/readme-replay/scripts/audit.py"
 LAUNCHER = """import os
 from pathlib import Path
 import subprocess
@@ -17,19 +18,25 @@ import tempfile
 from zipfile import ZipFile
 
 if len(sys.argv) == 1 or sys.argv[1] in ("-h", "--help"):
-    print("Usage: python readme-replay.pyz demo | inspect [options] | run [options] | workflow [options]")
-    print("Use <command> --help for options. Older runner revisions may not support workflow.")
+    print("Usage: python readme-replay.pyz demo | inspect [options] | run [options] | workflow [options] | audit [options]")
+    print("Use <command> --help for options. Older runner revisions may not support workflow or audit.")
     raise SystemExit(0)
 
 command = sys.argv[1]
-if command not in ("demo", "inspect", "run", "workflow"):
-    raise SystemExit("Choose demo, inspect, run, or workflow.")
+if command not in ("demo", "inspect", "run", "workflow", "audit"):
+    raise SystemExit("Choose demo, inspect, run, workflow, or audit.")
 if command == "demo" and len(sys.argv) != 2:
     raise SystemExit("The demo takes no arguments.")
 runner = "skills/readme-replay/scripts/replay.py"
+audit = "skills/readme-replay/scripts/audit.py"
 with tempfile.TemporaryDirectory(prefix="readme-replay-bundle-") as directory:
     with ZipFile(sys.argv[0]) as archive:
-        for name in (runner, "examples/demo.py"):
+        names = (runner, "examples/demo.py")
+        if audit in archive.namelist():
+            names += (audit,)
+        elif command == "audit":
+            raise SystemExit("This bundle revision does not include the parser-only audit.")
+        for name in names:
             path = Path(directory, name)
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(archive.read(name))
@@ -53,6 +60,11 @@ def main():
         name: subprocess.check_output(["git", "-C", str(ROOT), "show", f"{commit}:{name}"])
         for name in FILES
     }
+    # The generator can still bundle older releases without the audit module.
+    optional = subprocess.run(["git", "-C", str(ROOT), "show", f"{commit}:{AUDIT}"],
+                              capture_output=True, check=False)
+    if optional.returncode == 0:
+        payload[AUDIT] = optional.stdout
     with ZipFile(args.output, "x") as archive:
         for name, data in {"__main__.py": LAUNCHER.encode(), **payload}.items():
             archive.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED, compresslevel=9)

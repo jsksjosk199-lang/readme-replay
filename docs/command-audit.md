@@ -1,0 +1,122 @@
+# Check documented CLI arguments without executing examples
+
+Use `audit` when the main risk is a renamed command or option in a README or
+documentation website. It finds direct invocations of a named CLI in committed
+Markdown shell fences, turns them into argument arrays, and hands those arrays
+to a maintainer-selected parser. This complements `run`, which executes one
+reviewed example to verify actual behavior and expected output.
+
+**Current source:** this feature is available from the current source tree
+and from a newly built single-file bundle. The published v0.8.0 download
+does not have it.
+
+## Inventory committed examples
+
+From your local Readme Replay checkout:
+
+```sh
+python skills/readme-replay/scripts/replay.py audit --repo /path/to/project --scan README.md --scan docs --command mycli --inventory-only
+```
+
+Use `--scan` once per literal Markdown path or directory. A directory
+includes its tracked `.md`, `.markdown` and `.mdx` descendants; overlapping
+paths are deduplicated. The optional `--ref` pins the scan to a Git commit or
+tag (default: HEAD). Uncommitted changes are intentionally not scanned.
+All selected files must exist in that commit.
+
+The JSON contains the commit, document blob hashes, and one case per supported
+direct invocation with a case ID, file, one-based source line and `argv`.
+It is an inventory, **not** a passing CLI parser test:
+`validation.status` is `not_run` until a parser checks the cases.
+
+## Check with the actual CLI parser
+
+Use either:
+
+- `--validator /absolute/path/to/trusted-parser-adapter`, plus repeated
+  `--validator-arg` values if needed. The adapter receives the JSON inventory
+  on stdin and returns the JSON response described below. It must invoke only
+  the real argument parser, not CLI dispatch.
+- `--inventory-only` inside the CLI's existing tests, followed by a test that
+  parses all returned argument arrays and fails on any rejection.
+
+The second approach is useful in Rust projects where the parser is private to
+the application binary. See the [whyshelf issue #293 integration](../examples/whyshelf-293/README.md):
+it includes a proposed test against the existing `args::parse` function and
+a change to include documentation-only PRs in the required check. The
+real-document inventory and patch applicability have been verified; the
+Rust test itself has not been built or run here.
+
+### Adapter contract
+
+The scanner sends one UTF-8 JSON object (schema
+`readme-replay/command-inventory-v1`). The trusted adapter reads
+`cases[].argv` and uses the same parser as the CLI. Its stdout must contain
+exactly one UTF-8 JSON object:
+
+```json
+{
+  "schema": "readme-replay/parser-results-v1",
+  "results": [
+    {"id": 1, "accepted": true},
+    {"id": 2, "accepted": false, "message": "unrecognized option"}
+  ]
+}
+```
+
+Return exactly one result for every input case ID, even if it is rejected.
+Only parser errors are rejections. Treat help/version as accepted if the
+actual CLI considers them successful exits. Keep unrelated output off stdout.
+Exit zero when the adapter successfully reports all verdicts (including
+rejections); a nonzero adapter exit, timeout, malformed output, or missing
+verdict is an audit error rather than a parser pass.
+
+For Python CLIs, import the actual parser from a trusted module and call
+`parse_args(argv[1:])` without calling the application. See the
+[regression test using argparse](../tests/test_audit.py). Do not compare against
+a copied list of options: it can become stale for the same reason the docs do.
+
+| Exit | Meaning |
+| --- | --- |
+| 0 | Complete inventory in inventory-only mode; all cases accepted in validator mode. |
+| 1 | The parser rejected at least one case. |
+| 2 | Inventory diagnostics, invalid input, or adapter/check error. Acceptance was not established. |
+
+Use the reported path/line and per-case verdict to find invalid commands.
+CI must run the check for both code changes and changes in the selected
+documentation, otherwise a documentation-only PR can bypass validation.
+
+## What is and is not checked
+
+- Supported scope: direct lines starting with the named executable inside
+  ordinary top-level Bash, sh, shell, zsh, console or shell-session fences.
+  Console/transcript examples must use a `$ ` prompt. Blank lines, comments,
+  other programs, and non-shell fences are not checked. This is not a
+  general Markdown or shell parser: nested fences, environment prefixes,
+  wrappers such as `sudo`, commands on subsequent pipeline stages,
+  embedded commands and multiline shell programs are outside its scope.
+- The scanner handles literal shell words, single/double quotes, escaped
+  characters and inline comments. It extracts the first named command before
+  a pipeline and marks the tail as not validated. Unsupported syntax encountered
+  in matching lines (such as chaining, redirections or multiline quotes),
+  unclosed shell fences, and empty inventories fail visibly.
+- A dynamic token that the shell would evaluate requires explicit, exact
+  `--replace-token RAW_TOKEN LITERAL_ARG` arguments, e.g. in a POSIX shell
+  `--replace-token '"$(git merge-base origin/main HEAD)"' HEAD`.
+  Only the representative literal reaches the parser; the expansion is never
+  evaluated. An unused substitution also blocks the audit until reviewed.
+- Neither a successful inventory nor parser acceptance proves that the
+  program, its files, dependencies, pipes, network or output work at runtime.
+  Use an independently reviewed runtime replay when that is the question.
+- The scanner only reads committed ordinary Markdown Git blobs. No documented
+  command or expansion runs; no checkout or shell execution of those examples
+  is needed. A chosen validator is additional trusted code: it is run with
+  argv, not a shell, in a temporary working directory/home and with a reduced
+  environment, **not** a security sandbox. Review the adapter, parser and their
+  dependencies. For PR CI, use a trusted check with minimal permissions and
+  no secrets; do not execute an unreviewed adapter or parser.
+
+The standalone scanner at
+[`skills/readme-replay/scripts/audit.py`](../skills/readme-replay/scripts/audit.py)
+requires only Git and Python 3.10+. It can also be vendored into a project under
+the repository's [MIT license](../LICENSE).

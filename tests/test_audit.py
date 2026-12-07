@@ -1,0 +1,152 @@
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+
+RUNNER = Path(__file__).resolve().parents[1] / "skills/readme-replay/scripts/replay.py"
+
+
+class ParserOnlyAuditTest(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory(prefix="replay-audit-test-")
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        self.repo = self.root / "source"
+        self.repo.mkdir()
+        self.git("init", "--quiet", "-b", "main")
+
+    def git(self, *args):
+        return subprocess.check_output(["git", "-C", str(self.repo), *args], text=True,
+                                       stderr=subprocess.PIPE).strip()
+
+    def commit(self, files):
+        for name, content in files.items():
+            path = self.repo / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content, encoding="utf-8", newline="\n")
+        self.git("add", ".")
+        self.git("-c", "user.name=Audit test", "-c", "user.email=audit@example.invalid",
+                 "-c", "commit.gpgsign=false", "commit", "--quiet", "-m", "Update docs")
+        return self.git("rev-parse", "HEAD")
+
+    def cli(self, *args, validator=None):
+        method = ["--inventory-only"] if validator is None else ["--validator", sys.executable,
+                                                              "--validator-arg", str(validator)]
+        return subprocess.run([sys.executable, str(RUNNER), "audit", "--repo", str(self.repo),
+                               "--command", "tool", *method, *args], capture_output=True,
+                              text=True, encoding="utf-8", timeout=30)
+
+    def json_result(self, result, status):
+        self.assertEqual(result.returncode, status, result.stderr or result.stdout)
+        return json.loads(result.stdout)
+
+    def adapter(self, body, name="adapter.py"):
+        path = self.root / name
+        path.write_text(body, encoding="utf-8", newline="\n")
+        return path
+
+    def test_real_direct_argv_quotes_pipelines_and_representative_tokens(self):
+        substitution = '"$(git merge-base main HEAD)"'
+        marker = self.root / "never-created"
+        readme = ("# Tool\n" "```text\n" "tool output --not-a-command\n" "```\n"
+                  "```bash\n" "tool check # explanation\n"
+                  "tool judge --reason \"a | b # c\" '#literal' '' foo#bar\n"
+                  "tool report --literal \\$HOME --single '$USER' | cat\n"
+                  f"tool gate --since {substitution}\n"
+                  f"tool print | touch '{marker.as_posix()}'\n"
+                  "toolbox not-matched\n" "```\n")
+        self.commit({"README.md": readme, "site/content/one.md": "~~~console\n$ tool --version\ntool output\n~~~\n",
+                     "site/content/extra.mdx": "# No command\n", "site/data.txt": "tool not-doc\n"})
+        result = self.json_result(self.cli("--scan", "README.md", "--scan", "site/content",
+                                           "--scan", "site/content/one.md", "--replace-token", substitution, "HEAD"), 0)
+        self.assertEqual(result["validation"]["status"], "not_run")
+        self.assertTrue(result["inventory_complete"])
+        self.assertEqual(len(result["documents"]), 3)
+        self.assertEqual(len(result["cases"]), 6)
+        expected = [["tool", "check"], ["tool", "judge", "--reason", "a | b # c", "#literal", "", "foo#bar"],
+                    ["tool", "report", "--literal", "$HOME", "--single", "$USER"],
+                    ["tool", "gate", "--since", "HEAD"], ["tool", "print"], ["tool", "--version"]]
+        self.assertEqual([case["argv"] for case in result["cases"]], expected)
+        self.assertEqual(result["cases"][3]["substitutions"], [{"token": substitution, "literal": "HEAD"}])
+        self.assertEqual([case["id"] for case in result["cases"] if case["pipeline_tail_not_checked"]], [3, 5])
+        self.assertFalse(marker.exists())
+        self.assertEqual(result["cases"][0]["line"], 6)
+
+    def test_unsupported_syntax_and_empty_scans_cannot_pass(self):
+        marker = self.root / "adapter-ran"
+        adapter = self.adapter(f"from pathlib import Path\nPath({str(marker)!r}).write_text('ran')\n")
+        self.commit({"README.md": "```sh\ntool gate --since \"$(git rev-parse HEAD)\"\n"
+                                   "tool check && tool status\n"
+                                   "tool print > output\n"
+                                   "tool check \\\n  --flag\n"
+                                   "tool say \"unfinished\n```\n"
+                                   "```pwsh\ntool check\n```\n"
+                                   "```bash\ntool check\n"})
+        blocked = self.json_result(self.cli(validator=adapter), 2)
+        reasons = " ".join(item["reason"] for item in blocked["diagnostics"])
+        for detail in ("dynamic shell token", "chaining", "redirections", "multiline", "pwsh", "unclosed shell fence"):
+            self.assertIn(detail, reasons)
+        self.assertEqual(blocked["validation"]["status"], "blocked")
+        self.assertFalse(marker.exists())
+        self.commit({"README.md": "# Nothing\n```text\ntool check\n```\n"})
+        empty = self.json_result(self.cli(), 2)
+        self.assertFalse(empty["inventory_complete"])
+        self.assertIn("empty check", empty["diagnostics"][0]["reason"])
+        self.assertEqual(self.cli("--scan", "../").returncode, 2)
+
+    def test_a_real_argparse_adapter_fails_a_stale_flag_without_running_commands(self):
+        adapter = self.adapter('''import argparse
+import contextlib
+import io
+import json
+import sys
+
+parser = argparse.ArgumentParser(prog="tool")
+sub = parser.add_subparsers(required=True)
+sub.add_parser("check").add_argument("--strict", action="store_true")
+sub.add_parser("init").add_argument("--template", choices=["sample", "minimal"])
+manifest = json.load(sys.stdin)
+outcomes = []
+for case in manifest["cases"]:
+    message = io.StringIO()
+    with contextlib.redirect_stderr(message), contextlib.redirect_stdout(message):
+        try:
+            parser.parse_args(case["argv"][1:])
+            accepted = True
+        except SystemExit as error:
+            accepted = error.code == 0
+    outcomes.append({"id": case["id"], "accepted": accepted, "message": message.getvalue()})
+print(json.dumps({"schema": "readme-replay/parser-results-v1", "results": outcomes}))
+''')
+        good = self.commit({"README.md": "```sh\ntool init --template sample\ntool check --strict\n```\n"})
+        passed = self.json_result(self.cli(validator=adapter), 0)
+        self.assertEqual(passed["validation"]["accepted"], 2)
+        self.assertEqual(passed["commit"], good)
+        self.commit({"site/docs.md": "```sh\ntool check --removed-flag\n```\n"})
+        failed = self.json_result(self.cli("--scan", "README.md", "--scan", "site", validator=adapter), 1)
+        self.assertEqual(failed["validation"]["status"], "failed")
+        self.assertEqual(failed["validation"]["rejected"], 1)
+        self.assertEqual(failed["cases"][-1]["path"], "site/docs.md")
+        self.assertIn("--removed-flag", failed["validation"]["results"][-1]["message"])
+        # The inventory reads the committed revision, not the changed worktree.
+        (self.repo / "README.md").write_text("```sh\ntool check --bad\n```\n", encoding="utf-8")
+        pinned = self.json_result(self.cli("--ref", good, validator=adapter), 0)
+        self.assertEqual(pinned["validation"]["accepted"], 2)
+
+    def test_adapter_must_report_every_case_and_replacements_must_be_used(self):
+        self.commit({"README.md": "```sh\ntool check\ntool init\n```\n"})
+        for code in ('''print('{"schema":"readme-replay/parser-results-v1","results":[{"id":1,"accepted":true}]}')''',
+                     '''print('{"schema":"readme-replay/parser-results-v1","results":[{"id":1,"accepted":true},{"id":1,"accepted":true}]}')''',
+                     '''print('{"schema":"readme-replay/parser-results-v1","results":[{"id":1,"accepted":true},{"id":2,"accepted":"true"}]}')''',
+                     "print('not JSON')"):
+            outcome = self.json_result(self.cli(validator=self.adapter(code + "\n")), 2)
+            self.assertEqual(outcome["validation"]["status"], "error")
+        unused = self.json_result(self.cli("--replace-token", '"$HOME"', "/tmp"), 2)
+        self.assertIn("unused", unused["diagnostics"][0]["reason"])
+
+
+if __name__ == "__main__":
+    unittest.main()

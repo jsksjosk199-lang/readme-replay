@@ -523,7 +523,7 @@ def recurring_workflow(repo, args, target, doc):
 
 
 def parser_for_cli():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, epilog="For parser-only documentation checks, use audit --help.")
     parser.add_argument("action", choices=["inspect", "run", "workflow"])
     parser.add_argument("--repo", default=".", help="local Git checkout")
     parser.add_argument("--doc", help="repo-relative Markdown path (default: README.md)")
@@ -722,4 +722,8 @@ def main():
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "audit":
+        from audit import main as audit_main
+
+        sys.exit(audit_main(sys.argv[2:]))
     sys.exit(main())
