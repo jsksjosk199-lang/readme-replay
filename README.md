@@ -1,8 +1,10 @@
 # Readme Replay
 
-**Does your README work from a clean checkout?**
+**Catch broken README quickstarts before a release.**
 
-Paste a GitHub line link to a quickstart and replay that example at two Git commits. Readme Replay reports the source lines, actual exit codes, and whether each run printed the success text you expected.
+Software changes. Its setup instructions can silently stop working—even when the command exits successfully. Readme Replay runs one reviewed Bash or PowerShell example from a trusted Git repository, compares its actual exit code and expected output at pinned commits, and produces evidence you can share in a pull request. Use it with Codex, Claude Code, directly from the command line, or in a GitHub Actions check.
+
+**Already maintain a README?** [Try it on a real quickstart and share what worked or didn't](https://github.com/jsksjosk199-lang/readme-replay/issues/2).
 
 [简体中文](README.zh-CN.md) · [Watch the 17-second replay](https://jsksjosk199-lang.github.io/readme-replay/readme-replay-demo-en.mp4) · [Single-file demo](#single-file-demo) · [Public CI results](https://github.com/jsksjosk199-lang/readme-replay/actions/workflows/replay.yml) · [GitHub Actions setup](docs/github-actions.md)
 
