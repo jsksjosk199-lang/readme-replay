@@ -2,7 +2,7 @@
 
 **Catch broken README quickstarts before a release.**
 
-Software changes. Its setup instructions can silently stop working—even when the command exits successfully. Readme Replay runs one reviewed Bash or PowerShell example from a trusted Git repository, compares its actual exit code and expected output at pinned commits, and produces evidence you can share in a pull request. Use it with Codex, Claude Code, directly from the command line, or in a GitHub Actions check.
+Software changes. Its setup instructions can silently stop working—even when the command exits successfully. Readme Replay runs one reviewed Bash or PowerShell example from a trusted Git repository, compares its actual exit code and expected output at pinned commits, and produces evidence you can share in a pull request. For command/flag drift across Markdown files, the new parser-only audit checks arguments without running the documented commands. Use it with Codex, Claude Code, directly from the command line, or in a GitHub Actions check.
 
 **Already maintain a README?** [Try it on a real quickstart and share what worked or didn't](https://github.com/jsksjosk199-lang/readme-replay/issues/2).
 
@@ -43,6 +43,21 @@ If you maintain a README, pick a short example that runs locally and has a known
 [Step-by-step setup](docs/github-actions.md#keep-a-reviewed-example-working-on-every-trusted-update) · [Real Table Delta check: a wrong CSV report was detected in a controlled local regression](docs/adoption-example.md) · [Share an actual use case or integration need](https://github.com/jsksjosk199-lang/readme-replay/issues/2)
 
 The generator prints YAML for review; it does not install anything or run commands. Use only trusted project changes; execution is not sandboxed. The released v0.8.0 single-file download still supports `inspect` and `run`, not `workflow`.
+
+## Catch outdated commands and flags without running examples
+
+Maintaining a CLI with many README and website examples? The new `audit` mode
+(current source) extracts direct CLI argument lists from selected Markdown
+documents at a pinned Git revision. Connect your **actual CLI parser** to fail
+CI on rejected commands or flags, including documentation-only changes. No
+documented command is executed.
+
+[Parser-only setup and adapter contract](docs/command-audit.md) ·
+[Real whyshelf #293 requirement: 25 documented calls inventoried and a proposed native-parser integration](examples/whyshelf-293/README.md)
+
+Inventory alone is not parser validation; runtime replay remains the way to
+check output and side effects. Both new source features (`workflow` and `audit`)
+are not in the previously published v0.8.0 single-file bundle.
 
 ## Single-file demo
 

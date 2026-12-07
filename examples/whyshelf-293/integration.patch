@@ -1,0 +1,107 @@
+diff --git a/Justfile b/Justfile
+index 24200cf..bac4224 100644
+--- a/Justfile
++++ b/Justfile
+@@ -212,6 +212,7 @@ site-check: site-build site-lint
+ # no changed file is in `site_files`. An empty base, a base that cannot be
+ # read or an empty change runs both. The site reads the list's data and Vale its
+ # words under crates/whyshelf-cli/tests/gate/.
++# README and site page changes also require the CLI parser's documentation test.
+ changes $base="":
+     #!/usr/bin/env bash
+     set -euo pipefail
+@@ -224,6 +225,8 @@ changes $base="":
+     # cannot be read as "every file is in the list".
+     if [ -n "$base" ] && changed="$(git diff --no-renames --name-only "$base" HEAD)" && [ -n "$changed" ]; then
+         grep -qvE "$skip" <<<"$changed" || code=false
++        # The CLI parser tests also read the committed README and site pages.
++        if grep -qE '^(README\.md$|site/content/)' <<<"$changed"; then code=true; fi
+         grep -qE "$site_files" <<<"$changed" || site=false
+     fi
+     printf 'changed:\n%s\n' "$changed"
+diff --git a/crates/whyshelf-cli/src/args.rs b/crates/whyshelf-cli/src/args.rs
+index 11a0784..8443a6f 100644
+--- a/crates/whyshelf-cli/src/args.rs
++++ b/crates/whyshelf-cli/src/args.rs
+@@ -236,3 +236,81 @@ mod tests {
+         }
+     }
+ }
++
++#[cfg(test)]
++mod readme_replay_docs {
++    use std::path::Path;
++    use std::process::Command;
++
++    use clap::error::ErrorKind;
++    use serde_json::Value;
++
++    // Check the same parser used by main, without dispatching any commands.
++    #[test]
++    fn documented_commands_parse() {
++        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
++        let output = Command::new("python3")
++            .arg(root.join("tools/readme_replay_audit.py"))
++            .arg("--repo")
++            .arg(&root)
++            .args([
++                "--scan",
++                "README.md",
++                "--scan",
++                "site/content",
++                "--command",
++                "whyshelf",
++                "--inventory-only",
++                "--replace-token",
++                r#""$(git merge-base origin/main HEAD)""#,
++                "HEAD",
++            ])
++            .output()
++            .expect("Python 3.10+ and the Readme Replay scanner are required");
++        assert!(
++            output.status.success(),
++            "could not inventory documented whyshelf commands:\n{}\n{}",
++            String::from_utf8_lossy(&output.stdout),
++            String::from_utf8_lossy(&output.stderr)
++        );
++
++        let manifest: Value =
++            serde_json::from_slice(&output.stdout).expect("valid inventory JSON");
++        assert_eq!(
++            manifest["schema"].as_str(),
++            Some("readme-replay/command-inventory-v1")
++        );
++        assert_eq!(manifest["inventory_complete"].as_bool(), Some(true));
++        let cases = manifest["cases"].as_array().expect("documented commands");
++        assert!(!cases.is_empty(), "refusing an empty command inventory");
++        let mut rejected = Vec::new();
++        for case in cases {
++            let argv: Vec<&str> = case["argv"]
++                .as_array()
++                .expect("argv")
++                .iter()
++                .map(|arg| arg.as_str().expect("string argument"))
++                .collect();
++            let Err(error) = super::parse(argv) else {
++                continue;
++            };
++            if matches!(
++                error.kind(),
++                ErrorKind::DisplayHelp | ErrorKind::DisplayVersion
++            ) {
++                continue;
++            }
++            rejected.push(format!(
++                "{}:{}: {error}",
++                case["path"].as_str().expect("source path"),
++                case["line"].as_u64().expect("source line")
++            ));
++        }
++        assert!(
++            rejected.is_empty(),
++            "documented commands rejected:\n{}",
++            rejected.join("\n")
++        );
++        println!("Readme Replay: parser accepted {} documented calls", cases.len());
++    }
++}

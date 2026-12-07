@@ -2,7 +2,7 @@
 
 **软件更新之后，自动检查使用说明是否还能照着跑。**
 
-软件改版后，README 里的安装或上手命令可能悄悄失效，甚至命令正常退出但输出却不正确。Readme Replay 在可信的本地 Git 项目中运行一段经过审核的 Bash 或 PowerShell 示例，对比指定版本的实际退出码和预期输出是否匹配，并生成可以放在 PR 中的验证报告。可以在 Codex、Claude Code、命令行或 GitHub Actions 中使用。
+软件改版后，README 里的安装或上手命令可能悄悄失效，甚至命令正常退出但输出却不正确。Readme Replay 在可信的本地 Git 项目中运行一段经过审核的 Bash 或 PowerShell 示例，对比指定版本的实际退出码和预期输出是否匹配，并生成可以放在 PR 中的验证报告。如果只是担心文档里的命令或参数被软件更新淘汰，新版也可以在不执行文档命令的情况下做参数检查。可以在 Codex、Claude Code、命令行或 GitHub Actions 中使用。
 
 **你也在维护项目文档吗？** [欢迎用真实的 README 示例试跑，并告诉我们哪里有用、哪里不好用](https://github.com/jsksjosk199-lang/readme-replay/issues/2)。
 
@@ -43,6 +43,19 @@ gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.8.0 --agent cod
 [接入步骤（英文）](docs/github-actions.md#keep-a-reviewed-example-working-on-every-trusted-update) · [真实 Table Delta 项目接入试验（英文）](docs/adoption-example.md) · [提交实际使用需求和集成反馈](https://github.com/jsksjosk199-lang/readme-replay/issues/2)
 
 配置生成只输出 YAML，不会执行命令或安装工作流。使用前需审核整个项目及其依赖，运行不是安全沙箱。已发布的 v0.8.0 单文件包仍仅支持 `inspect` 和 `run`，目前请通过 `main` 源码使用新命令。
+
+## 批量检查文档命令和参数是否过时（不执行命令）
+
+如果维护的是包含大量命令示例的 CLI 项目，新命令 `audit`（当前源码）
+可从指定 Git 提交的 README 和网站 Markdown 中提取多条命令的参数，
+再接入项目自己的命令解析器。参数失效时让 CI 检查失败，文档单独变更
+也应触发该检查。整个过程不会执行说明书里的命令。
+
+[使用方式与参数解析器接入规范（英文）](docs/command-audit.md) ·
+[真实需求 whyshelf #293：已提取 25 条命令并提供专用接入补丁（英文）](examples/whyshelf-293/README.md)
+
+单纯提取命令并不代表解析已通过；真实运行效果仍需另行审核和复跑。
+当前发布的 v0.8.0 单文件包还未包含 `audit` 和 `workflow`，请使用新版源码。
 
 ## 单文件试跑
 

@@ -31,6 +31,8 @@ jobs:
         run: python readme-replay.pyz demo
       - name: Check bundled workflow generator help
         run: python readme-replay.pyz workflow --help
+      - name: Check bundled parser-only audit
+        run: python readme-replay.pyz audit --repo . --scan README.md --command npx --inventory-only
       - name: Check both commits with the composite action
         id: checked
         if: github.event_name == 'push'

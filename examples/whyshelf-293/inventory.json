@@ -1,0 +1,390 @@
+{
+  "source_repository": "ynishi/whyshelf",
+  "source_commit": "fa4a04cc667a3d77cf7e1325faf9aa8bcfa7b5ed",
+  "source_issue": "https://github.com/ynishi/whyshelf/issues/293",
+  "method": "Inventory from a local Git snapshot of all 10 selected, upstream blob-matched Markdown files; no upstream program or example command was run.",
+  "documents": [
+    {
+      "path": "README.md",
+      "blob": "4cba42a9d3d0aef20ef6b78294d1f5fbfb685f70"
+    },
+    {
+      "path": "site/content/_index.md",
+      "blob": "1afe3e81f148479214aceca1308e0d177473d979"
+    },
+    {
+      "path": "site/content/docs/_index.md",
+      "blob": "99c3d1e13ac47615be19c0b93aaf33e82bca9f81"
+    },
+    {
+      "path": "site/content/docs/adopt.md",
+      "blob": "96e394de84e7603ceea629e80d67c95e7bc22571"
+    },
+    {
+      "path": "site/content/docs/gate.md",
+      "blob": "be8a96baf34026c8d5942bb9754944bd27a85443"
+    },
+    {
+      "path": "site/content/docs/getting-started/install.md",
+      "blob": "7d710354ff51d944eaf6db8876ca7b5e7367362f"
+    },
+    {
+      "path": "site/content/docs/getting-started/quickstart.md",
+      "blob": "28f1c70e6d6762bf9dacf5147dee8ac4438a7638"
+    },
+    {
+      "path": "site/content/docs/languages.md",
+      "blob": "d9e8aac220fa0d64d6d2965037619857aaf57cb5"
+    },
+    {
+      "path": "site/content/docs/roadmap.md",
+      "blob": "9c3a6a08899a04c55bf1be5b4622bbd5ce731843"
+    },
+    {
+      "path": "site/content/docs/upgrading.md",
+      "blob": "7ca475205cdf0a9f37aa62114eb8092076310303"
+    }
+  ],
+  "case_count": 25,
+  "cases_per_document": {
+    "README.md": 7,
+    "site/content/_index.md": 6,
+    "site/content/docs/adopt.md": 1,
+    "site/content/docs/getting-started/install.md": 1,
+    "site/content/docs/getting-started/quickstart.md": 6,
+    "site/content/docs/upgrading.md": 4
+  },
+  "representative_substitutions": 2,
+  "pipeline_tails_not_checked": 2,
+  "diagnostics": [],
+  "inventory_complete": true,
+  "native_parser_validation": "not_run",
+  "patch_apply_check": "passed",
+  "cases": [
+    {
+      "id": 1,
+      "path": "README.md",
+      "line": 25,
+      "argv": [
+        "whyshelf",
+        "init",
+        "--template",
+        "sample"
+      ],
+      "substitutions": [],
+      "pipeline_tail_not_checked": false
+    },
+    {
+      "id": 2,
+      "path": "README.md",
+      "line": 26,
+      "argv": [
+        "whyshelf",
+        "check"
+      ],
+      "substitutions": [],
+      "pipeline_tail_not_checked": false
+    },
+    {
+      "id": 3,
+      "path": "README.md",
+      "line": 27,
+      "argv": [
+        "whyshelf",
+        "map"
+      ],
+      "substitutions": [],
+      "pipeline_tail_not_checked": true
+    },
+    {
+      "id": 4,
+      "path": "README.md",
+      "line": 28,
+      "argv": [
+        "whyshelf",
+        "trace",
+        "V-1"
+      ],
+      "substitutions": [],
+      "pipeline_tail_not_checked": false
+    },
+    {
+      "id": 5,
+      "path": "README.md",
+      "line": 29,
+      "argv": [
+        "whyshelf",
+        "judge",
+        "approve",
+        "--pending",
+        "F-1",
+        "V-1",
+        "--reason",
+        "read, and it holds"
+      ],
+      "substitutions": [],
+      "pipeline_tail_not_checked": false
+    },
+    {
+      "id": 6,
+      "path": "README.md",
+      "line": 31,
+      "argv": [
+        "whyshelf",
+        "status"
+      ],
+      "substitutions": [],
+      "pipeline_tail_not_checked": false
+    },
+    {
+      "id": 7,
+      "path": "README.md",
+      "line": 143,
+      "argv": [
+        "whyshelf",
+        "gate",
+        "--since",
+        "HEAD"
+      ],
+      "substitutions": [
+        {
+          "token": "\"$(git merge-base origin/main HEAD)\"",
+          "literal": "HEAD"
+        }
+      ],
+      "pipeline_tail_not_checked": false
+    },
+    {
+      "id": 8,
+      "path": "site/content/_index.md",
+      "line": 77,
+      "argv": [
+        "whyshelf",
+        "init",
+        "--template",
+        "sample"
+      ],
+      "substitutions": [],
+      "pipeline_tail_not_checked": false
+    },
+    {
+      "id": 9,
+      "path": "site/content/_index.md",
+      "line": 78,
+      "argv": [
+        "whyshelf",
+        "check"
+      ],
+      "substitutions": [],
+      "pipeline_tail_not_checked": false
+    },
+    {
+      "id": 10,
+      "path": "site/content/_index.md",
+      "line": 79,
+      "argv": [
+        "whyshelf",
+        "trace",
+        "V-1"
+      ],
+      "substitutions": [],
+      "pipeline_tail_not_checked": false
+    },
+    {
+      "id": 11,
+      "path": "site/content/_index.md",
+      "line": 80,
+      "argv": [
+        "whyshelf",
+        "judge",
+        "approve",
+        "--pending",
+        "F-1",
+        "V-1",
+        "--reason",
+        "read, and it holds"
+      ],
+      "substitutions": [],
+      "pipeline_tail_not_checked": false
+    },
+    {
+      "id": 12,
+      "path": "site/content/_index.md",
+      "line": 81,
+      "argv": [
+        "whyshelf",
+        "status"
+      ],
+      "substitutions": [],
+      "pipeline_tail_not_checked": false
+    },
+    {
+      "id": 13,
+      "path": "site/content/_index.md",
+      "line": 91,
+      "argv": [
+        "whyshelf",
+        "gate",
+        "--since",
+        "HEAD"
+      ],
+      "substitutions": [
+        {
+          "token": "\"$(git merge-base origin/main HEAD)\"",
+          "literal": "HEAD"
+        }
+      ],
+      "pipeline_tail_not_checked": false
+    },
+    {
+      "id": 14,
+      "path": "site/content/docs/adopt.md",
+      "line": 15,
+      "argv": [
+        "whyshelf",
+        "guide",
+        "adopt"
+      ],
+      "substitutions": [],
+      "pipeline_tail_not_checked": true
+    },
+    {
+      "id": 15,
+      "path": "site/content/docs/getting-started/install.md",
+      "line": 33,
+      "argv": [
+        "whyshelf",
+        "--version"
+      ],
+      "substitutions": [],
+      "pipeline_tail_not_checked": false
+    },
+    {
+      "id": 16,
+      "path": "site/content/docs/getting-started/quickstart.md",
+      "line": 23,
+      "argv": [
+        "whyshelf",
+        "init",
+        "--template",
+        "sample"
+      ],
+      "substitutions": [],
+      "pipeline_tail_not_checked": false
+    },
+    {
+      "id": 17,
+      "path": "site/content/docs/getting-started/quickstart.md",
+      "line": 31,
+      "argv": [
+        "whyshelf",
+        "check"
+      ],
+      "substitutions": [],
+      "pipeline_tail_not_checked": false
+    },
+    {
+      "id": 18,
+      "path": "site/content/docs/getting-started/quickstart.md",
+      "line": 39,
+      "argv": [
+        "whyshelf",
+        "trace",
+        "V-1"
+      ],
+      "substitutions": [],
+      "pipeline_tail_not_checked": false
+    },
+    {
+      "id": 19,
+      "path": "site/content/docs/getting-started/quickstart.md",
+      "line": 47,
+      "argv": [
+        "whyshelf",
+        "judge",
+        "approve",
+        "--pending",
+        "F-1",
+        "V-1",
+        "--reason",
+        "read, and it holds"
+      ],
+      "substitutions": [],
+      "pipeline_tail_not_checked": false
+    },
+    {
+      "id": 20,
+      "path": "site/content/docs/getting-started/quickstart.md",
+      "line": 55,
+      "argv": [
+        "whyshelf",
+        "status"
+      ],
+      "substitutions": [],
+      "pipeline_tail_not_checked": false
+    },
+    {
+      "id": 21,
+      "path": "site/content/docs/getting-started/quickstart.md",
+      "line": 65,
+      "argv": [
+        "whyshelf",
+        "stale"
+      ],
+      "substitutions": [],
+      "pipeline_tail_not_checked": false
+    },
+    {
+      "id": 22,
+      "path": "site/content/docs/upgrading.md",
+      "line": 39,
+      "argv": [
+        "whyshelf",
+        "judge",
+        "reinterpret",
+        "--dry-run"
+      ],
+      "substitutions": [],
+      "pipeline_tail_not_checked": false
+    },
+    {
+      "id": 23,
+      "path": "site/content/docs/upgrading.md",
+      "line": 47,
+      "argv": [
+        "whyshelf",
+        "judge",
+        "reinterpret"
+      ],
+      "substitutions": [],
+      "pipeline_tail_not_checked": false
+    },
+    {
+      "id": 24,
+      "path": "site/content/docs/upgrading.md",
+      "line": 57,
+      "argv": [
+        "whyshelf",
+        "diff",
+        "V-1"
+      ],
+      "substitutions": [],
+      "pipeline_tail_not_checked": false
+    },
+    {
+      "id": 25,
+      "path": "site/content/docs/upgrading.md",
+      "line": 58,
+      "argv": [
+        "whyshelf",
+        "judge",
+        "approve",
+        "V-1",
+        "--reason",
+        "read the change, and it holds"
+      ],
+      "substitutions": [],
+      "pipeline_tail_not_checked": false
+    }
+  ]
+}
