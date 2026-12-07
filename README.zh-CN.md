@@ -34,6 +34,16 @@ gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.8.0 --agent cod
 
 平时用 Codex 或 Claude Code 管理插件的话，可以直接添加这个仓库作为插件源。 [原生插件安装命令](docs/plugins.md)
 
+## 不只是体验：让自己的项目持续检查文档
+
+在你维护的项目中，选一条能本地运行、预期结果明确的 README 示例。审核并成功试跑后，当前 `main` 源码的新命令 `workflow` 可以生成自动检查配置：以后可信分支每次更新时，自动复跑该示例；输出不符合预期就判定失败，命令内容改变则需要重新审核。不必每次手填提交号。
+
+> 用 readme-replay 检查我自己项目 README 中的一条自包含示例，先向我展示待运行的命令。经审核后试跑并检查预期结果，再生成可信 main 分支的持续检查配置。没有我的批准，不要写入工作流。
+
+[接入步骤（英文）](docs/github-actions.md#keep-a-reviewed-example-working-on-every-trusted-update) · [真实 Table Delta 项目接入试验（英文）](docs/adoption-example.md) · [提交实际使用需求和集成反馈](https://github.com/jsksjosk199-lang/readme-replay/issues/2)
+
+配置生成只输出 YAML，不会执行命令或安装工作流。使用前需审核整个项目及其依赖，运行不是安全沙箱。已发布的 v0.8.0 单文件包仍仅支持 `inspect` 和 `run`，目前请通过 `main` 源码使用新命令。
+
 ## 单文件试跑
 
 下载 [readme-replay.pyz](https://github.com/jsksjosk199-lang/readme-replay/releases/latest/download/readme-replay.pyz)，在下载目录运行以下命令。试跑可以离线完成，需要上文列出的 Python、Git 和 Shell。

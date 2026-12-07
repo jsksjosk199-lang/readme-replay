@@ -1,0 +1,65 @@
+{
+  "verified_at": "2026-12-07",
+  "source_repository": "jsksjosk199-lang/table-delta",
+  "source_commit": "f35a8b42e8d47d5e0a2532e7ef6a5c83459f1e4e",
+  "source_tree": "6d93b96004535f917fe80e541409459fd195b303",
+  "runner_commit": "111227bdb82e4e386d86abdf18fc03c756b3526d",
+  "workflow_file": "examples/table-delta-workflow.yml",
+  "expectation": "| 3 | 3 | 1 | 1 | 1 | 1 |",
+  "public_result": {
+    "document": "README.md",
+    "heading": "Table Delta",
+    "block": 1,
+    "host": {
+      "platform": "Linux",
+      "python": "3.12.16"
+    },
+    "expected_stdout_sha256": "6dabb21d0395aaab87ee64ae11a994d9046ab920d2c164329d51f1af01aa726a",
+    "runs": {
+      "target": {
+        "commit": "f35a8b42e8d47d5e0a2532e7ef6a5c83459f1e4e",
+        "shell": "bash",
+        "lines": [
+          8,
+          8
+        ],
+        "digest": "b60305588c1c4e2812416d47751ac43b68789ee617479752f479c6c19cc3c794",
+        "status": "pass",
+        "exit_code": 0,
+        "expected_stdout_matched": true,
+        "failure_line": null,
+        "stdout_bytes": 624,
+        "stderr_bytes": 0
+      }
+    }
+  },
+  "local_simulated_regression": {
+    "document": "README.md",
+    "heading": "Table Delta",
+    "block": 1,
+    "host": {
+      "platform": "Linux",
+      "python": "3.12.16"
+    },
+    "expected_stdout_sha256": "6dabb21d0395aaab87ee64ae11a994d9046ab920d2c164329d51f1af01aa726a",
+    "runs": {
+      "target": {
+        "commit": "99f86db517ca9c31dc4e8e495d2ca5ee8ffb74d4",
+        "shell": "bash",
+        "lines": [
+          8,
+          8
+        ],
+        "digest": "b60305588c1c4e2812416d47751ac43b68789ee617479752f479c6c19cc3c794",
+        "status": "missing_expected_stdout",
+        "exit_code": 0,
+        "expected_stdout_matched": false,
+        "failure_line": null,
+        "stdout_bytes": 624,
+        "stderr_bytes": 0
+      }
+    }
+  },
+  "simulation": "Changed only the local program to report added=0 (no README change).",
+  "scope": "Local run against verified public snapshot and a deliberately introduced local regression; no external adoption, no hosted Actions run, no changes pushed to Table Delta."
+}

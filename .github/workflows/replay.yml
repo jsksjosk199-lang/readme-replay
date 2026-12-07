@@ -29,6 +29,8 @@ jobs:
         run: python examples/build-demo-bundle.py HEAD readme-replay.pyz
       - name: Run the single-file demo
         run: python readme-replay.pyz demo
+      - name: Check bundled workflow generator help
+        run: python readme-replay.pyz workflow --help
       - name: Check both commits with the composite action
         id: checked
         if: github.event_name == 'push'
