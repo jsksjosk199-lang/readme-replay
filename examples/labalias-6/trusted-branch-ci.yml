@@ -1,5 +1,5 @@
 # Optional proposal only. Review the tool, digest, project and dependencies.
-# Replace the tool's ref below with its full reviewed Python-capable commit ID.
+# Pin the Python-capable source; independently review the commit below before use.
 # Only run on a branch whose changes are trusted. Not a security sandbox.
 name: README Python example
 
@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: jsksjosk199-lang/readme-replay
-          ref: REPLACE_WITH_REVIEWED_TOOL_COMMIT
+          ref: da14d14cba368243cb9b7644289834eb3ab5e604
           path: replay-tool
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0

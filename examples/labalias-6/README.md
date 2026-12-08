@@ -57,8 +57,10 @@ not validate medical data or the expected values in comments. For value
 checks, keep labalias's native tests or add explicit assertions to the docs.
 
 If useful, adapt [the proposed CI workflow](trusted-branch-ci.yml) after
-verifying the result. Replace the placeholder tool revision with a full
-reviewed commit ID containing this Python feature. Review the digest again
+verifying the result. It pins the Python-capable source to
+[`da14d14`](https://github.com/jsksjosk199-lang/readme-replay/commit/da14d14cba368243cb9b7644289834eb3ab5e604);
+review that commit before enabling it. The [feature PR #5's tests](https://github.com/jsksjosk199-lang/readme-replay/actions/runs/47974550117)
+passed on Linux, macOS and Windows. Review the digest again
 if the documented example changes; do not automatically accept new text.
 Use a trusted branch, no secrets, and read-only permissions. No dependencies
 are fetched or installed by the runner.

@@ -6,7 +6,7 @@ For maintainers of a CLI, SDK, or developer tool: turn **one trusted, reproducib
 
 Share the public link to one README code block, the supported runner or operating system, and a non-sensitive success signal (for example, output containing `rows=3`). Tell us what has broken before, or what would be costly to find out after a release. Use [the existing feedback issue](https://github.com/jsksjosk199-lang/readme-replay/issues/2) for public examples. Please don't post private repository access, tokens, credentials, or customer data there.
 
-Best fit: a self-contained Bash or PowerShell example you already trust, with a clear expected result. If your project only needs to check documented CLI flags, we can instead scope a parser-only check with your existing validator. Cloud credentials, production access, cross-platform rollout, and full documentation coverage are outside the initial scope.
+Best fit: a self-contained Bash or PowerShell example you already trust, with a clear expected result. A Python library can also try the optional [standalone Python example check](python-examples.md) using the current source CLI. For silent Python examples, exit-only checks establish that they run without uncaught errors, not that every documented return value is correct. If your project only needs to check documented CLI flags, we can instead scope a parser-only check with your existing validator. Cloud credentials, production access, cross-platform rollout, and full documentation coverage are outside the initial scope.
 
 ## What the small pilot delivers
 
