@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Test README quickstart commands at two Git commits. See a real Bash Handbook fix and replay Bash or PowerShell examples before a release.">
-<meta property="og:title" content="Readme Replay · Test README quickstarts at two Git commits">
-<meta property="og:description" content="A real Bash Handbook example exited zero in both revisions. Watch how Readme Replay catches the wrong output.">
+<meta name="description" content="Catch broken README quickstarts before release. Replay reviewed shell examples, generate GitHub Actions checks, and audit documented CLI arguments with your own parser.">
+<meta property="og:title" content="Readme Replay · Catch broken README commands before release">
+<meta property="og:description" content="Open-source documentation testing for developers. See a real output regression, then try a reviewed quickstart or CLI argument audit in your own project.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jsksjosk199-lang.github.io/readme-replay/">
 <meta property="og:image" content="https://jsksjosk199-lang.github.io/readme-replay/bash-handbook-preview.png">
@@ -13,13 +13,13 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="In Bash Handbook, echo now printed now. Adding a dollar sign made it print the current time.">
 <link rel="canonical" href="https://jsksjosk199-lang.github.io/readme-replay/">
-<title>Readme Replay · Test README quickstarts at two Git commits</title>
+<title>Readme Replay · README command testing for developers</title>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "Readme Replay",
-  "description": "Replay reviewed Bash or PowerShell README quickstarts at pinned Git commits and check the resulting stdout.",
+  "description": "Open-source documentation testing: replay reviewed shell quickstarts at pinned Git commits, generate recurring GitHub Actions checks, or audit documented arguments using a trusted project parser.",
   "url": "https://jsksjosk199-lang.github.io/readme-replay/",
   "codeRepository": "https://github.com/jsksjosk199-lang/readme-replay",
   "license": "https://github.com/jsksjosk199-lang/readme-replay/blob/main/LICENSE",
@@ -62,6 +62,14 @@ h1,h2{font-size:5.2cqw;line-height:1.17;letter-spacing:-.035em;font-weight:750}
 .case-body{padding:0 1rem 1rem}
 .case-body table{width:100%;margin:.65rem 0;border-collapse:collapse;font-size:.9rem;text-align:left}
 .case-body th,.case-body td{padding:.45rem .4rem;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.start-paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(18rem,100%),1fr));gap:.85rem;margin:.9rem 0 1rem}
+.start-path{border:1px solid var(--line);border-radius:.6rem;padding:1rem;background:var(--panel)}
+.start-path h3{margin:0 0 .5rem;color:var(--text);font-size:1rem;line-height:1.4}
+.start-path p{margin-bottom:.6rem}
+.pilot-cta{margin-top:.85rem;padding:1rem;border-left:3px solid var(--blue);background:#101c2a}
+.pilot-cta p{margin:.35rem 0 .7rem}
+.pilot-cta strong{color:var(--text)}
+.pilot-links{display:flex;flex-wrap:wrap;gap:.65rem 1rem}
 a{color:var(--blue)}
 [hidden]{display:none}
 @media(max-width:600px){
@@ -118,6 +126,7 @@ a{color:var(--blue)}
   </div>
   <div class="links">
     <a class="primary" href="https://github.com/jsksjosk199-lang/readme-replay" data-zh="GitHub 仓库">View on GitHub</a>
+    <a href="#start-here" data-zh="试用自己的项目">Try your own project</a>
     <a href="#case-results" data-zh="查看两次真实案例">View two real cases</a>
     <a id="recording" href="readme-replay-demo-en.mp4" data-zh="MP4 短片">MP4 recording</a>
     <a href="https://github.com/jsksjosk199-lang/readme-replay/releases/latest/download/readme-replay.pyz" data-zh="下载 .pyz 试跑包">Download the .pyz demo</a>
@@ -125,6 +134,32 @@ a{color:var(--blue)}
     <a class="lang" href="?lang=zh" hreflang="zh-CN">简体中文</a>
   </div>
 </div>
+<section id="start-here" class="case-notes" aria-labelledby="start-heading">
+  <h2 id="start-heading" data-zh="让项目的上手命令持续可用">Keep your README quickstarts working</h2>
+  <p data-zh="Readme Replay 是面向 CLI、SDK 和开发工具维护者的开源文档测试工具。可作为 Codex / Claude Code Skill、命令行工具或 GitHub Action 使用。">Readme Replay is an open-source documentation-testing tool for CLI, SDK and developer-tool maintainers. Use it as a Codex or Claude Code Skill, a command-line tool, or a GitHub Action.</p>
+  <div class="start-paths">
+    <section class="start-path">
+      <h3 data-zh="1 · 检查真实运行结果">1 · Check an example's actual output</h3>
+      <p data-zh="审阅并复跑一个可信的 Bash 或 PowerShell 示例，比较指定提交的输出。成功试跑后，可以生成后续推送时的 GitHub Actions 检查。">Review and replay one trusted Bash or PowerShell example at pinned commits. After a successful run, generate a proposed GitHub Actions check for future trusted pushes.</p>
+      <a href="https://github.com/jsksjosk199-lang/readme-replay/blob/main/docs/github-actions.md" data-zh="查看 GitHub Actions 接入步骤">See the GitHub Actions guide</a>
+    </section>
+    <section class="start-path">
+      <h3 data-zh="2 · 检查文档中的命令和参数">2 · Audit documented commands and flags</h3>
+      <p data-zh="从已提交的 Markdown 中提取直接 CLI 调用，并交给项目维护者信任的实际参数解析器检查，而不执行文档命令。">Extract direct CLI invocations from committed Markdown and verify the argument lists using a maintainer-approved parser, without running the documented commands.</p>
+      <a href="https://github.com/jsksjosk199-lang/readme-replay/blob/main/docs/command-audit.md" data-zh="查看参数检查接入指南">See the parser-only audit guide</a>
+    </section>
+  </div>
+  <p data-zh="安全边界：请只在可信项目中审阅和运行示例；复跑不是安全沙箱。持续检查和参数审计目前请使用 main 分支源码，已发布的 v0.8.0 单文件包仅支持基础复跑。">Use only trusted projects and reviewed commands; replay is not a security sandbox. The current main source includes the workflow generator and parser-only audit; the published v0.8.0 single-file bundle supports basic replay.</p>
+  <div class="pilot-cta">
+    <strong data-zh="拿一条你自己的 README 示例来试试。">Bring one real README example.</strong>
+    <p data-zh="提供公开的 README 或文档行链接、预期的非敏感输出以及运行环境。无需提供私密仓库、凭据或敏感日志。我们欢迎实际接入和反馈，也可探讨一条示例的 CI 集成试点。">Share a public README or docs line link, the expected non-sensitive output, and required runtime. No private repo, credentials or sensitive logs. We welcome real-project trials and can discuss a small one-example CI integration pilot.</p>
+    <div class="pilot-links">
+      <a class="primary" href="https://github.com/jsksjosk199-lang/readme-replay/issues/2" data-zh="提交真实试用需求与反馈">Share a real use case or feedback</a>
+      <a href="https://github.com/jsksjosk199-lang/readme-replay/blob/main/docs/quickstart-ci-pilot.md" data-zh="查看 CI 接入试点范围">See the CI pilot scope</a>
+      <a href="https://github.com/jsksjosk199-lang/readme-replay/issues/1#issuecomment-7475410220" data-zh="查看独立开发者的测试报告">See an independent developer's test report</a>
+    </div>
+  </div>
+</section>
 <article id="case-results" class="case-notes" aria-labelledby="case-heading">
   <h2 id="case-heading" data-zh="Bash Handbook 的两次复跑">Two replays from Bash Handbook</h2>
   <p data-zh="展开案例，查看已记录的结果、GitHub 原文和复跑步骤。">Open a case to see the recorded results, pinned source, and reproduction steps.</p>
@@ -173,7 +208,7 @@ a{color:var(--blue)}
   const words = zh ? ["播放", "暂停", "重播", "秒"] : ["Play", "Pause", "Replay", "s"];
   if (zh) {
     document.documentElement.lang = "zh-CN";
-    document.title = "Readme Replay · 一个字符修好 README";
+    document.title = "Readme Replay · README 命令自动检查";
     document.querySelectorAll("[data-zh]").forEach(item => { item.textContent = item.dataset.zh; });
     range.setAttribute("aria-label", "演示时间");
     document.getElementById("recording").href = "readme-replay-demo-zh.mp4";
