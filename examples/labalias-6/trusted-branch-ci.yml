@@ -1,0 +1,39 @@
+# Optional proposal only. Review the tool, digest, project and dependencies.
+# Replace the tool's ref below with its full reviewed Python-capable commit ID.
+# Only run on a branch whose changes are trusted. Not a security sandbox.
+name: README Python example
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  readme-example:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: project
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: jsksjosk199-lang/readme-replay
+          ref: REPLACE_WITH_REVIEWED_TOOL_COMMIT
+          path: replay-tool
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Check the reviewed Python example
+        shell: bash
+        run: |
+          python replay-tool/skills/readme-replay/scripts/replay.py run \
+            --repo project --ref "$(git -C project rev-parse HEAD)" \
+            --python-example --heading Use --block 1 \
+            --digest 6919dc2bf1824032e774bd1686bac9d264306f01d0c1ae89039a674679c4c590 \
+            --exit-only --summary-file "$GITHUB_STEP_SUMMARY" \
+            --github-repo adityasinghnx/labalias
