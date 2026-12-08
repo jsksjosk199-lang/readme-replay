@@ -57,6 +57,19 @@ gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.8.0 --agent cod
 单纯提取命令并不代表解析已通过；真实运行效果仍需另行审核和复跑。
 当前发布的 v0.8.0 单文件包还未包含 `audit` 和 `workflow`，请使用新版源码。
 
+## 预览功能：检查 README 中的独立 Python 示例
+
+当前源码新增可选的 `--python-example` 模式。先审核一段独立的
+`python` 或 `py` 代码块，再用指定提交中的项目代码运行它。
+可以检查预期 stdout；没有输出的示例可明确选择 `--exit-only`，
+只检查是否正常退出（示例内的断言也会实际执行）。它不会自动验证
+代码注释中的预期值。已有 Shell 示例的选择与输出检查逻辑不变。
+
+[Python 示例接入指南（英文）](docs/python-examples.md) ·
+[针对 labalias #6 公开需求准备的接入方案（英文）](examples/labalias-6/README.md)。
+这是供项目维护者审核的方案，并非对方已经采用。预览功能目前使用源码命令行，
+旧版 v0.8.0 发行包及现有工作流生成器/Action 暂不支持。
+
 ## 单文件试跑
 
 下载 [readme-replay.pyz](https://github.com/jsksjosk199-lang/readme-replay/releases/latest/download/readme-replay.pyz)，在下载目录运行以下命令。试跑可以离线完成，需要上文列出的 Python、Git 和 Shell。

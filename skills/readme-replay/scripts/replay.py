@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replay one reviewed Markdown shell fence at one or two local Git revisions."""
+"""Replay one reviewed Markdown example at one or two local Git revisions."""
 
 import argparse
 import hashlib
@@ -23,6 +23,7 @@ FENCE_MODES = {
     "powershell": "pwsh", "pwsh": "pwsh",
     "console": "console", "shell-session": "console",
 }
+PYTHON_FENCE_MODES = {"python": "python", "py": "python"}
 HEADING = re.compile(r"^ {0,3}(#{1,6})[ \t]+(.+?)\s*$")
 FENCE = re.compile(r"^( {0,3})(`{3,}|~{3,})(.*)$")
 GITHUB_REPO = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*/[A-Za-z0-9_.-]+")
@@ -54,6 +55,36 @@ trap {
     exit 1
 }
 """
+# A standalone Python file is executed by the interpreter running this tool.
+# -I ignores user-site packages and PYTHONPATH; put the selected checkout's
+# src/ and root on the import path instead of installing the project.
+PYTHON_WRAPPER = """
+import pathlib
+import runpy
+import sys
+
+source, failure = sys.argv[1:3]
+root = pathlib.Path.cwd()
+sys.path[:0] = [str(root / "src"), str(root)]
+sys.argv = [source]
+try:
+    runpy.run_path(source, run_name="__main__")
+except SystemExit:
+    raise
+except BaseException as error:
+    line = None
+    if isinstance(error, SyntaxError) and error.filename == source:
+        line = error.lineno
+    else:
+        tb = error.__traceback__
+        while tb is not None:
+            if tb.tb_frame.f_code.co_filename == source:
+                line = tb.tb_lineno
+            tb = tb.tb_next
+    if line is not None:
+        pathlib.Path(failure).write_text(str(line), encoding="utf-8")
+    raise
+"""
 
 
 class ReplayError(Exception):
@@ -62,7 +93,9 @@ class ReplayError(Exception):
 
 REVIEW_FORMAT = "readme-replay/inspection-v1"
 LINE_REVIEW_FORMAT = "readme-replay/inspection-v2"
-REVIEW_OPTIONS = ("doc", "heading", "block", "line", "base_line", "ref", "base", "digest", "base_digest")
+PYTHON_REVIEW_FORMAT = "readme-replay/python-inspection-v1"
+REVIEW_OPTIONS = ("doc", "heading", "block", "line", "base_line", "ref", "base", "digest", "base_digest",
+                  "python_example")
 
 
 @dataclass(frozen=True)
@@ -121,8 +154,8 @@ class Snippet:
             "lines": [self.first_line, self.last_line],
             "digest": self.digest,
         }
-        if self.mode == "console":
-            result["fence_mode"] = "console"
+        if self.mode in ("console", "python"):
+            result["fence_mode"] = self.mode
         return result
 
     def inspection(self):
@@ -147,7 +180,8 @@ def git(repo, *args, env=None):
     return result.stdout
 
 
-def scan_markdown(markdown):
+def scan_markdown(markdown, *, python_example=False):
+    modes = PYTHON_FENCE_MODES if python_example else FENCE_MODES
     open_fence = None
     for line_number, raw_line in enumerate(markdown.split("\n"), 1):
         line = raw_line.removesuffix("\r")
@@ -167,7 +201,7 @@ def scan_markdown(markdown):
             padding, marker, label = fence.groups()
             if marker[0] == "`" and "`" in label:
                 continue
-            mode = FENCE_MODES.get(label.strip().lower())
+            mode = modes.get(label.strip().lower())
             open_fence = (marker, len(padding), mode, line_number, [])
             continue
 
@@ -180,11 +214,11 @@ def scan_markdown(markdown):
         yield ShellFence(mode, opener + 1, line_number, "\n".join(body) + "\n", False)
 
 
-def select_fence(markdown, heading_name, block_number):
+def select_fence(markdown, heading_name, block_number, *, python_example=False):
     selected_level = None
     headings_found = 0
     blocks = []
-    for entry in scan_markdown(markdown):
+    for entry in scan_markdown(markdown, python_example=python_example):
         if isinstance(entry, Heading):
             if selected_level is not None and entry.level <= selected_level:
                 selected_level = None
@@ -196,28 +230,30 @@ def select_fence(markdown, heading_name, block_number):
 
     if headings_found != 1:
         raise ReplayError(f"Expected one ATX heading named {heading_name!r}, found {headings_found}.")
+    kind = "Python" if python_example else "shell"
     if blocks and not blocks[-1].closed:
-        raise ReplayError("The selected section contains an unclosed shell fence.")
+        raise ReplayError(f"The selected section contains an unclosed {kind} fence.")
     if block_number > len(blocks):
-        raise ReplayError(f"Found {len(blocks)} supported shell fences under that heading. Check --block.")
+        raise ReplayError(f"Found {len(blocks)} supported {kind} fences under that heading. Check --block.")
     return blocks[block_number - 1]
 
 
-def select_fence_at_line(markdown, line):
-    for entry in scan_markdown(markdown):
+def select_fence_at_line(markdown, line, *, python_example=False):
+    kind = "Python" if python_example else "shell"
+    for entry in scan_markdown(markdown, python_example=python_example):
         if not isinstance(entry, ShellFence):
             continue
         last = entry.last_line + int(entry.closed)
         if entry.first_line - 1 <= line <= last:
             if not entry.closed:
-                raise ReplayError(f"The shell fence at document line {line} is unclosed.")
+                raise ReplayError(f"The {kind} fence at document line {line} is unclosed.")
             return entry
-    raise ReplayError(f"No supported shell fence at document line {line}. Use a line inside the fenced example.")
+    raise ReplayError(f"No supported {kind} fence at document line {line}. Use a line inside the fenced example.")
 
 
 def find_matching_baseline(markdown, target):
     matches = [
-        entry for entry in scan_markdown(markdown)
+        entry for entry in scan_markdown(markdown, python_example=target.mode == "python")
         if isinstance(entry, ShellFence) and entry.closed and (entry.mode, entry.body) == (target.mode, target.body)
     ]
     if len(matches) == 1:
@@ -228,7 +264,7 @@ def find_matching_baseline(markdown, target):
     raise ReplayError("No identical baseline fence. Pass --base-line for a changed example.")
 
 
-def load_snippet(repo, ref, doc, heading, block, *, line=None, same_as=None):
+def load_snippet(repo, ref, doc, heading, block, *, line=None, same_as=None, python_example=False):
     commit = git(repo, "rev-parse", "--verify", "--end-of-options", ref + "^{commit}").decode().strip()
     if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", commit):
         raise ReplayError("Git returned an unexpected commit ID.")
@@ -236,11 +272,11 @@ def load_snippet(repo, ref, doc, heading, block, *, line=None, same_as=None):
     if same_as is not None:
         fence = find_matching_baseline(markdown, same_as)
     elif line is not None:
-        fence = select_fence_at_line(markdown, line)
+        fence = select_fence_at_line(markdown, line, python_example=python_example)
     else:
-        fence = select_fence(markdown, heading, block)
+        fence = select_fence(markdown, heading, block, python_example=python_example)
     if not fence.body.strip():
-        raise ReplayError("The selected shell fence is empty.")
+        raise ReplayError("The selected fence is empty.")
     snippet = Snippet(commit, fence.mode, fence.first_line, fence.last_line, fence.body)
     if snippet.mode == "console":
         if not snippet.commands:
@@ -263,6 +299,12 @@ def clean_env(folder):
 
 
 def resolve_shell(shell, override):
+    if shell == "python":
+        if not sys.executable:
+            raise ReplayError("The Python interpreter running Readme Replay is unavailable.")
+        # Do not resolve symlinks here: a virtual environment's executable
+        # may link to a base interpreter with a different dependency set.
+        return os.path.abspath(sys.executable)
     if shell == "bash":
         if override:
             executable = shutil.which(override)
@@ -343,11 +385,17 @@ def execute(repo, snippet, executable, expected, timeout):
                 executable, "--noprofile", "--norc", "-eE", "-o", "pipefail", "-c",
                 BASH_WRAPPER, "readme-replay", source.as_posix(), failure.as_posix(),
             ]
-        else:
+        elif snippet.shell == "pwsh":
             source = temp / "snippet.ps1"
             preamble = PWSH_PREAMBLE
             env["README_REPLAY_FAILURE"] = str(failure)
             invocation = [executable, "-NoProfile", "-NonInteractive", "-File", str(source)]
+        else:
+            source = temp / "snippet.py"
+            preamble = ""
+            invocation = [
+                executable, "-I", "-B", "-X", "utf8", "-c", PYTHON_WRAPPER, str(source), str(failure),
+            ]
         source.write_text(preamble + snippet.script, encoding="utf-8", newline="\n")
 
         timed_out = False
@@ -365,15 +413,17 @@ def execute(repo, snippet, executable, expected, timeout):
             stdout_size, stderr_size = stdout.seek(0, os.SEEK_END), stderr.seek(0, os.SEEK_END)
             stdout.seek(0)
             # A pass requires a contiguous substring, including across read boundaries.
-            needle = expected.encode("utf-8")
-            matched = False
-            tail = b""
-            for chunk in iter(lambda: stdout.read(65536), b""):
-                sample = tail + chunk
-                if needle in sample:
-                    matched = True
-                    break
-                tail = sample[-(len(needle) - 1):] if len(needle) > 1 else b""
+            matched = None
+            if expected is not None:
+                needle = expected.encode("utf-8")
+                matched = False
+                tail = b""
+                for chunk in iter(lambda: stdout.read(65536), b""):
+                    sample = tail + chunk
+                    if needle in sample:
+                        matched = True
+                        break
+                    tail = sample[-(len(needle) - 1):] if len(needle) > 1 else b""
 
         failure_line = None
         if failure.is_file():
@@ -387,7 +437,7 @@ def execute(repo, snippet, executable, expected, timeout):
         elif exit_code:
             status = "nonzero_exit"
         else:
-            status = "pass" if matched else "missing_expected_stdout"
+            status = "pass" if matched is not False else "missing_expected_stdout"
         return {
             **snippet.evidence(), "status": status, "exit_code": exit_code,
             "expected_stdout_matched": matched, "failure_line": failure_line,
@@ -421,7 +471,8 @@ def markdown_report(data, github_repo):
             url = f"https://github.com/{github_repo}/blob/{commit}/{quote(document, safe='/')}#{anchor}"
             span = f"[{span}]({url})"
         exit_code = result["exit_code"] if result["exit_code"] is not None else "n/a"
-        matched = "Yes" if result["expected_stdout_matched"] else "No"
+        checked = result["expected_stdout_matched"]
+        matched = "Not checked" if checked is None else ("Yes" if checked else "No")
         failure = result["failure_line"] or "n/a"
         revision = "Baseline" if role == "base" else "Target"
         lines.append(f"| {revision} `{commit}` | {span} | {labels[result['status']]} | {exit_code} | {matched} | {failure} |")
@@ -530,12 +581,16 @@ def parser_for_cli():
     parser.add_argument("--heading", help="exact ATX heading text (default: Quick start)")
     parser.add_argument("--block", type=int, help="1-based supported fence under the heading (default: 1)")
     parser.add_argument("--line", type=int, help="1-based target document line inside or on a supported fence")
+    parser.add_argument("--python-example", action="store_true", default=None,
+                        help="opt in to standalone python/py fences instead of shell fences")
     parser.add_argument("--base-line", type=int, help="1-based baseline fence line if it changed or occurs more than once")
     parser.add_argument("--ref", help="target ref (default: HEAD)")
     parser.add_argument("--base", help="optional baseline ref")
     parser.add_argument("--digest", help="reviewed target fence digest from inspect")
     parser.add_argument("--base-digest", help="reviewed baseline fence digest from inspect")
     parser.add_argument("--expect", help="literal UTF-8 stdout substring required at each ref")
+    parser.add_argument("--exit-only", action="store_true",
+                        help="Python run only: require exit 0 without asserting stdout")
     parser.add_argument("--timeout", type=int, default=60, help="per-fence timeout in seconds")
     parser.add_argument("--bash", help="explicit Bash executable, useful for Git Bash on Windows")
     parser.add_argument("--save-review", type=Path, help="save the inspection to a new local JSON file")
@@ -563,7 +618,9 @@ def read_review(path, args):
         raise ReplayError(f"Invalid inspection JSON on line {error.lineno}.") from error
     except (RecursionError, ValueError) as error:
         raise ReplayError("The inspection JSON exceeds supported nesting or number limits.") from error
-    if not isinstance(review, dict) or review.get("format") not in (REVIEW_FORMAT, LINE_REVIEW_FORMAT):
+    if not isinstance(review, dict) or review.get("format") not in (
+        REVIEW_FORMAT, LINE_REVIEW_FORMAT, PYTHON_REVIEW_FORMAT,
+    ):
         raise ReplayError("Expected a saved inspection. Generate one with inspect --save-review.")
     args.doc = review.get("document")
     if not isinstance(args.doc, str):
@@ -572,7 +629,8 @@ def read_review(path, args):
     runs = review.get("runs")
     if not isinstance(runs, dict) or set(runs) not in ({"target"}, {"base", "target"}):
         raise ReplayError("The saved inspection must include a target and may include a baseline.")
-    if review["format"] == LINE_REVIEW_FORMAT:
+    args.python_example = review["format"] == PYTHON_REVIEW_FORMAT
+    if review["format"] == LINE_REVIEW_FORMAT or (args.python_example and "line" in review):
         args.line = review.get("line")
         args.base_line = review.get("base_line")
         if type(args.line) is not int or ("base" in runs and type(args.base_line) is not int):
@@ -614,6 +672,8 @@ def main():
         parser.error("--review is for run or workflow and supplies the document selector, commits, and digests")
     if args.save_review and args.action != "inspect":
         parser.error("--save-review is for inspect")
+    if args.exit_only and (args.action != "run" or args.expect is not None):
+        parser.error("--exit-only is for Python run and cannot be combined with --expect")
     if args.action == "workflow":
         if not args.review or not args.expect or not args.branch:
             parser.error("workflow requires --review, --expect and --branch")
@@ -633,6 +693,12 @@ def main():
             parser.error("--github-repo requires a GitHub OWNER/REPO")
     try:
         reviewed = read_review(args.review, args) if args.review else None
+        if args.exit_only and not args.python_example:
+            parser.error("--exit-only is only supported for a reviewed Python example")
+        if args.python_example and args.bash is not None:
+            parser.error("--bash does not apply to Python examples")
+        if args.python_example and args.action == "workflow":
+            parser.error("workflow currently supports shell examples only; use the Python source-runner setup")
         if args.action == "workflow" and args.base is not None:
             parser.error("workflow needs a single-target review; omit --base when inspecting. Use run for before/after checks.")
         fill_selection(args)
@@ -646,20 +712,21 @@ def main():
         if any(value is not None and value < 1 for value in (args.block, args.line, args.base_line, args.timeout)):
             parser.error("--block, --line, --base-line and --timeout must be positive")
         if args.action in ("run", "workflow"):
-            if not args.digest or not args.expect or bool(args.base) != bool(args.base_digest):
-                parser.error("run or workflow requires --expect and either --review or pinned commits with digests")
+            if not args.digest or not (args.expect or args.exit_only) or bool(args.base) != bool(args.base_digest):
+                parser.error("run or workflow requires --expect (or --exit-only for Python run) and either --review or pinned commits with digests")
             pinned = [args.ref] + ([args.base] if args.base else [])
             if any(not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", revision) for revision in pinned):
                 parser.error("run or workflow requires full commit IDs from inspect for --ref and --base")
 
         source = Path(args.repo).resolve()
         repo = Path(os.fsdecode(git(source, "rev-parse", "--path-format=absolute", "--show-toplevel").rstrip(b"\r\n")))
-        target = load_snippet(repo, args.ref, path.as_posix(), args.heading, args.block, line=args.line)
+        target = load_snippet(repo, args.ref, path.as_posix(), args.heading, args.block, line=args.line,
+                              python_example=args.python_example)
         snippets = {"target": target}
         if args.base:
             same_as = target if args.line is not None and args.base_line is None else None
             baseline = load_snippet(repo, args.base, path.as_posix(), args.heading, args.block,
-                                    line=args.base_line, same_as=same_as)
+                                    line=args.base_line, same_as=same_as, python_example=args.python_example)
             snippets = {"base": baseline, **snippets}
         data = {"document": path.as_posix()}
         if args.line is None:
@@ -684,7 +751,9 @@ def main():
             print(recurring_workflow(repo, args, target, path.as_posix()), end="")
             return 0
         if args.action == "inspect":
-            data["format"] = REVIEW_FORMAT if args.line is None else LINE_REVIEW_FORMAT
+            data["format"] = PYTHON_REVIEW_FORMAT if args.python_example else (
+                REVIEW_FORMAT if args.line is None else LINE_REVIEW_FORMAT
+            )
             data["runs"] = {role: snippet.inspection() for role, snippet in snippets.items()}
             if args.save_review:
                 with args.save_review.open("x", encoding="utf-8", newline="\n") as output:
@@ -696,7 +765,10 @@ def main():
             for snippet in snippets.values():
                 check_console_commands(repo, snippet, executables[snippet.shell])
             data["host"] = {"platform": platform.system(), "python": platform.python_version()}
-            data["expected_stdout_sha256"] = hashlib.sha256(args.expect.encode()).hexdigest()
+            if args.exit_only:
+                data["check"] = "exit-only"
+            else:
+                data["expected_stdout_sha256"] = hashlib.sha256(args.expect.encode()).hexdigest()
             data["runs"] = {
                 role: execute(repo, snippet, executables[snippet.shell], args.expect, args.timeout)
                 for role, snippet in snippets.items()

@@ -59,6 +59,20 @@ Inventory alone is not parser validation; runtime replay remains the way to
 check output and side effects. Both new source features (`workflow` and `audit`)
 are not in the previously published v0.8.0 single-file bundle.
 
+## Preview: test standalone Python examples
+
+For a Python library whose README contains a runnable `python` or `py` fence,
+the current source has an opt-in `--python-example` mode. Review one example,
+then execute it against the selected checkout's code. Require a literal stdout
+substring or explicitly use `--exit-only` for a silent example. Existing shell
+selection and output checks are unchanged.
+
+[Python example setup](docs/python-examples.md) ·
+[Public labalias #6 requirement and proposed CI integration](examples/labalias-6/README.md).
+The latter is a maintainer-side proposal, not a claimed external adoption.
+This experimental mode is for the source CLI, not the published v0.8.0 bundle
+or the existing workflow generator/Action.
+
 ## Single-file demo
 
 Download [readme-replay.pyz](https://github.com/jsksjosk199-lang/readme-replay/releases/latest/download/readme-replay.pyz), then run this in the download folder. The offline demo uses the Python, Git and shell prerequisites above.
