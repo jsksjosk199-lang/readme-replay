@@ -1,9 +1,12 @@
 # labalias #6: an optional README Python-example check
 
-**Status: proposal, not adopted or endorsed by labalias.** We maintain Readme
-Replay, an unrelated MIT-licensed tool. No changes have been made to the
-upstream repository. If the only objective is one simple test, a native pytest
-test that runs the README example may be the smaller choice.
+**Status: historical proposal, not adopted or endorsed by labalias.**
+On December 8, 2026, labalias merged
+[its native pytest solution in PR #7](https://github.com/adityasinghnx/labalias/pull/7)
+and closed the request. For one simple execution check, that is a smaller
+solution. We stopped pursuing this integration and made no changes to the
+upstream repository. The following is retained as an example of Python-mode
+review and comparison, not a customer case.
 
 ## The actual public request
 
@@ -27,7 +30,7 @@ than a separately maintained copy of the documentation.
 | Review digest | `6919dc2bf1824032e774bd1686bac9d264306f01d0c1ae89039a674679c4c590` |
 | Inspection and Python syntax compilation | Passed, without running the example |
 | Runtime regression tests of Python mode | Passed using our own dependency-free fixture; the broken revision fails and fixed revision passes |
-| Execution inside the actual labalias project | **Not performed**; awaiting a maintainer-side trial |
+| Execution inside the actual labalias project | **Not performed**; the project adopted its own native test |
 
 We verified a read-only copy of the README against the upstream blob ID. The
 inspection was performed on a local Markdown-only snapshot; it was **not** a
@@ -65,9 +68,9 @@ if the documented example changes; do not automatically accept new text.
 Use a trusted branch, no secrets, and read-only permissions. No dependencies
 are fetched or installed by the runner.
 
-## Feedback that would help
+## Scope for other projects
 
-An actual successful run in labalias, an incompatibility, or a decision to
-prefer native tests would all be useful information. The preview is optional;
-no adoption, payment, or endorsement is assumed. See our
-[Python-mode guide](../../docs/python-examples.md) for limitations.
+Use the [Python-mode guide](../../docs/python-examples.md) when pinned
+before/after evidence is useful. Ordinary native unit tests may be the best
+choice otherwise. No external adoption, payment, or endorsement is assumed
+from this example.

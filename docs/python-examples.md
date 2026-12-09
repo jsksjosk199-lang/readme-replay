@@ -53,6 +53,17 @@ summary, using the repository containing the actual revisions. This checks
 one standalone `python`/`py` fence, not doctest prompts, notebook sessions,
 dependent multi-fence tutorials, or an entire package.
 
+## Checking an installed release instead of source
+
+This runner deliberately imports from the pinned checkout, so it cannot
+prove that the wheel a visitor installs from PyPI contains working examples.
+For that different check, see the
+[optional published-package smoke-test proposal](../examples/zephirum-78/README.md):
+inspect the exact committed fence read-only, use a separate fresh virtual
+environment outside the checkout, verify the installed package and compare
+complete stdout. It is a companion example, not a released CLI/Action feature
+or a claim of upstream adoption.
+
 ## Recurring checks
 
 Use a reviewed, immutable tool source commit and a trusted target branch.

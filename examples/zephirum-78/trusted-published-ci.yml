@@ -1,0 +1,66 @@
+# Optional proposal for maintainers to review before copying into their repo.
+# Copy check_published_readme.py to tools/check_published_readme.py first.
+# This tests a trusted published wheel; it does not publish or install from Git.
+# Re-review the digest and expected stdout together whenever the example changes.
+name: Published README smoke check
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  published-readme:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: project
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: jsksjosk199-lang/readme-replay
+          ref: 5bb2fc2475e0c98690dcbac674820115f9ac5db1
+          path: replay-tool
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - name: Review README, then test clean installed PyPI wheel
+        shell: bash
+        run: |
+          set -euo pipefail
+          unset PYTHONPATH PYTHONHOME
+          PROJECT="$GITHUB_WORKSPACE/project"
+          CHECK="$PROJECT/tools/check_published_readme.py"
+          WORK="$(mktemp -d "$RUNNER_TEMP/published-readme.XXXXXX")"
+          COMMIT="$(git -C "$PROJECT" rev-parse HEAD)"
+          test "$COMMIT" = "$GITHUB_SHA"
+          DIGEST=359228514fbeceb60a463fb2f5196d32e3df5b641ef103230fd89d3212b191ab
+
+          # Read only: use the actual committed fence, not a copied script.
+          python -I -B -X utf8 "$GITHUB_WORKSPACE/replay-tool/skills/readme-replay/scripts/replay.py" inspect \
+            --repo "$PROJECT" --ref "$COMMIT" --python-example --heading Quickstart --block 1 \
+            --save-review "$WORK/review.json" > /dev/null
+          python -I -B -X utf8 "$CHECK" --review "$WORK/review.json" --commit "$COMMIT" --digest "$DIGEST" --review-only
+          printf '%s\n' '0' 'REFUSED INSIDE_NOISE_BAND' > "$WORK/expected.txt"
+
+          # Fresh venv outside the checkout. No editable install, PYTHONPATH,
+          # source build, hardware extras or credentials are provided.
+          cd "$WORK"
+          export PIP_CONFIG_FILE=/dev/null
+          python -m venv venv
+          "$WORK/venv/bin/python" -I -m pip --isolated --disable-pip-version-check --no-input install \
+            --index-url https://pypi.org/simple --only-binary=:all: --no-cache-dir \
+            --report "$WORK/install.json" zephirum
+          "$WORK/venv/bin/python" -I -B -X utf8 "$CHECK" \
+            --repo "$PROJECT" --review "$WORK/review.json" --commit "$COMMIT" --digest "$DIGEST" \
+            --distribution zephirum --module zyql_quantum_gate --pip-report "$WORK/install.json" \
+            --expect-file "$WORK/expected.txt" --timeout 60
