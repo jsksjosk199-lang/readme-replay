@@ -18,3 +18,5 @@ Best fit: a self-contained Bash or PowerShell example you already trust, with a 
 Accept or decline the proposed change in your own repository; no admin access or production secrets needed for the initial assessment. Readme Replay is not a security sandbox. Do not run commands taken from untrusted contributions.
 
 [See a worked example with a controlled failure](adoption-example.md). It is a local demonstration, not a customer deployment. If the example fits, we can discuss a fixed-scope paid integration before any billable work begins. There is no obligation to purchase.
+
+For a scoped integration inquiry rather than a public bug report, [use the project collaboration form](https://github.com/jsksjosk199-lang/jsksjosk199-lang/issues/new?template=collaboration.yml) and describe the intended check and acceptance criteria with public or synthetic information only. This starts a conversation; any paid scope, pricing and timeline must be agreed separately.
