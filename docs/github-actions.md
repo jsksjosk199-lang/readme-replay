@@ -4,7 +4,7 @@ The Action uses the same runner as the Agent Skill. Use it on reviewed commits i
 
 ## Keep a reviewed example working on every trusted update
 
-Instead of typing the commit ID and digest for every run, generate a proposed workflow once. Use the current source from `main` for the `workflow` command; the released v0.8.0 runner and Action are still used for execution and the existing v0.8.0 single-file download does not include the generator.
+Generate a proposed workflow once with the current source CLI. Literal checks use the v0.8.0 Action. For `npm test` backed by Node's built-in test runner, see [Require passing Node tests](#require-passing-node-tests). The v0.8.0 download includes neither the generator nor the Node check.
 
 1. Choose one short, deterministic example with no secrets, privileged steps, services, or network requirements. Identify a real success string from its documentation or expected behavior.
 2. Inspect a single commit of your trusted local project. Review the commands, the project files they invoke, and their side effects. Run the reviewed example and confirm the result before setting up a recurring check.
@@ -33,6 +33,45 @@ The command only prints YAML. Review it, then add it as a new `.github/workflows
 The expectation is a public literal substring, not an assertion about all of stdout. The digest only covers the reviewed fence; scripts and dependencies it calls can change too. A reviewed branch is not a sandbox. Review changes to the whole project, use no secrets, and never add `pull_request_target` or other privileged/untrusted contribution triggers. Do not publish sensitive expectations. The generated workflow assumes GitHub.com, the ordinary hosted runner tools, and a self-contained example.
 
 See [a real project example and observed results](adoption-example.md), with a complete [generated Table Delta workflow](../examples/table-delta-workflow.yml). The sample is a proposal, not an active workflow in Table Delta.
+
+## Require passing Node tests
+
+`node --test` can report zero failures and exit 0 when it discovers zero tests. For a trusted, self-contained shell example that ends with one Node test run, choose a minimum number of passes. A minimum of 1 catches an empty run. A minimum of 47 also catches a drop from 47 to 46, while allowing 48 or more.
+
+Use the [source CLI](../skills/readme-replay/scripts/replay.py) with Python 3.10+, Git, Bash and Node 24 with npm. Run these commands from the Readme Replay source checkout. Replace `PROJECT` with a trusted local Git checkout and `Tests` with the exact heading above the example.
+
+```sh
+python skills/readme-replay/scripts/replay.py inspect --repo PROJECT --heading Tests --save-review node-review.json
+```
+
+Read the inspection and review the project at the printed commit, including npm hooks, scripts, dependencies and side effects. The runner uses a fresh checkout with no dependency install. It can access the host and network. Proceed only if you trust the whole project.
+
+```sh
+python skills/readme-replay/scripts/replay.py run --repo PROJECT --review node-review.json --min-node-passes 1
+```
+
+After a successful run, generate a proposal for a trusted branch. Review the YAML before adding it to that project's workflows. Use the same minimum in both commands.
+
+```sh
+python skills/readme-replay/scripts/replay.py workflow --repo PROJECT --review node-review.json --min-node-passes 1 --branch main
+```
+
+The proposal sets up Node 24 with package caching disabled and uses [this pinned Action](https://github.com/jsksjosk199-lang/readme-replay/blob/7f14c41b935c367214a11dfcf3aeaae3a51633a9/action.yml) with `min-node-passes: "1"`. Choose one of `min-node-passes` and `expect`. The old v0.8.0 Action only accepts literal checks. A changed example still needs fresh approval. Review every commit and keep secrets and untrusted pull requests out of the workflow.
+
+| Result with a minimum of 1 | Outcome |
+| --- | --- |
+| 47 or 48 passed, none failed or cancelled, exit 0 | Pass |
+| Zero passed, all skipped, below the minimum, failures or cancellations | `node_check_failed` on exit 0 |
+| No complete summary, multiple summaries or inconsistent totals | `invalid_node_summary` on exit 0 |
+| Command failed or timed out | `nonzero_exit` or `timeout` takes precedence |
+
+The reader expects a single uncolored Node 24 `spec` or `tap` footer at the end of stdout, from `tests` through `duration_ms`. Skipped and TODO tests do not count as passes. Custom reporters, Jest, extra output after the footer and multi-package runs are outside this check. A pass count cannot establish which specific tests ran.
+
+### Example from a maintainer report
+
+The [request in issue 2](https://github.com/jsksjosk199-lang/readme-replay/issues/2#issuecomment-7644254891) points to a [reviewable README block](https://github.com/mthburnsbarber-web/gated-mcp/blob/155cb939458b97818a77a5220ae64bc76fabb82e/README.md#L198-L200). Its [original CI job](https://github.com/mthburnsbarber-web/gated-mcp/actions/runs/40070820955/job/120803656404) reported 47 passes. For that checkout, add `--ref 155cb939458b97818a77a5220ae64bc76fabb82e` to the inspection above. The `Tests` heading selects `npm test` on line 199. The reporter suggested `--expect "pass 47"` for that snapshot. This is a substring check. For recurring runs use the minimum instead.
+
+We inspected the pinned README, parsed the published summary and replayed our own local Node fixtures with 0, 47 and 48 tests. We did not execute the external project's code. The linked job ran the project's own tests and does not demonstrate Readme Replay adoption.
 
 ## Compare manually reviewed commits
 

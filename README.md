@@ -42,6 +42,8 @@ If you maintain a README, pick a short example that runs locally and has a known
 
 [Step-by-step setup](docs/github-actions.md#keep-a-reviewed-example-working-on-every-trusted-update) · [Real Table Delta check: a wrong CSV report was detected in a controlled local regression](docs/adoption-example.md) · [Share an actual use case or integration need](https://github.com/jsksjosk199-lang/readme-replay/issues/2)
 
+**Does your README say `npm test`?** Node can exit successfully with zero tests. Use [`--min-node-passes 1`](docs/github-actions.md#require-passing-node-tests) in the source CLI to catch empty runs while letting the suite grow. The generated workflow uses Node 24 and a pinned Action commit.
+
 The generator prints YAML for review; it does not install anything or run commands. Use only trusted project changes; execution is not sandboxed. The released v0.8.0 single-file download still supports `inspect` and `run`, not `workflow`.
 
 ## Catch outdated commands and flags without running examples
@@ -115,11 +117,12 @@ Use the GitHub repository that contains both commits, or omit `--github-repo` fo
 | JSON field | Interpretation |
 | --- | --- |
 | `same_fence` | Both fenced examples have the same mode and source text. |
-| `expected_stdout_matched` | Stdout contained the UTF-8 text passed to `--expect`. |
+| `expected_stdout_matched` | Whether stdout met the selected literal or Node check. Null for exit-only runs. |
+| `node_tests` | Counts from the final Node summary, or null if invalid. Only present with `--min-node-passes`. |
 | `failure_line` | Source line for a shell error when the shell supplies one. |
-| `status` | `pass`, `nonzero_exit`, `missing_expected_stdout`, or `timeout`. |
+| `status` | `pass`, `nonzero_exit`, `missing_expected_stdout`, `timeout`, `invalid_node_summary`, or `node_check_failed`. |
 
-The CLI exits 0 when the target passes, 1 when the target fails its check, and 2 when a runner or input error prevents replay. The JSON records the baseline outcome and each shell exit code separately. Run reports include output byte counts and an expectation digest. Raw command output stays out of the report.
+The CLI exits 0 when the target passes, 1 when the target fails its check, and 2 when a runner or input error prevents replay. The JSON records the baseline outcome and each shell exit code separately. Run reports include output byte counts and, for literal checks, an expectation digest. Raw command output stays out of the report.
 
 ## Scope
 
