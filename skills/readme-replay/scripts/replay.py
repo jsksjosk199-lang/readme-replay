@@ -365,7 +365,46 @@ def check_console_commands(repo, snippet, executable):
                 raise ReplayError(f"Console command on document line {line} must be syntactically complete on that line.")
 
 
-def execute(repo, snippet, executable, expected, timeout):
+def node_test_summary(stdout):
+    """Read a single final, uncolored Node spec or TAP summary in bounded space."""
+    fields = ("tests", "suites", "pass", "fail", "cancelled", "skipped", "todo")
+    markers = ("ℹ ".encode(), b"# ")
+    prefix = None
+    counts = {}
+    complete = False
+    while line := stdout.readline(65536):
+        # Skip long log lines as a unit, never treating a suffix as a new line.
+        if len(line) == 65536 and not line.endswith(b"\n"):
+            if prefix is not None:
+                return None
+            while len(line) == 65536 and not line.endswith(b"\n"):
+                line = stdout.readline(65536)
+            continue
+        line = line.removesuffix(b"\n").removesuffix(b"\r")
+        if not line:
+            continue
+        if prefix is None:
+            prefix = next((p for p in markers if line.startswith(p + b"tests ")), None)
+            if prefix is None:
+                continue
+        if complete or not line.startswith(prefix):
+            return None
+        field, _, number = line[len(prefix):].partition(b" ")
+        if len(counts) == len(fields):
+            if field != b"duration_ms" or not re.fullmatch(rb"[0-9]+(?:\.[0-9]+)?", number):
+                return None
+            complete = True
+        else:
+            name = fields[len(counts)]
+            if field != name.encode() or not re.fullmatch(rb"0|[1-9][0-9]{0,8}", number):
+                return None
+            counts[name] = int(number)
+    if not complete or counts["tests"] != sum(counts[k] for k in fields[2:]):
+        return None
+    return counts
+
+
+def execute(repo, snippet, executable, expected, timeout, *, min_node_passes=None):
     with tempfile.TemporaryDirectory(prefix="readme-replay-") as directory:
         temp = Path(directory)
         home = temp / "home"
@@ -412,9 +451,13 @@ def execute(repo, snippet, executable, expected, timeout):
                     exit_code = None
             stdout_size, stderr_size = stdout.seek(0, os.SEEK_END), stderr.seek(0, os.SEEK_END)
             stdout.seek(0)
-            # A pass requires a contiguous substring, including across read boundaries.
             matched = None
-            if expected is not None:
+            if min_node_passes is not None:
+                counts = node_test_summary(stdout)
+                matched = (counts is not None and counts["pass"] >= min_node_passes
+                           and counts["fail"] == 0 and counts["cancelled"] == 0)
+            elif expected is not None:
+                # Match a contiguous substring, including across read boundaries.
                 needle = expected.encode("utf-8")
                 matched = False
                 tail = b""
@@ -436,18 +479,25 @@ def execute(repo, snippet, executable, expected, timeout):
             status = "timeout"
         elif exit_code:
             status = "nonzero_exit"
+        elif min_node_passes is not None and not matched:
+            status = "invalid_node_summary" if counts is None else "node_check_failed"
         else:
             status = "pass" if matched is not False else "missing_expected_stdout"
-        return {
+        result = {
             **snippet.evidence(), "status": status, "exit_code": exit_code,
             "expected_stdout_matched": matched, "failure_line": failure_line,
             "stdout_bytes": stdout_size, "stderr_bytes": stderr_size,
         }
+        if min_node_passes is not None:
+            result["node_tests"] = counts
+        return result
 
 
 def markdown_report(data, github_repo):
     labels = {
         "pass": "Pass", "missing_expected_stdout": "Expected output missing",
+        "invalid_node_summary": "Missing or invalid Node summary",
+        "node_check_failed": "Node test requirement failed",
         "nonzero_exit": "Command failed", "timeout": "Timed out",
     }
     document = data["document"]
@@ -457,6 +507,8 @@ def markdown_report(data, github_repo):
     host = data["host"]
     lines = ["## README replay", "", f"**Document** {escaped}", "",
              f"**Host** {host['platform']} with Python {host['python']}"]
+    if "min_node_passes" in data:
+        lines.extend(["", f"**Node tests** At least {data['min_node_passes']} passed, zero failed or cancelled."])
     if "same_fence" in data:
         lines.extend(["", "The code block is identical at both commits." if data["same_fence"]
                       else "The code block changed between commits."])
@@ -473,6 +525,8 @@ def markdown_report(data, github_repo):
         exit_code = result["exit_code"] if result["exit_code"] is not None else "n/a"
         checked = result["expected_stdout_matched"]
         matched = "Not checked" if checked is None else ("Yes" if checked else "No")
+        if counts := result.get("node_tests"):
+            matched += f" ({counts['pass']} passed, {counts['fail']} failed, {counts['cancelled']} cancelled)"
         failure = result["failure_line"] or "n/a"
         revision = "Baseline" if role == "base" else "Target"
         lines.append(f"| {revision} `{commit}` | {span} | {labels[result['status']]} | {exit_code} | {matched} | {failure} |")
@@ -588,9 +642,12 @@ def parser_for_cli():
     parser.add_argument("--base", help="optional baseline ref")
     parser.add_argument("--digest", help="reviewed target fence digest from inspect")
     parser.add_argument("--base-digest", help="reviewed baseline fence digest from inspect")
-    parser.add_argument("--expect", help="literal UTF-8 stdout substring required at each ref")
-    parser.add_argument("--exit-only", action="store_true",
-                        help="Python run only: require exit 0 without asserting stdout")
+    check = parser.add_mutually_exclusive_group()
+    check.add_argument("--expect", help="literal UTF-8 stdout substring required at each ref")
+    check.add_argument("--min-node-passes", type=int, metavar="N",
+                       help="require a final Node test summary with at least N passes and no failures or cancellations")
+    check.add_argument("--exit-only", action="store_true",
+                       help="Python run only: require exit 0 without asserting stdout")
     parser.add_argument("--timeout", type=int, default=60, help="per-fence timeout in seconds")
     parser.add_argument("--bash", help="explicit Bash executable, useful for Git Bash on Windows")
     parser.add_argument("--save-review", type=Path, help="save the inspection to a new local JSON file")
@@ -672,8 +729,11 @@ def main():
         parser.error("--review is for run or workflow and supplies the document selector, commits, and digests")
     if args.save_review and args.action != "inspect":
         parser.error("--save-review is for inspect")
-    if args.exit_only and (args.action != "run" or args.expect is not None):
-        parser.error("--exit-only is for Python run and cannot be combined with --expect")
+    if args.exit_only and args.action != "run":
+        parser.error("--exit-only is for Python run")
+    if args.min_node_passes is not None:
+        if args.action != "run" or not 1 <= args.min_node_passes <= 999_999_999:
+            parser.error("--min-node-passes requires run and a positive count up to 999999999")
     if args.action == "workflow":
         if not args.review or not args.expect or not args.branch:
             parser.error("workflow requires --review, --expect and --branch")
@@ -695,6 +755,8 @@ def main():
         reviewed = read_review(args.review, args) if args.review else None
         if args.exit_only and not args.python_example:
             parser.error("--exit-only is only supported for a reviewed Python example")
+        if args.python_example and args.min_node_passes is not None:
+            parser.error("--min-node-passes is for shell examples")
         if args.python_example and args.bash is not None:
             parser.error("--bash does not apply to Python examples")
         if args.python_example and args.action == "workflow":
@@ -712,8 +774,8 @@ def main():
         if any(value is not None and value < 1 for value in (args.block, args.line, args.base_line, args.timeout)):
             parser.error("--block, --line, --base-line and --timeout must be positive")
         if args.action in ("run", "workflow"):
-            if not args.digest or not (args.expect or args.exit_only) or bool(args.base) != bool(args.base_digest):
-                parser.error("run or workflow requires --expect (or --exit-only for Python run) and either --review or pinned commits with digests")
+            if not args.digest or not (args.expect or args.exit_only or args.min_node_passes) or bool(args.base) != bool(args.base_digest):
+                parser.error("provide one output check and either --review or pinned commits with digests")
             pinned = [args.ref] + ([args.base] if args.base else [])
             if any(not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", revision) for revision in pinned):
                 parser.error("run or workflow requires full commit IDs from inspect for --ref and --base")
@@ -767,10 +829,14 @@ def main():
             data["host"] = {"platform": platform.system(), "python": platform.python_version()}
             if args.exit_only:
                 data["check"] = "exit-only"
+            elif args.min_node_passes is not None:
+                data["check"] = "node-tests"
+                data["min_node_passes"] = args.min_node_passes
             else:
                 data["expected_stdout_sha256"] = hashlib.sha256(args.expect.encode()).hexdigest()
             data["runs"] = {
-                role: execute(repo, snippet, executables[snippet.shell], args.expect, args.timeout)
+                role: execute(repo, snippet, executables[snippet.shell], args.expect, args.timeout,
+                              min_node_passes=args.min_node_passes)
                 for role, snippet in snippets.items()
             }
             code = 0 if data["runs"]["target"]["status"] == "pass" else 1

@@ -12,8 +12,11 @@ inputs:
     description: Reviewed target fence digest from replay.py inspect
     required: true
   expect:
-    description: Literal public UTF-8 text required in stdout
-    required: true
+    description: Literal public UTF-8 text required in stdout. Choose either expect or min-node-passes.
+    required: false
+  min-node-passes:
+    description: Positive minimum passed count for one Node test summary with no failed or cancelled tests
+    required: false
   base:
     description: Optional full baseline commit ID from replay.py inspect
     required: false
@@ -61,6 +64,7 @@ runs:
         REPLAY_REF: ${{ inputs.ref }}
         REPLAY_DIGEST: ${{ inputs.digest }}
         REPLAY_EXPECT: ${{ inputs.expect }}
+        REPLAY_MIN_NODE_PASSES: ${{ inputs.min-node-passes }}
         REPLAY_BASE: ${{ inputs.base }}
         REPLAY_BASE_DIGEST: ${{ inputs.base-digest }}
         REPLAY_REPOSITORY: ${{ inputs.repository }}
@@ -74,12 +78,17 @@ runs:
           "--repo=$REPLAY_REPOSITORY"
           "--ref=$REPLAY_REF"
           "--digest=$REPLAY_DIGEST"
-          "--expect=$REPLAY_EXPECT"
           "--doc=$REPLAY_DOC"
           "--heading=$REPLAY_HEADING"
           "--block=$REPLAY_BLOCK"
           "--timeout=$REPLAY_TIMEOUT"
         )
+        if [[ -n "$REPLAY_EXPECT" ]]; then
+          args+=("--expect=$REPLAY_EXPECT")
+        fi
+        if [[ -n "$REPLAY_MIN_NODE_PASSES" ]]; then
+          args+=("--min-node-passes=$REPLAY_MIN_NODE_PASSES")
+        fi
         if [[ -n "$REPLAY_BASE" || -n "$REPLAY_BASE_DIGEST" ]]; then
           args+=("--base=$REPLAY_BASE" "--base-digest=$REPLAY_BASE_DIGEST")
         fi
