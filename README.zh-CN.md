@@ -4,7 +4,9 @@
 
 软件改版后，README 里的安装或上手命令可能悄悄失效，甚至命令正常退出但输出却不正确。Readme Replay 在可信的本地 Git 项目中运行一段经过审核的 Bash 或 PowerShell 示例，对比指定版本的实际退出码和预期输出是否匹配，并生成可以放在 PR 中的验证报告。如果只是担心文档里的命令或参数被软件更新淘汰，新版也可以在不执行文档命令的情况下做参数检查。可以在 Codex、Claude Code、命令行或 GitHub Actions 中使用。
 
-**你也在维护项目文档吗？** [欢迎用真实的 README 示例试跑，并告诉我们哪里有用、哪里不好用](https://github.com/jsksjosk199-lang/readme-replay/issues/2)。
+**自己试用** · 工具按 [MIT 许可](LICENSE)免费使用。[分享真实示例或试用反馈](https://github.com/jsksjosk199-lang/readme-replay/issues/2)。
+
+**需要协助接入？** [查看验收样例](docs/quickstart-ci-pilot.md#中文说明)，或[咨询一条 README 命令的付费接入服务](https://github.com/jsksjosk199-lang/jsksjosk199-lang/issues/new?template=collaboration.yml)。表单公开，请只用公开链接或模拟数据。
 
 [English](README.md) · [看 17 秒实跑演示](https://jsksjosk199-lang.github.io/readme-replay/readme-replay-demo-zh.mp4) · [单文件试跑](#单文件试跑) · [公开 CI](https://github.com/jsksjosk199-lang/readme-replay/actions/workflows/replay.yml) · [GitHub Actions 接入](docs/github-actions.md)
 

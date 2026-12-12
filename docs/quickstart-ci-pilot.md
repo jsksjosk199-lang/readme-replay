@@ -1,22 +1,46 @@
-# Quickstart CI integration pilot
+# One README command checked before release
 
-For maintainers of a CLI, SDK, or developer tool: turn **one trusted, reproducible setup example** into a check your team can run on future changes. Readme Replay remains open source under [MIT](../LICENSE). This page describes optional hands-on integration, not a paid requirement to use the tool.
+[中文说明](#中文说明) · [Free setup guide](github-actions.md) · [Public project inquiry](https://github.com/jsksjosk199-lang/jsksjosk199-lang/issues/new?template=collaboration.yml)
 
-## Start with one example
+If a customer copied your first command after an upgrade, what would prove it worked? Pick one command and one result your team can check. Readme Replay is free under the [MIT license](../LICENSE). Hands-on setup is optional.
 
-Share the public link to one README code block, the supported runner or operating system, and a non-sensitive success signal (for example, output containing `rows=3`). Tell us what has broken before, or what would be costly to find out after a release. Use [the existing feedback issue](https://github.com/jsksjosk199-lang/readme-replay/issues/2) for public examples. Please don't post private repository access, tokens, credentials, or customer data there.
+## What a check catches
 
-Best fit: a self-contained Bash or PowerShell example you already trust, with a clear expected result. A Python library can also try the optional [standalone Python example check](python-examples.md) using the current source CLI. For silent Python examples, exit-only checks establish that they run without uncaught errors, not that every documented return value is correct. If your project only needs to check documented CLI flags, we can instead scope a parser-only check with your existing validator. Cloud credentials, production access, cross-platform rollout, and full documentation coverage are outside the initial scope.
+Our local Node 24 test project ran `npm test` with three different test counts. The command exited 0 every time. Watching for the text `fail 0` alone missed the empty run.
 
-## What the small pilot delivers
+| Tests passed | Looking for `fail 0` | Requiring at least one pass and no failures or cancellations |
+| ---: | --- | --- |
+| 47 | Pass | Pass |
+| 0 | Pass | **Blocked** |
+| 48 | Pass | Pass |
 
-1. **A short diagnosis:** what to check, where the example runs, and what counts as a real failure.
-2. **A reviewable GitHub Actions change:** one repository, one example, one agreed runner. Start in advisory mode, on trusted revisions, before asking you to make the check required. A change to the approved command should trigger review, not automatic execution of unfamiliar code.
-3. **Two pieces of acceptance evidence:** the working example passes, and a controlled failing example is reported with a useful diagnostic. For parser-only checks, use a valid example and one deliberately invalid flag.
-4. **A handoff note:** how to run or disable the check and what to change when the example moves.
+This is a controlled test in our own project. [See the Node check and its limits](github-actions.md#require-passing-node-tests) or [see a CSV example that caught a wrong result](adoption-example.md). If a drop from 47 passes to 1 would also be a problem, choose the higher minimum. A count alone cannot tell you which tests ran.
 
-Accept or decline the proposed change in your own repository; no admin access or production secrets needed for the initial assessment. Readme Replay is not a security sandbox. Do not run commands taken from untrusted contributions.
+## What a small paid setup can cover
 
-[See a worked example with a controlled failure](adoption-example.md). It is a local demonstration, not a customer deployment. If the example fits, we can discuss a fixed-scope paid integration before any billable work begins. There is no obligation to purchase.
+| Scope | How your team can verify the work |
+| --- | --- |
+| One repository, one reviewed example, one runner | Agree on the expected output and a safe way to simulate a regression. |
+| A proposed GitHub Actions workflow | Review the change and decide whether to merge it. Start on a trusted branch. |
+| A passing run and a controlled failure | Repeat both checks and see the command location and outcome in the report. |
+| A short handoff note | Rerun, update the approved example or disable the check without our help. |
 
-For a scoped integration inquiry rather than a public bug report, [use the project collaboration form](https://github.com/jsksjosk199-lang/jsksjosk199-lang/issues/new?template=collaboration.yml) and describe the intended check and acceptance criteria with public or synthetic information only. This starts a conversation; any paid scope, pricing and timeline must be agreed separately.
+Use a self-contained shell example or discuss the [Python preview](python-examples.md). If only flags and arguments matter, consider a [parser-only check](command-audit.md) with your existing validator. The runner can access the host and network. Review the project and the commands it calls. Keep secrets, production access, privileged workflows and untrusted contributions out of the pilot.
+
+## Discuss your example
+
+[Open the public collaboration form](https://github.com/jsksjosk199-lang/jsksjosk199-lang/issues/new?template=collaboration.yml) and choose **README and CI**. Share a public link to the example or use synthetic data. If you check it by hand, tell us how often and what happens when it breaks.
+
+**Sample request**
+
+> Our Node 24 project runs `npm test` before releases. The check should fail if no tests run and pass when the suite grows and all tests pass. We currently check the output by hand. We'd like to discuss setup for one Ubuntu runner.
+
+Mention whether you need advice or want to discuss paid setup. Scope, price and timing require separate agreement before paid work starts. Keep private source, credentials, contact details and sensitive logs out of public issues. For product feedback, use [the trial discussion](https://github.com/jsksjosk199-lang/readme-replay/issues/2).
+
+## 中文说明
+
+**先选一条客户照着说明书操作时最容易出错的命令。** 比如上面的自测项目，47 项测试全部通过、一个测试也没找到、48 项全部通过，三次运行都显示正常退出。加入“至少一项通过，且没有失败或取消”的条件后，第二次才会报错。这是我们自己做的演示。
+
+工具可以[免费自行接入](github-actions.md)。需要协助时，可先讨论一个仓库、一条命令、一个运行环境。拟交付内容包括可审核的自动检查配置、一次正常运行和一次模拟出错的报告，以及复跑、修改和停用说明。验收时，你的团队应当能独立复现两种结果。
+
+[在公开合作表单里选择“文档和持续集成”](https://github.com/jsksjosk199-lang/jsksjosk199-lang/issues/new?template=collaboration.yml)，说明运行环境、预期结果，以及哪种错误最容易漏掉。可用模拟数据，请勿填写私有代码、联系方式、密钥或敏感日志。是否付费、范围、价格和时间另行协商，提交表单不会产生费用。
