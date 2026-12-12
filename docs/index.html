@@ -150,12 +150,14 @@ a{color:var(--blue)}
     </section>
   </div>
   <p data-zh="安全边界：请只在可信项目中审阅和运行示例；复跑不是安全沙箱。持续检查和参数审计目前请使用 main 分支源码，已发布的 v0.8.0 单文件包仅支持基础复跑。">Use only trusted projects and reviewed commands; replay is not a security sandbox. The current main source includes the workflow generator and parser-only audit; the published v0.8.0 single-file bundle supports basic replay.</p>
-  <div class="pilot-cta">
-    <strong data-zh="拿一条你自己的 README 示例来试试。">Bring one real README example.</strong>
-    <p data-zh="提供公开的 README 或文档行链接、预期的非敏感输出以及运行环境。无需提供私密仓库、凭据或敏感日志。我们欢迎实际接入和反馈，也可探讨一条示例的 CI 集成试点。">Share a public README or docs line link, the expected non-sensitive output, and required runtime. No private repo, credentials or sensitive logs. We welcome real-project trials and can discuss a small one-example CI integration pilot.</p>
+  <div class="pilot-cta" id="pilot">
+    <strong data-zh="哪条 README 命令在发版前必须跑通？">Which README command has to work before you ship?</strong>
+    <p data-zh="工具免费开源。若需要协助接入，可先选一条命令，约定什么时候该通过、什么时候必须报错。验收时，两种结果都能复现。">The tool is free and open source. For hands-on setup, pick one command and define what should pass and what must fail. A pilot covers a reviewable workflow and evidence you can reproduce for both cases.</p>
+    <p data-zh="两个入口都是公开的。请只提供公开示例、运行环境和预期结果，勿提交凭据、私有代码或敏感日志。">Both forms of discussion are public. Share a public example, runtime and expected result. Keep private code, credentials and sensitive logs out.</p>
     <div class="pilot-links">
-      <a class="primary" href="https://github.com/jsksjosk199-lang/readme-replay/issues/2" data-zh="提交真实试用需求与反馈">Share a real use case or feedback</a>
-      <a href="https://github.com/jsksjosk199-lang/readme-replay/blob/main/docs/quickstart-ci-pilot.md" data-zh="查看 CI 接入试点范围">See the CI pilot scope</a>
+      <a href="https://github.com/jsksjosk199-lang/readme-replay/issues/2" data-zh="提交试用反馈">Share feedback</a>
+      <a href="https://github.com/jsksjosk199-lang/readme-replay/blob/main/docs/quickstart-ci-pilot.md" data-zh="查看验收样例和接入范围">See a sample check and scope</a>
+      <a class="primary" href="https://github.com/jsksjosk199-lang/jsksjosk199-lang/issues/new?template=collaboration.yml" data-zh="咨询付费接入">Discuss paid setup</a>
       <a href="https://github.com/jsksjosk199-lang/readme-replay/issues/1#issuecomment-7475410220" data-zh="查看独立开发者的测试报告">See an independent developer's test report</a>
     </div>
   </div>
