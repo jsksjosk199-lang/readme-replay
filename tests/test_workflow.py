@@ -50,11 +50,11 @@ class RecurringWorkflowTest(unittest.TestCase):
         return self.cli("workflow", "--review", str(review), "--expect", expect,
                         "--branch", branch, *overrides)
 
-    def action_inputs(self, yaml):
+    def action_inputs(self, yaml, check="expect"):
         # The generator deliberately emits JSON-quoted scalar values for all
         # user-controlled action inputs. Read those values back without adding
         # a YAML package dependency to the project's test suite.
-        labels = {"digest", "doc", "heading", "block", "expect", "timeout"}
+        labels = {"digest", "doc", "heading", "block", check, "timeout"}
         values = {}
         for line in yaml.splitlines():
             if line.startswith("          ") and ": " in line:
@@ -69,6 +69,39 @@ class RecurringWorkflowTest(unittest.TestCase):
         for key, value in inputs.items():
             args += ["--" + key, value]
         return self.cli(*args)
+
+    def test_generated_node_check_uses_a_reviewed_digest_and_a_moving_count(self):
+        readme = "## Tests\n```sh\ncat result.txt\n```\n"
+
+        def update(n):
+            output = (f"ℹ tests {n}\nℹ suites 0\nℹ pass {n}\nℹ fail 0\n"
+                      "ℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1.23\n")
+            return self.commit("Update count", **{"README.md": readme, "result.txt": output})
+
+        original = update(47)
+        review, data = self.inspect("--line", "3")
+        args = ["workflow", "--review", str(review), "--branch", "main", "--min-node-passes"]
+        generated = self.cli(*args, "1")
+        self.assertEqual(generated.returncode, 0, generated.stderr)
+        yaml = generated.stdout
+        self.assertIn('node-version: "24"', yaml)
+        self.assertIn("package-manager-cache: false", yaml)
+        self.assertIn("jsksjosk199-lang/readme-replay@7f14c41b935c367214a11dfcf3aeaae3a51633a9", yaml)
+        self.assertNotIn("expect:", yaml)
+        self.assertNotIn("pull_request", yaml)
+        self.assertNotIn("npm install", yaml)
+        inputs = self.action_inputs(yaml, "min-node-passes")
+        self.assertEqual(inputs["digest"], data["runs"]["target"]["digest"])
+        self.assertEqual((inputs["heading"], inputs["min-node-passes"]), ("Tests", "1"))
+        self.assertEqual(self.run_inputs(original, inputs).returncode, 0)
+        self.assertEqual(self.run_inputs(update(48), inputs).returncode, 0)
+        empty = self.run_inputs(update(0), inputs)
+        self.assertEqual(empty.returncode, 1, empty.stdout)
+        self.assertEqual(json.loads(empty.stdout)["runs"]["target"]["exit_code"], 0)
+        changed = self.commit("Change fence", **{"README.md": readme.replace("cat", "echo")})
+        self.assertEqual(self.run_inputs(changed, inputs).returncode, 2)
+        self.assertEqual(self.cli(*args, "0").returncode, 2)
+        self.assertEqual(self.cli(*args, "1", "--expect", "fail 0").returncode, 2)
 
     def test_generated_check_detects_real_program_regression_and_refuses_changed_command(self):
         python = shlex.quote(Path(sys.executable).as_posix())
@@ -87,6 +120,7 @@ class RecurringWorkflowTest(unittest.TestCase):
         self.assertIn("persist-credentials: false", generated.stdout)
         self.assertIn("ref: ${{ github.sha }}", generated.stdout)
         self.assertIn("jsksjosk199-lang/readme-replay@111227bdb82e4e386d86abdf18fc03c756b3526d", generated.stdout)
+        self.assertNotIn("setup-node", generated.stdout)
         self.assertNotIn("pull_request:", generated.stdout)
         self.assertNotIn("pull_request_target:", generated.stdout)
         inputs = self.action_inputs(generated.stdout)

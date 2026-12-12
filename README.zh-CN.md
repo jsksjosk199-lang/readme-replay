@@ -42,6 +42,8 @@ gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.8.0 --agent cod
 
 [接入步骤（英文）](docs/github-actions.md#keep-a-reviewed-example-working-on-every-trusted-update) · [真实 Table Delta 项目接入试验（英文）](docs/adoption-example.md) · [提交实际使用需求和集成反馈](https://github.com/jsksjosk199-lang/readme-replay/issues/2)
 
+**README 里写了 `npm test`？** Node 即使没找到任何测试，也可能正常退出。用当前源码的 [`--min-node-passes 1`](docs/github-actions.md#require-passing-node-tests) 要求至少一项通过、没有失败或取消。以后测试从 47 项增加到 48 项，也不用改配置。生成的工作流会使用 Node 24 和固定版本的 Action。
+
 配置生成只输出 YAML，不会执行命令或安装工作流。使用前需审核整个项目及其依赖，运行不是安全沙箱。已发布的 v0.8.0 单文件包仍仅支持 `inspect` 和 `run`，目前请通过 `main` 源码使用新命令。
 
 ## 批量检查文档命令和参数是否过时（不执行命令）
