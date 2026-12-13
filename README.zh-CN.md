@@ -14,7 +14,7 @@
 
 Bash Handbook 的两版示例都退出 0。Readme Replay 识别出旧版输出有误，并验证了只改一个字符的修复。 [对照两组真实结果](https://jsksjosk199-lang.github.io/readme-replay/?lang=zh#case-results) · [复跑步骤](docs/field-test.md#a-one-character-documentation-fix)
 
-**外部测试记录：** 一位开源开发者报告，在 Ubuntu 24.04（WSL2）的 Codex CLI 中成功安装并发现 Skill，对 Bash Handbook 的两个指定历史版本均复跑通过。[查看测试原文](https://github.com/jsksjosk199-lang/readme-replay/issues/1#issuecomment-7475410220)。
+**外部测试记录** · 测试者在 Ubuntu 24.04（WSL2）的 Codex CLI 中安装插件，复跑了 Bash Handbook 两个版本的同一段示例，输出均为预期的 `9`。[测试报告](https://github.com/jsksjosk199-lang/readme-replay/issues/1#issuecomment-7475410220) · [测试者在 Medium 上的分享（英文）](https://medium.com/@loga2480.g/exploring-readme-replay-through-interactive-testing-a8b5b8f0a87d)
 
 ## 安装
 
@@ -45,6 +45,8 @@ gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.8.0 --agent cod
 [接入步骤（英文）](docs/github-actions.md#keep-a-reviewed-example-working-on-every-trusted-update) · [真实 Table Delta 项目接入试验（英文）](docs/adoption-example.md) · [提交实际使用需求和集成反馈](https://github.com/jsksjosk199-lang/readme-replay/issues/2)
 
 **README 里写了 `npm test`？** Node 即使没找到任何测试，也可能正常退出。用当前源码的 [`--min-node-passes 1`](docs/github-actions.md#require-passing-node-tests) 要求至少一项通过、没有失败或取消。以后测试从 47 项增加到 48 项，也不用改配置。生成的工作流会使用 Node 24 和固定版本的 Action。
+
+仓库所有者的 AI 助手在 [gated-mcp 本地试跑记录](https://github.com/jsksjosk199-lang/readme-replay/issues/2#issuecomment-7658764973)中报告，三次运行 `npm test` 都有 47 项通过，退出码均为 0。将最低通过数设为 1 或 47 时，Readme Replay 放行。故意调到 48 时，工具按预期报出 `node_check_failed`，退出码为 1。
 
 配置生成只输出 YAML，不会执行命令或安装工作流。使用前需审核整个项目及其依赖，运行不是安全沙箱。已发布的 v0.8.0 单文件包仍仅支持 `inspect` 和 `run`，目前请通过 `main` 源码使用新命令。
 
