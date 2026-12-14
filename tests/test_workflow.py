@@ -7,10 +7,13 @@ import tempfile
 import unittest
 
 
-RUNNER = Path(__file__).resolve().parents[1] / "skills/readme-replay/scripts/replay.py"
+ROOT = Path(__file__).resolve().parents[1]
+RUNNER = ROOT / "skills/readme-replay/scripts/replay.py"
 
 
 class RecurringWorkflowTest(unittest.TestCase):
+    runner = RUNNER
+
     def setUp(self):
         directory = tempfile.TemporaryDirectory(prefix="replay-workflow-test-")
         self.addCleanup(directory.cleanup)
@@ -34,10 +37,10 @@ class RecurringWorkflowTest(unittest.TestCase):
                  "-c", "commit.gpgsign=false", "commit", "--quiet", "-m", message)
         return self.git("rev-parse", "HEAD")
 
-    def cli(self, *args):
+    def cli(self, command, *args):
         return subprocess.run(
-            [sys.executable, str(RUNNER), "--repo", str(self.repo), *args],
-            capture_output=True, text=True, encoding="utf-8", timeout=40,
+            [sys.executable, str(self.runner), command, "--repo", str(self.repo), *args],
+            cwd=self.root, capture_output=True, text=True, encoding="utf-8", timeout=40,
         )
 
     def inspect(self, *args, name="review.json"):
@@ -71,6 +74,18 @@ class RecurringWorkflowTest(unittest.TestCase):
         return self.cli(*args)
 
     def test_generated_node_check_uses_a_reviewed_digest_and_a_moving_count(self):
+        self.check_node_workflow()
+
+    @unittest.skipUnless((ROOT / ".git").exists(), "Building the bundle needs a Git checkout")
+    def test_single_file_node_workflow(self):
+        self.runner = self.root / "readme-replay.pyz"
+        subprocess.run(
+            [sys.executable, str(ROOT / "examples/build-demo-bundle.py"), "HEAD", str(self.runner)],
+            cwd=self.root, check=True, timeout=30, stdout=subprocess.PIPE,
+        )
+        self.check_node_workflow()
+
+    def check_node_workflow(self):
         readme = "## Tests\n```sh\ncat result.txt\n```\n"
 
         def update(n):
@@ -97,7 +112,9 @@ class RecurringWorkflowTest(unittest.TestCase):
         self.assertEqual(self.run_inputs(update(48), inputs).returncode, 0)
         empty = self.run_inputs(update(0), inputs)
         self.assertEqual(empty.returncode, 1, empty.stdout)
-        self.assertEqual(json.loads(empty.stdout)["runs"]["target"]["exit_code"], 0)
+        empty_target = json.loads(empty.stdout)["runs"]["target"]
+        self.assertEqual(empty_target["exit_code"], 0)
+        self.assertEqual(empty_target["status"], "node_check_failed")
         changed = self.commit("Change fence", **{"README.md": readme.replace("cat", "echo")})
         self.assertEqual(self.run_inputs(changed, inputs).returncode, 2)
         self.assertEqual(self.cli(*args, "0").returncode, 2)
