@@ -1,22 +1,21 @@
 # Readme Replay
 
-**软件更新之后，自动检查使用说明是否还能照着跑。**
+**README 命令显示成功，结果错了也能查出来。**
 
-软件改版后，README 里的安装或上手命令可能悄悄失效，甚至命令正常退出但输出却不正确。Readme Replay 在可信的本地 Git 项目中运行一段经过审核的 Bash 或 PowerShell 示例，对比指定版本的实际退出码和预期输出是否匹配，并生成可以放在 PR 中的验证报告。如果只是担心文档里的命令或参数被软件更新淘汰，新版也可以在不执行文档命令的情况下做参数检查。可以在 Codex、Claude Code、命令行或 GitHub Actions 中使用。
+Bash Handbook 有条真实示例，修复前后退出码都是 0。旧版只打印单词 `now`，加上一个 `$` 后才输出时间。Readme Replay 拦住了旧版，放行了修复版。
 
-**自己试用** · 工具按 [MIT 许可](LICENSE)免费使用。[分享真实示例或试用反馈](https://github.com/jsksjosk199-lang/readme-replay/issues/2)。
+| 同一条文档示例 | 退出码 | 输出 | 检查结果 |
+| --- | ---: | --- | --- |
+| 修复前 | 0 | `now` | 不通过：输出缺少 `:` |
+| 修复后 | 0 | 包含 `:` 的时间 | 通过 |
 
-**需要协助接入？** [查看验收样例](docs/quickstart-ci-pilot.md#中文说明)，或[咨询一条 README 命令的付费接入服务](https://github.com/jsksjosk199-lang/jsksjosk199-lang/issues/new?template=collaboration.yml)。表单公开，请只用公开链接或模拟数据。
+[**看真实检查报告**](docs/field-test.md#a-one-character-documentation-fix) · [离线试跑](#单文件试跑) · [安装技能](#安装) · [English](README.md)
 
-[English](README.md) · [看 17 秒实跑演示](https://jsksjosk199-lang.github.io/readme-replay/readme-replay-demo-zh.mp4) · [单文件试跑](#单文件试跑) · [公开 CI](https://github.com/jsksjosk199-lang/readme-replay/actions/workflows/replay.yml) · [GitHub Actions 接入](docs/github-actions.md)
-
-![同一条快速开始命令在旧提交退出码为 2，修复后的提交通过，匹配预期输出 total=3。](docs/replay-result.png)
-
-Bash Handbook 的两版示例都退出 0。Readme Replay 识别出旧版输出有误，并验证了只改一个字符的修复。 [对照两组真实结果](https://jsksjosk199-lang.github.io/readme-replay/?lang=zh#case-results) · [复跑步骤](docs/field-test.md#a-one-character-documentation-fix)
-
-**外部测试记录** · 测试者在 Ubuntu 24.04（WSL2）的 Codex CLI 中安装插件，复跑了 Bash Handbook 两个版本的同一段示例，输出均为预期的 `9`。[测试报告](https://github.com/jsksjosk199-lang/readme-replay/issues/1#issuecomment-7475410220) · [测试者在 Medium 上的分享（英文）](https://medium.com/@loga2480.g/exploring-readme-replay-through-interactive-testing-a8b5b8f0a87d)
+Readme Replay 会在指定的 Git 提交上运行一条审核过的可信文档示例，并核对输出。可以在命令行、智能体或 GitHub Actions 中使用。项目采用 [MIT 许可](LICENSE)。
 
 ## 安装
+
+[看 17 秒实跑演示](https://jsksjosk199-lang.github.io/readme-replay/readme-replay-demo-zh.mp4) · [公开 CI](https://github.com/jsksjosk199-lang/readme-replay/actions/workflows/replay.yml) · [GitHub Actions 接入](docs/github-actions.md)
 
 ```sh
 npx skills add jsksjosk199-lang/readme-replay --skill readme-replay
@@ -30,13 +29,19 @@ gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.8.0 --agent cod
 
 在支持 Agent Skills 的工具中打开一个本地 Git 项目，可以这样说。
 
-> 用 readme-replay 检查 HEAD 中 `README.md` 第 60 行的示例，并和上一个发布标签比较。预期标准输出包含 `total=3`。请给出两版的源文件行号和实际结果。
+> 用 readme-replay 从这个 README 中找一条可独立运行的 Bash 或 PowerShell 示例。先列出确切命令、源文件行号和预期输出，等我同意再运行。然后对比 HEAD 和上一个发布标签，分别报告实际结果。
 
-换成自己的行号，也可以直接贴 GitHub 行链接。把 `total=3` 换成该命令的预期输出。旧版里有唯一相同的代码块时会自动匹配。示例改过或重复出现时，可以同时给出旧版的行号。工具支持 Bash、PowerShell，以及带 `$ ` 提示符的 `console` 或 `shell-session` 终端示例。需要 Git 2.31+、Python 3.10+ 和 Bash 或 PowerShell 7.4+。Windows 的 Bash 和终端示例使用 Git Bash。
+你也可以直接给出具体示例的 GitHub 行链接和预期输出。旧版里有唯一相同的代码块时会自动匹配。示例改过或重复出现时，可以同时给出旧版的行号。工具支持 Bash、PowerShell，以及带 `$ ` 提示符的 `console` 或 `shell-session` 终端示例。需要 Git 2.31+、Python 3.10+ 和 Bash 或 PowerShell 7.4+。Windows 的 Bash 和终端示例使用 Git Bash。
 
 平时用 Codex 或 Claude Code 管理插件的话，可以直接添加这个仓库作为插件源。 [原生插件安装命令](docs/plugins.md)
 
 ## 不只是体验：让自己的项目持续检查文档
+
+**外部测试记录** · 测试者在 Ubuntu 24.04（WSL2）的 Codex CLI 中安装插件，复跑了 Bash Handbook 两个版本的同一段示例，输出均为预期的 `9`。[测试报告](https://github.com/jsksjosk199-lang/readme-replay/issues/1#issuecomment-7475410220) · [测试者在 Medium 上的分享（英文）](https://medium.com/@loga2480.g/exploring-readme-replay-through-interactive-testing-a8b5b8f0a87d)
+
+**自己试用** · 工具按 [MIT 许可](LICENSE)免费使用。[分享真实示例或试用反馈](https://github.com/jsksjosk199-lang/readme-replay/issues/2)。
+
+**需要协助接入？** [查看验收样例](docs/quickstart-ci-pilot.md#中文说明)，或[咨询一条 README 命令的付费接入服务](https://github.com/jsksjosk199-lang/jsksjosk199-lang/issues/new?template=collaboration.yml)。表单公开，请只用公开链接或模拟数据。
 
 在你维护的项目中，选一条能本地运行、预期结果明确的 README 示例。审核并成功试跑后，当前 `main` 源码的新命令 `workflow` 可以生成自动检查配置：以后可信分支每次更新时，自动复跑该示例；输出不符合预期就判定失败，命令内容改变则需要重新审核。不必每次手填提交号。
 
@@ -77,6 +82,8 @@ gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.8.0 --agent cod
 旧版 v0.8.0 发行包及现有工作流生成器/Action 暂不支持。
 
 ## 单文件试跑
+
+![同一条快速开始命令在旧提交退出码为 2，修复后的提交通过，匹配预期输出 total=3。](docs/replay-result.png)
 
 下载 [readme-replay.pyz](https://github.com/jsksjosk199-lang/readme-replay/releases/latest/download/readme-replay.pyz)，在下载目录运行以下命令。试跑可以离线完成，需要上文列出的 Python、Git 和 Shell。
 

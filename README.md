@@ -1,22 +1,21 @@
 # Readme Replay
 
-**Catch broken README quickstarts before a release.**
+**Catch broken README commands even when they exit 0.**
 
-Software changes. Its setup instructions can silently stop working—even when the command exits successfully. Readme Replay runs one reviewed Bash or PowerShell example from a trusted Git repository, compares its actual exit code and expected output at pinned commits, and produces evidence you can share in a pull request. For command/flag drift across Markdown files, the new parser-only audit checks arguments without running the documented commands. Use it with Codex, Claude Code, directly from the command line, or in a GitHub Actions check.
+In a real Bash Handbook example, both versions exited successfully. The old one printed the literal word `now`; adding a single `$` made it print the time. Readme Replay rejected the first output and accepted the fix.
 
-**Trying it yourself?** [Share a real example or feedback](https://github.com/jsksjosk199-lang/readme-replay/issues/2). The tool is free under [MIT](LICENSE).
+| Same README example | Exit | Standard output | Replay |
+| --- | ---: | --- | --- |
+| Before | 0 | `now` | Failed: expected `:` |
+| After | 0 | A time containing `:` | Passed |
 
-**Want help setting it up?** [See a sample check](docs/quickstart-ci-pilot.md) or [discuss a paid setup for one README command](https://github.com/jsksjosk199-lang/jsksjosk199-lang/issues/new?template=collaboration.yml). The form is public. Use a public link or a synthetic example.
+[**See the real replay report**](docs/field-test.md#a-one-character-documentation-fix) · [Run the offline demo](#single-file-demo) · [Install the skill](#try-it) · [简体中文](README.zh-CN.md)
 
-[简体中文](README.zh-CN.md) · [Watch the 17-second replay](https://jsksjosk199-lang.github.io/readme-replay/readme-replay-demo-en.mp4) · [Single-file demo](#single-file-demo) · [Public CI results](https://github.com/jsksjosk199-lang/readme-replay/actions/workflows/replay.yml) · [GitHub Actions setup](docs/github-actions.md)
-
-![Readme Replay demo. The same quickstart exits 2 on the old commit and passes on the fixed commit with expected output total=3.](docs/replay-result.png)
-
-In Bash Handbook, both revisions exited 0. Readme Replay caught the bad output and verified the fix. [Compare two real cases](https://jsksjosk199-lang.github.io/readme-replay/#case-results) · [Reproduce the one-character fix](docs/field-test.md#a-one-character-documentation-fix)
-
-**Independent test.** A tester installed the plugin in Codex CLI on Ubuntu 24.04 (WSL2) and replayed a Bash Handbook example at two commits. Both runs printed the expected `9`. [Test report](https://github.com/jsksjosk199-lang/readme-replay/issues/1#issuecomment-7475410220) · [Firsthand walkthrough on Medium](https://medium.com/@loga2480.g/exploring-readme-replay-through-interactive-testing-a8b5b8f0a87d)
+Readme Replay runs one reviewed example from a trusted Git repository at pinned commits and checks its output. Use it from your terminal, an agent, or GitHub Actions. It is open source under [MIT](LICENSE).
 
 ## Try it
+
+[Watch the 17-second replay](https://jsksjosk199-lang.github.io/readme-replay/readme-replay-demo-en.mp4) · [Public CI results](https://github.com/jsksjosk199-lang/readme-replay/actions/workflows/replay.yml) · [GitHub Actions setup](docs/github-actions.md)
 
 ```sh
 npx skills add jsksjosk199-lang/readme-replay --skill readme-replay
@@ -30,13 +29,19 @@ gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.8.0 --agent cod
 
 Open a Git repository in an agent that supports Agent Skills and try this prompt.
 
-> Use readme-replay to check the example at `README.md:60` at HEAD and the last release tag. Expect stdout to contain `total=3`. Show the source lines and the outcome at each commit.
+> Use readme-replay to find one self-contained Bash or PowerShell example in this README. Show the exact command, source lines, and candidate success output first. Wait for my approval before running anything. Then compare HEAD with the last release tag and report the result at each revision.
 
-Use your own README line or paste its GitHub permalink. Replace `total=3` with the success text for that command. The skill runs reviewed Bash and PowerShell fences from trusted local projects. Bash also handles terminal transcripts with `$ ` prompts. It needs Git 2.31+, Python 3.10+, and Bash or PowerShell 7.4+. On Windows use Git Bash for Bash fences and transcripts.
+You can also give the agent a GitHub permalink to a specific example and the output you expect. The skill runs reviewed Bash and PowerShell fences from trusted local projects. Bash also handles terminal transcripts with `$ ` prompts. It needs Git 2.31+, Python 3.10+, and Bash or PowerShell 7.4+. On Windows use Git Bash for Bash fences and transcripts.
 
 Use the [native plugin setup](docs/plugins.md) if you manage skills through the Codex or Claude Code plugin interface.
 
 ## Use it in a real project, not just a demo
+
+**Independent test.** A tester installed the plugin in Codex CLI on Ubuntu 24.04 (WSL2) and replayed a Bash Handbook example at two commits. Both runs printed the expected `9`. [Test report](https://github.com/jsksjosk199-lang/readme-replay/issues/1#issuecomment-7475410220) · [Firsthand walkthrough on Medium](https://medium.com/@loga2480.g/exploring-readme-replay-through-interactive-testing-a8b5b8f0a87d)
+
+**Trying it yourself?** [Share a real example or feedback](https://github.com/jsksjosk199-lang/readme-replay/issues/2). The tool is free under [MIT](LICENSE).
+
+**Want help setting it up?** [See a sample check](docs/quickstart-ci-pilot.md) or [discuss a paid setup for one README command](https://github.com/jsksjosk199-lang/jsksjosk199-lang/issues/new?template=collaboration.yml). The form is public. Use a public link or a synthetic example.
 
 If you maintain a README, pick a short example that runs locally and has a known success message. After one reviewed successful run, the new `workflow` command (current `main` source) generates a proposed GitHub Actions check for future pushes to a trusted branch. No manual commit ID entry on each update; unexpected output fails the check and changed command text requires a fresh review.
 
@@ -80,6 +85,8 @@ This experimental mode is for the source CLI, not the published v0.8.0 bundle
 or the existing workflow generator/Action.
 
 ## Single-file demo
+
+![Readme Replay demo. The same quickstart exits 2 on the old commit and passes on the fixed commit with expected output total=3.](docs/replay-result.png)
 
 Download [readme-replay.pyz](https://github.com/jsksjosk199-lang/readme-replay/releases/latest/download/readme-replay.pyz), then run this in the download folder. The offline demo uses the Python, Git and shell prerequisites above.
 
