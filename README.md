@@ -29,9 +29,9 @@ gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.8.0 --agent cod
 
 Open a Git repository in an agent that supports Agent Skills and try this prompt.
 
-> Use readme-replay to check the example at `README.md:60` at HEAD and the last release tag. Expect stdout to contain `total=3`. Show the source lines and the outcome at each commit.
+> Use readme-replay to find one self-contained Bash or PowerShell example in this README. Show the exact command, source lines, and candidate success output first. Wait for my approval before running anything. Then compare HEAD with the last release tag and report the result at each revision.
 
-Use your own README line or paste its GitHub permalink. Replace `total=3` with the success text for that command. The skill runs reviewed Bash and PowerShell fences from trusted local projects. Bash also handles terminal transcripts with `$ ` prompts. It needs Git 2.31+, Python 3.10+, and Bash or PowerShell 7.4+. On Windows use Git Bash for Bash fences and transcripts.
+You can also give the agent a GitHub permalink to a specific example and the output you expect. The skill runs reviewed Bash and PowerShell fences from trusted local projects. Bash also handles terminal transcripts with `$ ` prompts. It needs Git 2.31+, Python 3.10+, and Bash or PowerShell 7.4+. On Windows use Git Bash for Bash fences and transcripts.
 
 Use the [native plugin setup](docs/plugins.md) if you manage skills through the Codex or Claude Code plugin interface.
 
