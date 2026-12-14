@@ -29,9 +29,9 @@ gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.8.0 --agent cod
 
 在支持 Agent Skills 的工具中打开一个本地 Git 项目，可以这样说。
 
-> 用 readme-replay 检查 HEAD 中 `README.md` 第 60 行的示例，并和上一个发布标签比较。预期标准输出包含 `total=3`。请给出两版的源文件行号和实际结果。
+> 用 readme-replay 从这个 README 中找一条可独立运行的 Bash 或 PowerShell 示例。先列出确切命令、源文件行号和预期输出，等我同意再运行。然后对比 HEAD 和上一个发布标签，分别报告实际结果。
 
-换成自己的行号，也可以直接贴 GitHub 行链接。把 `total=3` 换成该命令的预期输出。旧版里有唯一相同的代码块时会自动匹配。示例改过或重复出现时，可以同时给出旧版的行号。工具支持 Bash、PowerShell，以及带 `$ ` 提示符的 `console` 或 `shell-session` 终端示例。需要 Git 2.31+、Python 3.10+ 和 Bash 或 PowerShell 7.4+。Windows 的 Bash 和终端示例使用 Git Bash。
+你也可以直接给出具体示例的 GitHub 行链接和预期输出。旧版里有唯一相同的代码块时会自动匹配。示例改过或重复出现时，可以同时给出旧版的行号。工具支持 Bash、PowerShell，以及带 `$ ` 提示符的 `console` 或 `shell-session` 终端示例。需要 Git 2.31+、Python 3.10+ 和 Bash 或 PowerShell 7.4+。Windows 的 Bash 和终端示例使用 Git Bash。
 
 平时用 Codex 或 Claude Code 管理插件的话，可以直接添加这个仓库作为插件源。 [原生插件安装命令](docs/plugins.md)
 
