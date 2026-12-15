@@ -93,6 +93,15 @@ python readme-replay.pyz demo
 
 也可用这个文件对可信的本地项目运行 `inspect` 和 `run`。用 `python readme-replay.pyz inspect --help` 查看参数。
 
+想在新版发布前试用 `workflow`、`audit` 或 Node 测试数量检查，可以从[已通过检查的源码提交](https://github.com/jsksjosk199-lang/readme-replay/commit/69249f9fedb749fc284f784c16360a84aff9e644)单独打包。请在可信的仓库 Git 克隆中运行（不是源码 ZIP），并使用尚不存在的输出文件名：
+
+```text
+python examples/build-demo-bundle.py 69249f9fedb749fc284f784c16360a84aff9e644 readme-replay-preview.pyz
+python readme-replay-preview.pyz demo
+```
+
+这是本地构建，不是 GitHub 正式发布版。
+
 ## 试跑样例
 
 检出本仓库，或下载并解压[源码 ZIP](https://github.com/jsksjosk199-lang/readme-replay/archive/refs/tags/v0.8.0.zip)，然后在项目目录运行。
