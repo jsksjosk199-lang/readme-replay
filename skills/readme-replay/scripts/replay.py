@@ -641,6 +641,13 @@ def recurring_workflow(repo, args, target, doc):
     return "\n".join(lines)
 
 
+class StoreExpectationOnce(argparse.Action):
+    def __call__(self, parser, namespace, values, option_string=None):
+        if getattr(namespace, self.dest, None) is not None:
+            parser.error("--expect may only be specified once")
+        setattr(namespace, self.dest, values)
+
+
 def parser_for_cli():
     parser = argparse.ArgumentParser(description=__doc__, epilog="For parser-only documentation checks, use audit --help.")
     parser.add_argument("action", choices=["inspect", "run", "workflow"])
@@ -657,7 +664,7 @@ def parser_for_cli():
     parser.add_argument("--digest", help="reviewed target fence digest from inspect")
     parser.add_argument("--base-digest", help="reviewed baseline fence digest from inspect")
     check = parser.add_mutually_exclusive_group()
-    check.add_argument("--expect", help="literal UTF-8 stdout substring required at each ref")
+    check.add_argument("--expect", action=StoreExpectationOnce, help="literal UTF-8 stdout substring required at each ref")
     check.add_argument("--min-node-passes", type=int, metavar="N",
                        help="require a final Node test summary with at least N passes and no failures or cancellations")
     check.add_argument("--exit-only", action="store_true",
