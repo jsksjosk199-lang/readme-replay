@@ -73,6 +73,30 @@ class RecurringWorkflowTest(unittest.TestCase):
             args += ["--" + key, value]
         return self.cli(*args)
 
+    def test_duplicate_expect_is_rejected_before_running_or_generating(self):
+        marker = self.root / "duplicate-expect-ran"
+        command = f"printf marker > {shlex.quote(marker.as_posix())}; printf ready"
+        self.commit("Example", **{"README.md": f"## Quick start\n```sh\n{command}\n```\n"})
+        review, _ = self.inspect()
+        for mode in ("run", "workflow"):
+            args = ["--review", str(review)]
+            if mode == "workflow":
+                args += ["--branch", "main"]
+            for flags in (
+                ("--expect", "missing", "--expect", "ready"),
+                ("--expect", "ready", "--expect", "missing"),
+                ("--expect=missing", "--expect=ready"),
+                ("--expect=", "--expect=ready"),
+            ):
+                with self.subTest(mode=mode, flags=flags):
+                    result = self.cli(mode, *args, *flags)
+                    self.assertEqual(result.returncode, 2, result.stdout)
+                    self.assertIn("--expect may only be specified once", result.stderr)
+                    self.assertEqual(result.stdout, "")
+                    self.assertFalse(marker.exists())
+            self.assertEqual(self.cli(mode, *args, "--expect", "ready").returncode, 0)
+            marker.unlink(missing_ok=True)
+
     def test_generated_node_check_uses_a_reviewed_digest_and_a_moving_count(self):
         self.check_node_workflow()
 
