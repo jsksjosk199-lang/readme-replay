@@ -96,6 +96,15 @@ python readme-replay.pyz demo
 
 Use `python3` if needed. The same download accepts `inspect` and `run` for a trusted local project. See `python readme-replay.pyz inspect --help` for options. The [bundle builder](examples/build-demo-bundle.py) packages the source from the selected Git ref.
 
+Want `workflow`, `audit`, or the Node pass-count check before the next release? Build a separate bundle from the [tested source revision](https://github.com/jsksjosk199-lang/readme-replay/commit/69249f9fedb749fc284f784c16360a84aff9e644). From a trusted Git clone of this repository (not the source ZIP), choose an output filename that does not already exist:
+
+```text
+python examples/build-demo-bundle.py 69249f9fedb749fc284f784c16360a84aff9e644 readme-replay-preview.pyz
+python readme-replay-preview.pyz demo
+```
+
+This is a local build, not a new GitHub release.
+
 ## Run the demo
 
 Clone the repository or download and extract the [source ZIP](https://github.com/jsksjosk199-lang/readme-replay/archive/refs/tags/v0.8.0.zip), then run this in the project directory.
