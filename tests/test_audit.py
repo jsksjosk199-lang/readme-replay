@@ -48,6 +48,63 @@ class ParserOnlyAuditTest(unittest.TestCase):
         path.write_text(body, encoding="utf-8", newline="\n")
         return path
 
+    def test_indented_option_lines_are_opt_in_and_keep_source_ranges(self):
+        text = ("~~~bash\r\ntool post 'https://api.invalid/list?p=demo&limit=5' \\\r\n"
+                "  -H 'Content-Type: application/json' \\\r\n"
+                "\t--data '{\"text\": \"a & b\"}'\r\ntool help\r\n~~~\r\n")
+        self.commit({"README.md": text})
+        self.json_result(self.cli(), 2)
+        data = self.json_result(self.cli("--join-options"), 0)
+        first, second = data["cases"]
+        self.assertEqual((first["line"], first["end_line"], second["line"]), (2, 4, 5))
+        self.assertNotIn("end_line", second)
+        self.assertEqual(first["argv"], ["tool", "post", "https://api.invalid/list?p=demo&limit=5",
+                                         "-H", "Content-Type: application/json", "--data", '{"text": "a & b"}'])
+        self.assertEqual(data["validation"]["status"], "not_run")
+
+    def test_bad_continuations_block_the_validator(self):
+        marker = self.root / "must-not-exist"
+        adapter = self.adapter(f"from pathlib import Path\nPath({str(marker)!r}).touch()\n")
+        examples = ["tool p\\\n  --flag", 'tool "broken\\\n  --flag"',
+                    "tool p \\\n  # comment", "tool p \\\n  tool other",
+                    "tool p \\\n--flat", "tool p \\\n  --name $USER",
+                    f"tool p \\\n  --name $(touch '{marker.as_posix()}')",
+                    "tool p \\\n  -H h && do_more", "tool p \\\n  --arg x > file",
+                    "tool p \\  \n  --flag", "tool p \\\n  --bad\001arg",
+                    "$ tool p \\\n  --flag", "tool p \\"]
+        text = "".join("~~~sh\n" + src + "\n~~~\n" for src in examples)
+        text += "~~~console\n$ tool p \\\n  --flag\n~~~\n~~~sh\ntool ok\n~~~\n"
+        self.commit({"README.md": text})
+        data = self.json_result(self.cli("--join-options", validator=adapter), 2)
+        self.assertEqual(len(data["diagnostics"]), len(examples) + 1, data)
+        self.assertEqual([c["argv"] for c in data["cases"]], [["tool", "ok"]])
+        self.assertEqual(data["validation"]["status"], "blocked")
+        self.assertFalse(marker.exists())
+
+    def test_comments_escaped_slashes_and_query_separators(self):
+        self.commit({"README.md": "~~~sh\ntool x # skip \\\ntool y \\\\\n"
+                                   "tool https://api.invalid/list?p=demo&limit=5\n"
+                                   "tool z \\\n  --opt 'p & q' | tail\n~~~\n"})
+        data = self.json_result(self.cli("--join-options"), 2)
+        self.assertEqual([c["argv"] for c in data["cases"]], [["tool", "x"], ["tool", "y", "\\"],
+                                                              ["tool", "z", "--opt", "p & q"]])
+        self.assertTrue(data["cases"][-1]["pipeline_tail_not_checked"])
+        self.assertEqual(len(data["diagnostics"]), 1)
+        self.assertIn("quote the full URL", data["diagnostics"][0]["reason"])
+
+    def test_continued_option_reaches_native_parser(self):
+        adapter = self.adapter('''import argparse, json, sys
+parser = argparse.ArgumentParser()
+parser.add_argument("--name", required=True)
+case, = json.load(sys.stdin)["cases"]
+value = parser.parse_args(case["argv"][1:]).name
+print(json.dumps({"schema": "readme-replay/parser-results-v1", "results": [
+    {"id": case["id"], "accepted": value == "A & B"}]}))
+''')
+        self.commit({"README.md": "~~~bash\ntool \\\n  --name 'A & B'\n~~~\n"})
+        data = self.json_result(self.cli("--join-options", validator=adapter), 0)
+        self.assertEqual(data["validation"]["accepted"], 1)
+
     def test_real_direct_argv_quotes_pipelines_and_representative_tokens(self):
         substitution = '"$(git merge-base main HEAD)"'
         marker = self.root / "never-created"
