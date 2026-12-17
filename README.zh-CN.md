@@ -93,12 +93,14 @@ python readme-replay.pyz demo
 
 也可用这个文件对可信的本地项目运行 `inspect` 和 `run`。用 `python readme-replay.pyz inspect --help` 查看参数。
 
-想在新版发布前试用 `workflow`、`audit` 或 Node 测试数量检查，可以从[已通过检查的源码提交](https://github.com/jsksjosk199-lang/readme-replay/commit/69249f9fedb749fc284f784c16360a84aff9e644)单独打包。请在可信的仓库 Git 克隆中运行（不是源码 ZIP），并使用尚不存在的输出文件名：
+想在新版发布前试用 `workflow`、`audit` 或 Node 测试数量检查，可以从[已通过检查的源码提交](https://github.com/jsksjosk199-lang/readme-replay/commit/9b13fe2b40cc8d6b70855e84b75a979010378b1d)单独打包。请在可信的仓库 Git 克隆中运行（不是源码 ZIP），并使用尚不存在的输出文件名：
 
 ```text
-python examples/build-demo-bundle.py 69249f9fedb749fc284f784c16360a84aff9e644 readme-replay-preview.pyz
+python examples/build-demo-bundle.py 9b13fe2b40cc8d6b70855e84b75a979010378b1d readme-replay-preview.pyz
 python readme-replay-preview.pyz demo
 ```
+
+每次调用 `run` 或 `workflow` 只能传一个 `--expect`。此版本会在执行示例或生成工作流前拒绝重复参数，退出码为 `2`。如果要核对多段文本，请确认示例可以安全地重复执行，再用同一份审核记录分别运行 `run`。
 
 这是本地构建，不是 GitHub 正式发布版。
 

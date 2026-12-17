@@ -96,12 +96,14 @@ python readme-replay.pyz demo
 
 Use `python3` if needed. The same download accepts `inspect` and `run` for a trusted local project. See `python readme-replay.pyz inspect --help` for options. The [bundle builder](examples/build-demo-bundle.py) packages the source from the selected Git ref.
 
-Want `workflow`, `audit`, or the Node pass-count check before the next release? Build a separate bundle from the [tested source revision](https://github.com/jsksjosk199-lang/readme-replay/commit/69249f9fedb749fc284f784c16360a84aff9e644). From a trusted Git clone of this repository (not the source ZIP), choose an output filename that does not already exist:
+Want `workflow`, `audit`, or the Node pass-count check before the next release? Build a separate bundle from the [tested source revision](https://github.com/jsksjosk199-lang/readme-replay/commit/9b13fe2b40cc8d6b70855e84b75a979010378b1d). From a trusted Git clone of this repository (not the source ZIP), choose an output filename that does not already exist:
 
 ```text
-python examples/build-demo-bundle.py 69249f9fedb749fc284f784c16360a84aff9e644 readme-replay-preview.pyz
+python examples/build-demo-bundle.py 9b13fe2b40cc8d6b70855e84b75a979010378b1d readme-replay-preview.pyz
 python readme-replay-preview.pyz demo
 ```
+
+Use one `--expect` per `run` or `workflow` call. This build rejects a second `--expect` with exit code `2` before running the example or generating YAML. To check several strings, reuse the same review for separate runs only if the example is safe to repeat.
 
 This is a local build, not a new GitHub release.
 
