@@ -4,7 +4,7 @@ The Action uses the same runner as the Agent Skill. Use it on reviewed commits i
 
 ## Keep a reviewed example working on every trusted update
 
-Generate a proposed workflow once with the current source CLI. Literal checks use the v0.8.0 Action. For `npm test` backed by Node's built-in test runner, see [Require passing Node tests](#require-passing-node-tests). The v0.8.0 download includes neither the generator nor the Node check.
+Generate a proposed workflow with the [v0.9.0 single-file CLI](https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.9.0/readme-replay.pyz) or the source CLI. For the download, replace `PATH_TO_REPLAY/replay.py` or `skills/readme-replay/scripts/replay.py` below with the path to `readme-replay.pyz`. The v0.9.0 generator pins the v0.8.0 Action for literal checks and a [separate revision for Node tests](#require-passing-node-tests).
 
 1. Choose one short, deterministic example with no secrets, privileged steps, services, or network requirements. Identify a real success string from its documentation or expected behavior.
 2. Inspect a single commit of your trusted local project. Review the commands, the project files they invoke, and their side effects. Run the reviewed example and confirm the result before setting up a recurring check.
@@ -38,7 +38,7 @@ See [a real project example and observed results](adoption-example.md), with a c
 
 `node --test` can report zero failures and exit 0 when it discovers zero tests. For a trusted, self-contained shell example that ends with one Node test run, choose a minimum number of passes. A minimum of 1 catches an empty run. A minimum of 47 also catches a drop from 47 to 46, while allowing 48 or more.
 
-Use the [source CLI](../skills/readme-replay/scripts/replay.py) with Python 3.10+, Git, Bash and Node 24 with npm. Run these commands from the Readme Replay source checkout. Replace `PROJECT` with a trusted local Git checkout and `Tests` with the exact heading above the example.
+Use Python 3.10+, Git, Bash and Node 24 with npm. These commands use the [source CLI](../skills/readme-replay/scripts/replay.py) from a Readme Replay checkout. The single-file CLI works with the same options. Replace `PROJECT` with a trusted local Git checkout and `Tests` with the exact heading above the example.
 
 ```sh
 python skills/readme-replay/scripts/replay.py inspect --repo PROJECT --heading Tests --save-review node-review.json
@@ -110,7 +110,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - uses: jsksjosk199-lang/readme-replay@111227bdb82e4e386d86abdf18fc03c756b3526d # v0.8.0
+      - uses: jsksjosk199-lang/readme-replay@d7d8582fa1c15c9975d7983241247c1f85f120b3 # v0.9.0
         id: replay
         with:
           ref: ${{ inputs.commit }}

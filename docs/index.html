@@ -114,7 +114,7 @@ a{color:var(--blue)}
   <section class="clip scene" data-start="13.4" data-duration="3.6" data-track-index="1">
     <h2 data-zh="在发版前复跑你的 README">Replay your README before release</h2>
     <div class="command mono">python readme-replay.pyz demo</div>
-    <p class="note" data-zh="GitHub 上可下载试跑包，也可安装成 Agent Skill。">Download the demo or install it as an Agent Skill on GitHub.</p>
+    <p class="note" data-zh="下载单文件包即可离线试跑，也可以安装 Agent Skill。">Download the single-file CLI for an offline demo or install the Agent Skill.</p>
   </section>
   <div class="ticks" aria-hidden="true" data-layout-ignore><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div></div>
 </div>
@@ -129,7 +129,7 @@ a{color:var(--blue)}
     <a href="#start-here" data-zh="试用自己的项目">Try your own project</a>
     <a href="#case-results" data-zh="查看两次真实案例">View two real cases</a>
     <a id="recording" href="readme-replay-demo-en.mp4" data-zh="MP4 短片">MP4 recording</a>
-    <a href="https://github.com/jsksjosk199-lang/readme-replay/releases/latest/download/readme-replay.pyz" data-zh="下载 .pyz 试跑包">Download the .pyz demo</a>
+    <a href="https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.9.0/readme-replay.pyz" data-zh="下载 v0.9.0 单文件包">Download v0.9.0 (.pyz)</a>
     <a href="https://github.com/jsksjosk199-lang/readme-replay#try-it" data-zh="安装 Skill">Install the Skill</a>
     <a class="lang" href="?lang=zh" hreflang="zh-CN">简体中文</a>
   </div>
@@ -149,7 +149,7 @@ a{color:var(--blue)}
       <a href="https://github.com/jsksjosk199-lang/readme-replay/blob/main/docs/command-audit.md" data-zh="查看参数检查接入指南">See the parser-only audit guide</a>
     </section>
   </div>
-  <p data-zh="安全边界：请只在可信项目中审阅和运行示例；复跑不是安全沙箱。持续检查和参数审计目前请使用 main 分支源码，已发布的 v0.8.0 单文件包仅支持基础复跑。">Use only trusted projects and reviewed commands; replay is not a security sandbox. The current main source includes the workflow generator and parser-only audit; the published v0.8.0 single-file bundle supports basic replay.</p>
+  <p data-zh="v0.9.0 单文件包已包含工作流生成和命令参数检查。复跑没有沙箱隔离，请只运行已审核的可信项目示例。">The v0.9.0 download includes workflow generation and CLI argument checks. Replay runs without sandboxing. Only run reviewed examples from trusted projects.</p>
   <div class="pilot-cta" id="pilot">
     <strong data-zh="哪条 README 命令在发版前必须跑通？">Which README command has to work before you ship?</strong>
     <p data-zh="工具免费开源。若需要协助接入，可先选一条命令，约定什么时候该通过、什么时候必须报错。验收时，两种结果都能复现。">The tool is free and open source. For hands-on setup, pick one command and define what should pass and what must fail. A pilot covers a reviewable workflow and evidence you can reproduce for both cases.</p>
