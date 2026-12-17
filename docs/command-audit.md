@@ -29,6 +29,35 @@ direct invocation with a case ID, file, one-based source line and `argv`.
 It is an inventory, **not** a passing CLI parser test:
 `validation.status` is `not_run` until a parser checks the cases.
 
+## Audit options split across lines
+
+Use `--join-options` for unprompted Bash, sh, zsh or shell examples like this one.
+
+```bash
+curl 'https://example.invalid/items?sort=date&limit=5' \
+  -H 'Accept: application/json' \
+  --max-time 5
+```
+
+To inspect a trusted project's committed README without sending the request, run
+
+```sh
+python skills/readme-replay/scripts/replay.py audit --repo /path/to/project --command curl --join-options --inventory-only
+```
+
+The inventory keeps the complete URL as one argument. It reports the first `line`
+and adds `end_line` for a joined command. Quote URLs containing `&` so the shell
+passes all query parameters to the same command. The scanner flags an unquoted
+`&` in a direct URL even without `--join-options`.
+
+By default, a trailing continuation backslash still blocks the audit. With this
+option, it must be unquoted, separated from the previous argument by whitespace
+and immediately followed by a newline. The next line in the same fence must
+start with indentation and a short or long option such as `-H` or `--data`.
+Prompts, split words, multiline quoted strings and blank continuations are
+unsupported. Dynamic tokens still require explicit replacements. No HTTP request
+or parser validation occurs in inventory-only mode.
+
 ## Check with the actual CLI parser
 
 Use either:

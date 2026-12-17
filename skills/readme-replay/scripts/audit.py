@@ -122,16 +122,20 @@ def direct_invocation(line, label, program):
     return None
 
 
-def direct_argv(source, replacements):
+def direct_argv(source, replacements, *, option_lines=None):
     """Conservatively lex one direct POSIX command, never a shell program.
 
     Stop at a single unquoted pipeline, and label that suffix as unvalidated.
     Unsupported syntax fails closed. Exact dynamic-token substitutions are
     representative literal arguments for the parser, never evaluated values.
     """
-    if any(ord(c) < 32 and c != "\t" for c in source):
-        raise AuditError("control characters in a command are unsupported")
+    def check_line(line):
+        if any(ord(c) < 32 and c != "\t" for c in line):
+            raise AuditError("control characters in a command are unsupported")
+
+    check_line(source)
     words, applied = [], []
+    end_line = None
     start, quote, dynamic = None, None, False
     value = []
     pipeline = False
@@ -193,14 +197,28 @@ def direct_argv(source, replacements):
             pipeline = True
             break
         elif char in "&;<>()":
+            if (char == "&" and not source.startswith("&&", i)
+                    and "".join(value).startswith(("http://", "https://"))):
+                raise AuditError("unquoted & splits the shell command; quote the full URL including the query string")
             raise AuditError("shell chaining, redirections, unquoted substitutions and control constructs are unsupported")
         elif char in "'\"":
             begin(i)
             quote = char
         elif char == "\\":
-            begin(i)
             if i + 1 == len(source):
-                raise AuditError("multiline shell continuation is unsupported; use a complete command on one line")
+                # Accept only a standalone backslash between complete words.
+                # Consume from this fence only, never from another code block.
+                if option_lines is None or start is not None or not words:
+                    raise AuditError("unsupported multiline shell continuation; use one line or --join-options for indented flags")
+                end_line, source = next(option_lines, (None, ""))
+                if not re.match(r"^[ \t]+--?[A-Za-z0-9]", source):
+                    raise AuditError("expected an indented option after the continuation backslash")
+                check_line(source)
+                i = 0
+                continue
+            if option_lines is not None and not source[i + 1:].strip(" \t"):
+                raise AuditError("trailing whitespace after a backslash does not continue a command")
+            begin(i)
             value.append(source[i + 1])
             i += 1
         else:
@@ -212,10 +230,10 @@ def direct_argv(source, replacements):
     if quote is not None:
         raise AuditError("unclosed or multiline shell quote; use a complete command on one line")
     finish(i)
-    return words, applied, pipeline
+    return words, applied, pipeline, end_line
 
 
-def collect(repo, commit, scopes, program, replacements):
+def collect(repo, commit, scopes, program, replacements, *, join_options=False):
     result = {"schema": MANIFEST_SCHEMA, "commit": commit, "program": program,
               "documents": [], "cases": [], "diagnostics": [],
               "scope": "direct named POSIX commands at the beginning of fenced lines; pipeline tails and runtime behavior are not checked"}
@@ -226,14 +244,17 @@ def collect(repo, commit, scopes, program, replacements):
             if not closed:
                 result["diagnostics"].append({"path": path, "line": opener, "reason": "unclosed shell fence"})
                 continue
-            for number, line in body:
+            lines = iter(body)
+            for number, line in lines:
                 candidate = direct_invocation(line, label, program)
                 if candidate is None:
                     continue
                 try:
                     if label not in POSIX_LABELS:
                         raise AuditError(f"{label} shell syntax is not supported by the POSIX scanner")
-                    argv, applied, pipeline = direct_argv(candidate, replacements)
+                    join = join_options and label not in CONSOLE_LABELS and not line.lstrip().startswith("$ ")
+                    argv, applied, pipeline, end_line = direct_argv(
+                        candidate, replacements, option_lines=lines if join else None)
                     if not argv or argv[0] != program:
                         raise AuditError("not an unambiguous direct command")
                     used.update(item["token"] for item in applied)
@@ -242,6 +263,8 @@ def collect(repo, commit, scopes, program, replacements):
                     result["cases"].append({"id": len(result["cases"]) + 1,
                                             "path": path, "line": number, "argv": argv,
                                             "substitutions": applied, "pipeline_tail_not_checked": pipeline})
+                    if end_line is not None:
+                        result["cases"][-1]["end_line"] = end_line
                 except AuditError as error:
                     result["diagnostics"].append({"path": path, "line": number, "reason": str(error)})
     for raw in sorted(set(replacements) - used):
@@ -305,6 +328,8 @@ def main(argv=None):
     parser.add_argument("--ref", default="HEAD", help="committed revision to scan")
     parser.add_argument("--scan", action="append", help="tracked Markdown file or directory (repeatable; default README.md)")
     parser.add_argument("--command", required=True, help="literal CLI executable name shown at the start of a line")
+    parser.add_argument("--join-options", action="store_true",
+                        help="include indented option lines after a standalone trailing backslash in unprompted POSIX examples")
     parser.add_argument("--replace-token", action="append", nargs=2, default=[], metavar=("RAW_TOKEN", "LITERAL_ARG"),
                         help="explicit representative argument for one exact dynamic shell token; never evaluated")
     method = parser.add_mutually_exclusive_group(required=True)
@@ -330,7 +355,7 @@ def main(argv=None):
         commit = git(root, "rev-parse", "--verify", "--end-of-options", args.ref + "^{commit}").decode("ascii").strip()
         if not OBJECT_ID.fullmatch(commit):
             raise AuditError("Git returned an unexpected commit ID")
-        manifest = collect(root, commit, scopes, args.command, replacements)
+        manifest = collect(root, commit, scopes, args.command, replacements, join_options=args.join_options)
         manifest["validation"] = {"status": "not_run"}
         code = 2 if not manifest["inventory_complete"] else 0
         if args.validator and not code:

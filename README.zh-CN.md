@@ -62,6 +62,10 @@ gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.8.0 --agent cod
 再接入项目自己的命令解析器。参数失效时让 CI 检查失败，文档单独变更
 也应触发该检查。整个过程不会执行说明书里的命令。
 
+如果一条命令用行尾反斜杠把选项拆到多行，可以用
+`audit --command curl --join-options --inventory-only` 提取缩进的选项，查看完整起止行号。
+网址里遗漏引号、导致 `&` 拆开命令时，也会提示给整个网址加引号。
+
 [使用方式与参数解析器接入规范（英文）](docs/command-audit.md) ·
 [真实需求 whyshelf #293：已提取 25 条命令并提供专用接入补丁（英文）](examples/whyshelf-293/README.md)
 
@@ -93,10 +97,10 @@ python readme-replay.pyz demo
 
 也可用这个文件对可信的本地项目运行 `inspect` 和 `run`。用 `python readme-replay.pyz inspect --help` 查看参数。
 
-想在新版发布前试用 `workflow`、`audit` 或 Node 测试数量检查，可以从[已通过检查的源码提交](https://github.com/jsksjosk199-lang/readme-replay/commit/9b13fe2b40cc8d6b70855e84b75a979010378b1d)单独打包。请在可信的仓库 Git 克隆中运行（不是源码 ZIP），并使用尚不存在的输出文件名：
+想在新版发布前试用 `workflow`、`audit` 或 Node 测试数量检查，可以从[已通过检查的源码提交](https://github.com/jsksjosk199-lang/readme-replay/commit/a67c976c836a8b464702d608ac4b8aa6b115bae0)单独打包。请在可信的仓库 Git 克隆中运行（不是源码 ZIP），并使用尚不存在的输出文件名：
 
 ```text
-python examples/build-demo-bundle.py 9b13fe2b40cc8d6b70855e84b75a979010378b1d readme-replay-preview.pyz
+python examples/build-demo-bundle.py a67c976c836a8b464702d608ac4b8aa6b115bae0 readme-replay-preview.pyz
 python readme-replay-preview.pyz demo
 ```
 
