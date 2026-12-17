@@ -1,6 +1,6 @@
 # Preview: replay one Python README example
 
-The current source CLI has an opt-in mode for standalone fenced Python examples.
+The [v0.9.0 single-file CLI](https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.9.0/readme-replay.pyz) and the source CLI both support standalone fenced Python examples.
 Use it when a library's API can change independently of its published examples.
 For a project's ordinary native unit tests, pytest or unittest may be sufficient.
 Readme Replay adds reviewable code selection, pinned Git revisions, before/after
@@ -9,8 +9,7 @@ comparison and source-line reporting without making a second copy of an example.
 ## Run a reviewed example
 
 Use the Python 3.10+ interpreter and dependencies you trust, and Git 2.31+.
-Check out Readme Replay at a reviewed source commit. In the following commands,
-replace TOOL and PROJECT with your local paths and 31 with a document line.
+Replace `TOOL/skills/readme-replay/scripts/replay.py` with the path to `readme-replay.pyz` or the reviewed source script. Replace `PROJECT` with the local Git repository path and `31` with a document line.
 
 ```text
 python TOOL/skills/readme-replay/scripts/replay.py inspect --repo PROJECT --python-example --line 31 --save-review python-review.json
@@ -68,7 +67,7 @@ or a claim of upstream adoption.
 
 Use a reviewed, immutable tool source commit and a trusted target branch.
 After an initial successful review, keep the approved digest in CI. The
-direct source CLI supports a full target commit ID and the approved digest:
+CLI accepts a full target commit ID and the approved digest.
 
 ```text
 python TOOL/skills/readme-replay/scripts/replay.py run --repo PROJECT --ref FULL_COMMIT_ID --python-example --heading "Use" --block 1 --digest REVIEWED_DIGEST --exit-only
@@ -77,8 +76,7 @@ python TOOL/skills/readme-replay/scripts/replay.py run --repo PROJECT --ref FULL
 Before updating a digest, review the changed code. This intentionally fails
 closed if the excerpt changes. Start on trusted pushes with read-only CI
 permissions, no secrets, and no untrusted PR execution. The existing composite
-Action and the `workflow` generator still target shell examples only; the
-published v0.8.0 bundle does not have Python mode. See the
+Action and the `workflow` generator still target shell examples only. See the
 [labalias proposal](../examples/labalias-6/README.md) for a specific workflow
 template. The source runner's unit tests cover pinned imports, syntax and
 assertion failures, wrong stdout, timeouts and tampered previews.

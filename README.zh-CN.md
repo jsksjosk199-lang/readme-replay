@@ -15,7 +15,7 @@ Readme Replay 会在指定的 Git 提交上运行一条审核过的可信文档�
 
 ## 安装
 
-[看 17 秒实跑演示](https://jsksjosk199-lang.github.io/readme-replay/readme-replay-demo-zh.mp4) · [公开 CI](https://github.com/jsksjosk199-lang/readme-replay/actions/workflows/replay.yml) · [GitHub Actions 接入](docs/github-actions.md)
+[下载 v0.9.0 单文件包](https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.9.0/readme-replay.pyz) · [看 17 秒实跑演示](https://jsksjosk199-lang.github.io/readme-replay/readme-replay-demo-zh.mp4) · [公开 CI](https://github.com/jsksjosk199-lang/readme-replay/actions/workflows/replay.yml) · [GitHub Actions 接入](docs/github-actions.md)
 
 ```sh
 npx skills add jsksjosk199-lang/readme-replay --skill readme-replay
@@ -24,7 +24,7 @@ npx skills add jsksjosk199-lang/readme-replay --skill readme-replay
 也可以用 GitHub CLI 2.90+ 把指定版本装到当前 Codex 项目。
 
 ```sh
-gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.8.0 --agent codex --scope project
+gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.9.0 --agent codex --scope project
 ```
 
 在支持 Agent Skills 的工具中打开一个本地 Git 项目，可以这样说。
@@ -43,22 +43,22 @@ gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.8.0 --agent cod
 
 **需要协助接入？** [查看验收样例](docs/quickstart-ci-pilot.md#中文说明)，或[咨询一条 README 命令的付费接入服务](https://github.com/jsksjosk199-lang/jsksjosk199-lang/issues/new?template=collaboration.yml)。表单公开，请只用公开链接或模拟数据。
 
-在你维护的项目中，选一条能本地运行、预期结果明确的 README 示例。审核并成功试跑后，当前 `main` 源码的新命令 `workflow` 可以生成自动检查配置：以后可信分支每次更新时，自动复跑该示例；输出不符合预期就判定失败，命令内容改变则需要重新审核。不必每次手填提交号。
+在你维护的项目中，选一条能本地运行、预期结果明确的 README 示例。审核并成功试跑后，用 v0.9.0 的 `workflow` 命令生成自动检查配置。将配置加入可信分支后，每次更新都会复跑示例。输出不符合预期时检查会失败，命令内容改变时需要重新审核。
 
 > 用 readme-replay 检查我自己项目 README 中的一条自包含示例，先向我展示待运行的命令。经审核后试跑并检查预期结果，再生成可信 main 分支的持续检查配置。没有我的批准，不要写入工作流。
 
 [接入步骤（英文）](docs/github-actions.md#keep-a-reviewed-example-working-on-every-trusted-update) · [真实 Table Delta 项目接入试验（英文）](docs/adoption-example.md) · [提交实际使用需求和集成反馈](https://github.com/jsksjosk199-lang/readme-replay/issues/2)
 
-**README 里写了 `npm test`？** Node 即使没找到任何测试，也可能正常退出。用当前源码的 [`--min-node-passes 1`](docs/github-actions.md#require-passing-node-tests) 要求至少一项通过、没有失败或取消。以后测试从 47 项增加到 48 项，也不用改配置。生成的工作流会使用 Node 24 和固定版本的 Action。
+**README 里写了 `npm test`？** Node 即使没找到任何测试，也可能正常退出。用 v0.9.0 的 [`--min-node-passes 1`](docs/github-actions.md#require-passing-node-tests) 要求至少一项通过、没有失败或取消。以后测试从 47 项增加到 48 项，也不用改配置。生成的工作流会使用 Node 24 和固定版本的 Action。
 
 仓库所有者的 AI 助手在 [gated-mcp 本地试跑记录](https://github.com/jsksjosk199-lang/readme-replay/issues/2#issuecomment-7658764973)中报告，三次运行 `npm test` 都有 47 项通过，退出码均为 0。将最低通过数设为 1 或 47 时，Readme Replay 放行。故意调到 48 时，工具按预期报出 `node_check_failed`，退出码为 1。
 
-配置生成只输出 YAML，不会执行命令或安装工作流。使用前需审核整个项目及其依赖，运行不是安全沙箱。已发布的 v0.8.0 单文件包仍仅支持 `inspect` 和 `run`，目前请通过 `main` 源码使用新命令。
+生成配置时只输出 YAML，是否安装工作流由你决定。复跑没有沙箱隔离，运行前请审核项目改动和依赖。
 
 ## 批量检查文档命令和参数是否过时（不执行命令）
 
-如果维护的是包含大量命令示例的 CLI 项目，新命令 `audit`（当前源码）
-可从指定 Git 提交的 README 和网站 Markdown 中提取多条命令的参数，
+如果维护的是包含大量命令示例的 CLI 项目，可以用 `audit` 命令
+从指定 Git 提交的 README 和网站 Markdown 中提取多条命令的参数，
 再接入项目自己的命令解析器。参数失效时让 CI 检查失败，文档单独变更
 也应触发该检查。整个过程不会执行说明书里的命令。
 
@@ -69,12 +69,11 @@ gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.8.0 --agent cod
 [使用方式与参数解析器接入规范（英文）](docs/command-audit.md) ·
 [真实需求 whyshelf #293：已提取 25 条命令并提供专用接入补丁（英文）](examples/whyshelf-293/README.md)
 
-单纯提取命令并不代表解析已通过；真实运行效果仍需另行审核和复跑。
-当前发布的 v0.8.0 单文件包还未包含 `audit` 和 `workflow`，请使用新版源码。
+清单会列出工具识别到的参数。要判断参数是否有效，需接入解析器。要检查实际输出，请先审核示例，再用 `run` 复跑。
 
 ## 预览功能：检查 README 中的独立 Python 示例
 
-当前源码新增可选的 `--python-example` 模式。先审核一段独立的
+v0.9.0 提供可选的 `--python-example` 模式。先审核一段独立的
 `python` 或 `py` 代码块，再用指定提交中的项目代码运行它。
 可以检查预期 stdout；没有输出的示例可明确选择 `--exit-only`，
 只检查是否正常退出（示例内的断言也会实际执行）。它不会自动验证
@@ -82,35 +81,29 @@ gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.8.0 --agent cod
 
 [Python 示例接入指南（英文）](docs/python-examples.md) ·
 [针对 labalias #6 公开需求准备的接入方案（英文）](examples/labalias-6/README.md)。
-这是供项目维护者审核的方案，并非对方已经采用。预览功能目前使用源码命令行，
-旧版 v0.8.0 发行包及现有工作流生成器/Action 暂不支持。
+这份方案供维护者审核，尚未确认对方采用。v0.9.0 单文件包和源码命令行都支持 Python 示例。工作流生成器和 Action 仍只支持 Shell 示例。
 
 ## 单文件试跑
 
 ![同一条快速开始命令在旧提交退出码为 2，修复后的提交通过，匹配预期输出 total=3。](docs/replay-result.png)
 
-下载 [readme-replay.pyz](https://github.com/jsksjosk199-lang/readme-replay/releases/latest/download/readme-replay.pyz)，在下载目录运行以下命令。试跑可以离线完成，需要上文列出的 Python、Git 和 Shell。
+下载 [readme-replay.pyz](https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.9.0/readme-replay.pyz)，在下载目录运行以下命令。试跑可以离线完成，需要上文列出的 Python、Git 和 Shell。
 
 ```sh
 python readme-replay.pyz demo
 ```
 
-也可用这个文件对可信的本地项目运行 `inspect` 和 `run`。用 `python readme-replay.pyz inspect --help` 查看参数。
+[v0.9.0 单文件包](https://github.com/jsksjosk199-lang/readme-replay/releases/tag/v0.9.0) 包含 `inspect`、`run`、`workflow` 和 `audit`。用 `python readme-replay.pyz audit --help` 查看参数。部分系统需要把 `python` 换成 `python3`。
 
-想在新版发布前试用 `workflow`、`audit` 或 Node 测试数量检查，可以从[已通过检查的源码提交](https://github.com/jsksjosk199-lang/readme-replay/commit/a67c976c836a8b464702d608ac4b8aa6b115bae0)单独打包。请在可信的仓库 Git 克隆中运行（不是源码 ZIP），并使用尚不存在的输出文件名：
+v0.9.0 下载文件的 SHA-256 为 `40bd668a725aa1cc364cbdb124705742b99f9ae1f2d81661e9a02a21c554ee9b`。
 
-```text
-python examples/build-demo-bundle.py a67c976c836a8b464702d608ac4b8aa6b115bae0 readme-replay-preview.pyz
-python readme-replay-preview.pyz demo
-```
+每次调用 `run` 或 `workflow` 只能传一个 `--expect`。重复指定会在执行示例或生成 YAML 前退出，退出码为 2。只有确认示例可以安全地重复执行时，才建议分次检查多段文本。
 
-每次调用 `run` 或 `workflow` 只能传一个 `--expect`。此版本会在执行示例或生成工作流前拒绝重复参数，退出码为 `2`。如果要核对多段文本，请确认示例可以安全地重复执行，再用同一份审核记录分别运行 `run`。
-
-这是本地构建，不是 GitHub 正式发布版。
+如果想自行构建，可在包含发行标签的可信 Git 克隆中运行 `python examples/build-demo-bundle.py v0.9.0 readme-replay-local.pyz`。请使用尚不存在的输出文件名。
 
 ## 试跑样例
 
-检出本仓库，或下载并解压[源码 ZIP](https://github.com/jsksjosk199-lang/readme-replay/archive/refs/tags/v0.8.0.zip)，然后在项目目录运行。
+检出本仓库，或下载并解压[源码 ZIP](https://github.com/jsksjosk199-lang/readme-replay/archive/refs/tags/v0.9.0.zip)，然后在项目目录运行。
 
 ```sh
 python examples/demo.py

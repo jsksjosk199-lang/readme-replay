@@ -15,7 +15,7 @@ Readme Replay runs one reviewed example from a trusted Git repository at pinned 
 
 ## Try it
 
-[Watch the 17-second replay](https://jsksjosk199-lang.github.io/readme-replay/readme-replay-demo-en.mp4) · [Public CI results](https://github.com/jsksjosk199-lang/readme-replay/actions/workflows/replay.yml) · [GitHub Actions setup](docs/github-actions.md)
+[Download v0.9.0](https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.9.0/readme-replay.pyz) · [Watch the 17-second replay](https://jsksjosk199-lang.github.io/readme-replay/readme-replay-demo-en.mp4) · [Public CI results](https://github.com/jsksjosk199-lang/readme-replay/actions/workflows/replay.yml) · [GitHub Actions setup](docs/github-actions.md)
 
 ```sh
 npx skills add jsksjosk199-lang/readme-replay --skill readme-replay
@@ -24,7 +24,7 @@ npx skills add jsksjosk199-lang/readme-replay --skill readme-replay
 GitHub CLI 2.90+ also supports installing a pinned release into the current Codex project.
 
 ```sh
-gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.8.0 --agent codex --scope project
+gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.9.0 --agent codex --scope project
 ```
 
 Open a Git repository in an agent that supports Agent Skills and try this prompt.
@@ -43,22 +43,22 @@ Use the [native plugin setup](docs/plugins.md) if you manage skills through the 
 
 **Want help setting it up?** [See a sample check](docs/quickstart-ci-pilot.md) or [discuss a paid setup for one README command](https://github.com/jsksjosk199-lang/jsksjosk199-lang/issues/new?template=collaboration.yml). The form is public. Use a public link or a synthetic example.
 
-If you maintain a README, pick a short example that runs locally and has a known success message. After one reviewed successful run, the new `workflow` command (current `main` source) generates a proposed GitHub Actions check for future pushes to a trusted branch. No manual commit ID entry on each update; unexpected output fails the check and changed command text requires a fresh review.
+If you maintain a README, pick a short example that runs locally and has a known success message. After one reviewed successful run, the `workflow` command in v0.9.0 generates a proposed GitHub Actions check for future pushes to a trusted branch. No manual commit ID entry on each update; unexpected output fails the check and changed command text requires a fresh review.
 
 > Use readme-replay to inspect one self-contained example in my README, and show the exact commands for review. After approval, test it against the expected output and generate a proposed recurring check for the trusted main branch. Do not add a workflow until I approve it.
 
 [Step-by-step setup](docs/github-actions.md#keep-a-reviewed-example-working-on-every-trusted-update) · [Real Table Delta check: a wrong CSV report was detected in a controlled local regression](docs/adoption-example.md) · [Share an actual use case or integration need](https://github.com/jsksjosk199-lang/readme-replay/issues/2)
 
-**Does your README say `npm test`?** Node can exit successfully with zero tests. Use [`--min-node-passes 1`](docs/github-actions.md#require-passing-node-tests) in the source CLI to catch empty runs while letting the suite grow. The generated workflow uses Node 24 and a pinned Action commit.
+**Does your README say `npm test`?** Node can exit successfully with zero tests. Use [`--min-node-passes 1`](docs/github-actions.md#require-passing-node-tests) in the CLI to catch empty runs while letting the suite grow. The generated workflow uses Node 24 and a pinned Action commit.
 
 In a [local trial on gated-mcp](https://github.com/jsksjosk199-lang/readme-replay/issues/2#issuecomment-7658764973), the repository owner's AI assistant reported that `npm test` passed 47 tests and exited 0 three times. Readme Replay passed the checks with minimums of 1 and 47. When the assistant deliberately raised the minimum to 48, Replay returned `node_check_failed` and exited 1.
 
-The generator prints YAML for review; it does not install anything or run commands. Use only trusted project changes; execution is not sandboxed. The released v0.8.0 single-file download still supports `inspect` and `run`, not `workflow`.
+The generator prints YAML for review. You decide whether to install the workflow. Review all project changes and dependencies before running commands. Replay runs without a sandbox.
 
 ## Catch outdated commands and flags without running examples
 
-Maintaining a CLI with many README and website examples? The new `audit` mode
-(current source) extracts direct CLI argument lists from selected Markdown
+Maintaining a CLI with many README and website examples? The `audit` command
+extracts direct CLI argument lists from selected Markdown
 documents at a pinned Git revision. Connect your **actual CLI parser** to fail
 CI on rejected commands or flags, including documentation-only changes. No
 documented command is executed.
@@ -70,14 +70,12 @@ the full line range. It also flags an unquoted `&` that would split a URL.
 [Parser-only setup and adapter contract](docs/command-audit.md) ·
 [Real whyshelf #293 requirement: 25 documented calls inventoried and a proposed native-parser integration](examples/whyshelf-293/README.md)
 
-Inventory alone is not parser validation; runtime replay remains the way to
-check output and side effects. Both new source features (`workflow` and `audit`)
-are not in the previously published v0.8.0 single-file bundle.
+Use the inventory to see which arguments the scanner found. A parser checks whether the CLI accepts those arguments. Use `run` to check actual output.
 
 ## Preview: test standalone Python examples
 
 For a Python library whose README contains a runnable `python` or `py` fence,
-the current source has an opt-in `--python-example` mode. Review one example,
+the v0.9.0 CLI offers `--python-example`. Review one example,
 then execute it against the selected checkout's code. Require a literal stdout
 substring or explicitly use `--exit-only` for a silent example. Existing shell
 selection and output checks are unchanged.
@@ -85,35 +83,30 @@ selection and output checks are unchanged.
 [Python example setup](docs/python-examples.md) ·
 [Public labalias #6 requirement and proposed CI integration](examples/labalias-6/README.md).
 The latter is a maintainer-side proposal, not a claimed external adoption.
-This experimental mode is for the source CLI, not the published v0.8.0 bundle
-or the existing workflow generator/Action.
+This experimental mode works in the v0.9.0 single-file CLI and the source CLI.
+The Action and workflow generator still handle shell examples only.
 
 ## Single-file demo
 
 ![Readme Replay demo. The same quickstart exits 2 on the old commit and passes on the fixed commit with expected output total=3.](docs/replay-result.png)
 
-Download [readme-replay.pyz](https://github.com/jsksjosk199-lang/readme-replay/releases/latest/download/readme-replay.pyz), then run this in the download folder. The offline demo uses the Python, Git and shell prerequisites above.
+Download [readme-replay.pyz](https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.9.0/readme-replay.pyz), then run this in the download folder. The offline demo uses the Python, Git and shell prerequisites above.
 
 ```sh
 python readme-replay.pyz demo
 ```
 
-Use `python3` if needed. The same download accepts `inspect` and `run` for a trusted local project. See `python readme-replay.pyz inspect --help` for options. The [bundle builder](examples/build-demo-bundle.py) packages the source from the selected Git ref.
+Use `python3` if needed. The [v0.9.0 release](https://github.com/jsksjosk199-lang/readme-replay/releases/tag/v0.9.0) includes `inspect`, `run`, `workflow` and `audit` in the same file. For command options, try `python readme-replay.pyz audit --help`.
 
-Want `workflow`, `audit`, or the Node pass-count check before the next release? Build a separate bundle from the [tested source revision](https://github.com/jsksjosk199-lang/readme-replay/commit/a67c976c836a8b464702d608ac4b8aa6b115bae0). From a trusted Git clone of this repository (not the source ZIP), choose an output filename that does not already exist:
+SHA-256 for the v0.9.0 download is `40bd668a725aa1cc364cbdb124705742b99f9ae1f2d81661e9a02a21c554ee9b`.
 
-```text
-python examples/build-demo-bundle.py a67c976c836a8b464702d608ac4b8aa6b115bae0 readme-replay-preview.pyz
-python readme-replay-preview.pyz demo
-```
+Use one `--expect` per `run` or `workflow` call. A second occurrence exits with code 2 before running the example or generating YAML. Only repeat an example if its side effects are safe.
 
-Use one `--expect` per `run` or `workflow` call. This build rejects a second `--expect` with exit code `2` before running the example or generating YAML. To check several strings, reuse the same review for separate runs only if the example is safe to repeat.
-
-This is a local build, not a new GitHub release.
+To rebuild the bundle from a trusted Git clone with the release tag, choose an unused output filename and run `python examples/build-demo-bundle.py v0.9.0 readme-replay-local.pyz`.
 
 ## Run the demo
 
-Clone the repository or download and extract the [source ZIP](https://github.com/jsksjosk199-lang/readme-replay/archive/refs/tags/v0.8.0.zip), then run this in the project directory.
+Clone the repository or download and extract the [source ZIP](https://github.com/jsksjosk199-lang/readme-replay/archive/refs/tags/v0.9.0.zip), then run this in the project directory.
 
 ```sh
 python examples/demo.py
