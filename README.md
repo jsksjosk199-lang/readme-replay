@@ -63,6 +63,10 @@ documents at a pinned Git revision. Connect your **actual CLI parser** to fail
 CI on rejected commands or flags, including documentation-only changes. No
 documented command is executed.
 
+For unprompted shell examples that wrap options onto indented lines, use
+`audit --command curl --join-options --inventory-only`. The report includes
+the full line range. It also flags an unquoted `&` that would split a URL.
+
 [Parser-only setup and adapter contract](docs/command-audit.md) ·
 [Real whyshelf #293 requirement: 25 documented calls inventoried and a proposed native-parser integration](examples/whyshelf-293/README.md)
 
@@ -96,10 +100,10 @@ python readme-replay.pyz demo
 
 Use `python3` if needed. The same download accepts `inspect` and `run` for a trusted local project. See `python readme-replay.pyz inspect --help` for options. The [bundle builder](examples/build-demo-bundle.py) packages the source from the selected Git ref.
 
-Want `workflow`, `audit`, or the Node pass-count check before the next release? Build a separate bundle from the [tested source revision](https://github.com/jsksjosk199-lang/readme-replay/commit/9b13fe2b40cc8d6b70855e84b75a979010378b1d). From a trusted Git clone of this repository (not the source ZIP), choose an output filename that does not already exist:
+Want `workflow`, `audit`, or the Node pass-count check before the next release? Build a separate bundle from the [tested source revision](https://github.com/jsksjosk199-lang/readme-replay/commit/a67c976c836a8b464702d608ac4b8aa6b115bae0). From a trusted Git clone of this repository (not the source ZIP), choose an output filename that does not already exist:
 
 ```text
-python examples/build-demo-bundle.py 9b13fe2b40cc8d6b70855e84b75a979010378b1d readme-replay-preview.pyz
+python examples/build-demo-bundle.py a67c976c836a8b464702d608ac4b8aa6b115bae0 readme-replay-preview.pyz
 python readme-replay-preview.pyz demo
 ```
 
