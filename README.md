@@ -15,7 +15,7 @@ Readme Replay runs one reviewed example from a trusted Git repository at pinned 
 
 ## Try it
 
-[Download v0.9.0](https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.9.0/readme-replay.pyz) · [Watch the 17-second replay](https://jsksjosk199-lang.github.io/readme-replay/readme-replay-demo-en.mp4) · [Public CI results](https://github.com/jsksjosk199-lang/readme-replay/actions/workflows/replay.yml) · [GitHub Actions setup](docs/github-actions.md)
+[Download v0.10.0](https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.10.0/readme-replay.pyz) · [Watch the 17-second replay](https://jsksjosk199-lang.github.io/readme-replay/readme-replay-demo-en.mp4) · [Public CI results](https://github.com/jsksjosk199-lang/readme-replay/actions/workflows/replay.yml) · [GitHub Actions setup](docs/github-actions.md)
 
 ```sh
 npx skills add jsksjosk199-lang/readme-replay --skill readme-replay
@@ -24,7 +24,7 @@ npx skills add jsksjosk199-lang/readme-replay --skill readme-replay
 GitHub CLI 2.90+ also supports installing a pinned release into the current Codex project.
 
 ```sh
-gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.9.0 --agent codex --scope project
+gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.10.0 --agent codex --scope project
 ```
 
 Open a Git repository in an agent that supports Agent Skills and try this prompt.
@@ -43,7 +43,7 @@ Use the [native plugin setup](docs/plugins.md) if you manage skills through the 
 
 **Want help setting it up?** [See a sample check](docs/quickstart-ci-pilot.md) or [discuss a paid setup for one README command](https://github.com/jsksjosk199-lang/jsksjosk199-lang/issues/new?template=collaboration.yml). The form is public. Use a public link or a synthetic example.
 
-If you maintain a README, pick a short example that runs locally and has a known success message. After one reviewed successful run, the `workflow` command in v0.9.0 generates a proposed GitHub Actions check for future pushes to a trusted branch. No manual commit ID entry on each update; unexpected output fails the check and changed command text requires a fresh review.
+If you maintain a README, pick a short example that runs locally and has a known success message. After one reviewed successful run, the `workflow` command in v0.10.0 generates a proposed GitHub Actions check for future pushes to a trusted branch. No manual commit ID entry on each update; unexpected output fails the check and changed command text requires a fresh review.
 
 > Use readme-replay to inspect one self-contained example in my README, and show the exact commands for review. After approval, test it against the expected output and generate a proposed recurring check for the trusted main branch. Do not add a workflow until I approve it.
 
@@ -75,7 +75,7 @@ Use the inventory to see which arguments the scanner found. A parser checks whet
 ## Preview: test standalone Python examples
 
 For a Python library whose README contains a runnable `python` or `py` fence,
-the v0.9.0 CLI offers `--python-example`. Review one example,
+the v0.10.0 CLI offers `--python-example`. Review one example,
 then execute it against the selected checkout's code. Require a literal stdout
 substring or explicitly use `--exit-only` for a silent example. Existing shell
 selection and output checks are unchanged.
@@ -83,30 +83,32 @@ selection and output checks are unchanged.
 [Python example setup](docs/python-examples.md) ·
 [Public labalias #6 requirement and proposed CI integration](examples/labalias-6/README.md).
 The latter is a maintainer-side proposal, not a claimed external adoption.
-This experimental mode works in the v0.9.0 single-file CLI and the source CLI.
+This experimental mode works in the v0.10.0 single-file CLI and the source CLI.
 The Action and workflow generator still handle shell examples only.
 
 ## Single-file demo
 
 ![Readme Replay demo. The same quickstart exits 2 on the old commit and passes on the fixed commit with expected output total=3.](docs/replay-result.png)
 
-Download [readme-replay.pyz](https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.9.0/readme-replay.pyz), then run this in the download folder. The offline demo uses the Python, Git and shell prerequisites above.
+Download [readme-replay.pyz](https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.10.0/readme-replay.pyz), then run this in the download folder. The offline demo uses the Python, Git and shell prerequisites above.
 
 ```sh
 python readme-replay.pyz demo
 ```
 
-Use `python3` if needed. The [v0.9.0 release](https://github.com/jsksjosk199-lang/readme-replay/releases/tag/v0.9.0) includes `inspect`, `run`, `workflow` and `audit` in the same file. For command options, try `python readme-replay.pyz audit --help`.
+Use `python3` if needed. The [v0.10.0 release](https://github.com/jsksjosk199-lang/readme-replay/releases/tag/v0.10.0) includes `inspect`, `run`, `workflow` and `audit` in the same file. For command options, try `python readme-replay.pyz audit --help`.
 
-SHA-256 for the v0.9.0 download is `40bd668a725aa1cc364cbdb124705742b99f9ae1f2d81661e9a02a21c554ee9b`.
+SHA-256 for the v0.10.0 download is `d788fa5a57e758d0c8783d1a577932ae11be699dee1a16f74c6f1b8bec7f7765`.
 
-Use one `--expect` per `run` or `workflow` call. A second occurrence exits with code 2 before running the example or generating YAML. Only repeat an example if its side effects are safe.
+**Need two pieces of evidence from the same run?** With v0.10.0, use `--expect-all '["ready","total=3"]'` in place of `--expect`. A command that prints only `ready` fails even if it exits 0. The report identifies missing check #2. [CLI and GitHub Actions example](docs/github-actions.md#check-several-literals-in-one-run)
 
-To rebuild the bundle from a trusted Git clone with the release tag, choose an unused output filename and run `python examples/build-demo-bundle.py v0.9.0 readme-replay-local.pyz`.
+Choose one output check. Repeating `--expect`, `--expect-all` or `--min-node-passes` stops with exit 2 before execution or YAML generation.
+
+To rebuild the bundle from a trusted Git clone with the release tag, choose an unused output filename and run `python examples/build-demo-bundle.py v0.10.0 readme-replay-local.pyz`.
 
 ## Run the demo
 
-Clone the repository or download and extract the [source ZIP](https://github.com/jsksjosk199-lang/readme-replay/archive/refs/tags/v0.9.0.zip), then run this in the project directory.
+Clone the repository or download and extract the [source ZIP](https://github.com/jsksjosk199-lang/readme-replay/archive/refs/tags/v0.10.0.zip), then run this in the project directory.
 
 ```sh
 python examples/demo.py

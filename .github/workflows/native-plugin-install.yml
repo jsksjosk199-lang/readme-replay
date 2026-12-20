@@ -40,10 +40,10 @@ jobs:
           codex --version
           claude --version
           mkdir -p "$CODEX_HOME" "$CLAUDE_CONFIG_DIR"
-          codex plugin marketplace add jsksjosk199-lang/readme-replay --ref v0.8.0
+          codex plugin marketplace add jsksjosk199-lang/readme-replay --ref v0.10.0
           codex plugin add readme-replay@readme-replay-tools
           codex plugin list --marketplace readme-replay-tools --json > "$RUNNER_TEMP/codex-plugins.json"
-          claude plugin marketplace add 'jsksjosk199-lang/readme-replay#v0.8.0'
+          claude plugin marketplace add 'jsksjosk199-lang/readme-replay#v0.10.0'
           claude plugin install readme-replay@readme-replay-tools
           claude plugin list --json > "$RUNNER_TEMP/claude-plugins.json"
       - name: Replay a public README with each installed copy
@@ -65,13 +65,13 @@ jobs:
           plugin_id = "readme-replay@readme-replay-tools"
           codex = next(item for item in codex_plugins if item["pluginId"] == plugin_id)
           claude = next(item for item in claude_plugins if item["id"] == plugin_id)
-          cache = Path("plugins/cache/readme-replay-tools/readme-replay/0.8.0")
+          cache = Path("plugins/cache/readme-replay-tools/readme-replay/0.10.0")
           installations = {
               "Codex": temp / "replay-codex" / cache,
               "Claude Code": Path(claude["installPath"]),
           }
           for plugin in (codex, claude):
-              assert plugin["enabled"] and plugin["version"] == "0.8.0", plugin
+              assert plugin["enabled"] and plugin["version"] == "0.10.0", plugin
 
           for client, location in installations.items():
               skill = location / "skills/readme-replay"
@@ -88,5 +88,5 @@ jobs:
               ], text=True))
               assert data["same_fence"] and data["base_line"] == 310 and data["line"] == 313
               assert all(run["status"] == "pass" and run["exit_code"] == 0 for run in data["runs"].values())
-              print(f"{client} v0.8.0 installed and replayed Bash Handbook successfully.")
+              print(f"{client} v0.10.0 installed and replayed Bash Handbook successfully.")
           PY

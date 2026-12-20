@@ -4,7 +4,7 @@ The Action uses the same runner as the Agent Skill. Use it on reviewed commits i
 
 ## Keep a reviewed example working on every trusted update
 
-Generate a proposed workflow with the [v0.9.0 single-file CLI](https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.9.0/readme-replay.pyz) or the source CLI. For the download, replace `PATH_TO_REPLAY/replay.py` or `skills/readme-replay/scripts/replay.py` below with the path to `readme-replay.pyz`. The v0.9.0 generator pins the v0.8.0 Action for literal checks and a [separate revision for Node tests](#require-passing-node-tests).
+Generate a proposed workflow with the [v0.10.0 single-file CLI](https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.10.0/readme-replay.pyz) or the source CLI. For the download, replace `PATH_TO_REPLAY/replay.py` or `skills/readme-replay/scripts/replay.py` below with the path to `readme-replay.pyz`. The v0.10.0 generator pins the v0.8.0 Action for single-literal checks and a [separate revision for Node tests](#require-passing-node-tests).
 
 1. Choose one short, deterministic example with no secrets, privileged steps, services, or network requirements. Identify a real success string from its documentation or expected behavior.
 2. Inspect a single commit of your trusted local project. Review the commands, the project files they invoke, and their side effects. Run the reviewed example and confirm the result before setting up a recurring check.
@@ -34,6 +34,27 @@ The expectation is a public literal substring, not an assertion about all of std
 
 See [a real project example and observed results](adoption-example.md), with a complete [generated Table Delta workflow](../examples/table-delta-workflow.yml). The sample is a proposal, not an active workflow in Table Delta.
 
+## Check several literals in one run
+
+An export command can print `ready` and still omit the final count. With a reviewed example, check both messages from the **same execution** at each commit. In Bash or PowerShell 7.4+, pass a JSON array as one argument.
+
+```sh
+python readme-replay.pyz run --repo PROJECT --review replay-review.json --expect-all '["ready","total=3"]'
+python readme-replay.pyz workflow --repo PROJECT --review replay-review.json --expect-all '["ready","total=3"]' --branch main
+```
+
+The first command runs the example. The second prints YAML for a single-target shell review. The generator [pins an Action with multi-check support](https://github.com/jsksjosk199-lang/readme-replay/blob/09bdf9a863784debd87510b4067bf8ef1bece609/action.yml). For a hand-written workflow using that revision or v0.10.0, set `expect-all: '["ready","total=3"]'` instead of `expect`.
+
+| Stdout from an example that exits 0 | Result | Missing positions |
+| --- | --- | --- |
+| `ready` | Fail | `[2]` |
+| `total=3` | Fail | `[1]` |
+| `total=3 ready` | Pass | `[]` |
+
+Supply 2–32 distinct nonblank UTF-8 strings in at most 16 KiB of JSON. Matching uses case-sensitive substrings in any order. A substring can also match part of a longer number. Use complete markers when boundaries matter. A nonzero exit still fails. JSON reports include `expected_stdout_sha256s` and each run's one-based `missing_expectation_indices`. Markdown lists the missing numbers. The reports omit the literal strings and raw command output. Workflows include the expected text, so use only public, printable, single-line values without GitHub expressions.
+
+Use one check mode per call. Duplicate `--expect`, `--expect-all`, or `--min-node-passes` options exit 2 before execution or workflow generation.
+
 ## Require passing Node tests
 
 `node --test` can report zero failures and exit 0 when it discovers zero tests. For a trusted, self-contained shell example that ends with one Node test run, choose a minimum number of passes. A minimum of 1 catches an empty run. A minimum of 47 also catches a drop from 47 to 46, while allowing 48 or more.
@@ -56,7 +77,7 @@ After a successful run, generate a proposal for a trusted branch. Review the YAM
 python skills/readme-replay/scripts/replay.py workflow --repo PROJECT --review node-review.json --min-node-passes 1 --branch main
 ```
 
-The proposal sets up Node 24 with package caching disabled and uses [this pinned Action](https://github.com/jsksjosk199-lang/readme-replay/blob/7f14c41b935c367214a11dfcf3aeaae3a51633a9/action.yml) with `min-node-passes: "1"`. Choose one of `min-node-passes` and `expect`. The old v0.8.0 Action only accepts literal checks. A changed example still needs fresh approval. Review every commit and keep secrets and untrusted pull requests out of the workflow.
+The proposal sets up Node 24 with package caching disabled and uses [this pinned Action](https://github.com/jsksjosk199-lang/readme-replay/blob/7f14c41b935c367214a11dfcf3aeaae3a51633a9/action.yml) with `min-node-passes: "1"`. Use `min-node-passes` on its own. The old v0.8.0 Action only accepts literal checks. A changed example still needs fresh approval. Review every commit and keep secrets and untrusted pull requests out of the workflow.
 
 | Result with a minimum of 1 | Outcome |
 | --- | --- |
@@ -110,7 +131,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - uses: jsksjosk199-lang/readme-replay@d7d8582fa1c15c9975d7983241247c1f85f120b3 # v0.9.0
+      - uses: jsksjosk199-lang/readme-replay@09bdf9a863784debd87510b4067bf8ef1bece609 # multi-literal support
         id: replay
         with:
           ref: ${{ inputs.commit }}

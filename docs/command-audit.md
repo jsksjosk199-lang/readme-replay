@@ -6,7 +6,7 @@ Markdown shell fences, turns them into argument arrays, and hands those arrays
 to a maintainer-selected parser. This complements `run`, which executes one
 reviewed example to verify actual behavior and expected output.
 
-The [v0.9.0 single-file CLI](https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.9.0/readme-replay.pyz) includes `audit`.
+The [v0.10.0 single-file CLI](https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.10.0/readme-replay.pyz) includes `audit`.
 To use it with the commands below, replace `skills/readme-replay/scripts/replay.py`
 with the path to `readme-replay.pyz`.
 

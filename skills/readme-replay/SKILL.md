@@ -8,6 +8,8 @@ license: MIT
 
 Run one reviewed code fence against committed files. Use two revisions when the question concerns a fix or regression.
 
+For several required stdout substrings, replace `--expect` with one `--expect-all '["ready","finished"]'` argument in `run` or a shell `workflow`. Use 2–32 distinct nonblank UTF-8 strings in a JSON array. Each commit runs once. Check `missing_expectation_indices` against the one-based order you supplied. For a single Node test summary, use `--min-node-passes 1` to require at least one pass and no failures or cancellations. Never repeat or combine output check flags. Use only public expectations in generated workflows.
+
 Requires Git 2.31+, Python 3.10+, and Bash or PowerShell 7.4+. On Windows, use Git Bash for Bash fences.
 
 1. Identify the local repo, documentation path, target ref, and an observable success message. For a GitHub `/blob/` link with a line anchor, resolve the ref and repo-relative path against the local repo and pass its line with `--line`. If a range covers multiple fences, confirm which one to run. Given a heading, use its exact ATX text and the one-based fence ordinal. Choose the baseline from the user's reference or explain its provenance.
