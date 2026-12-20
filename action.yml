@@ -12,7 +12,10 @@ inputs:
     description: Reviewed target fence digest from replay.py inspect
     required: true
   expect:
-    description: Literal public UTF-8 text required in stdout. Choose either expect or min-node-passes.
+    description: One literal public UTF-8 substring required in stdout. Use exactly one output check.
+    required: false
+  expect-all:
+    description: JSON array of 2 to 32 distinct public strings required in the same stdout, in any order.
     required: false
   min-node-passes:
     description: Positive minimum passed count for one Node test summary with no failed or cancelled tests
@@ -64,6 +67,7 @@ runs:
         REPLAY_REF: ${{ inputs.ref }}
         REPLAY_DIGEST: ${{ inputs.digest }}
         REPLAY_EXPECT: ${{ inputs.expect }}
+        REPLAY_EXPECT_ALL: ${{ inputs.expect-all }}
         REPLAY_MIN_NODE_PASSES: ${{ inputs.min-node-passes }}
         REPLAY_BASE: ${{ inputs.base }}
         REPLAY_BASE_DIGEST: ${{ inputs.base-digest }}
@@ -85,6 +89,9 @@ runs:
         )
         if [[ -n "$REPLAY_EXPECT" ]]; then
           args+=("--expect=$REPLAY_EXPECT")
+        fi
+        if [[ -n "$REPLAY_EXPECT_ALL" ]]; then
+          args+=("--expect-all=$REPLAY_EXPECT_ALL")
         fi
         if [[ -n "$REPLAY_MIN_NODE_PASSES" ]]; then
           args+=("--min-node-passes=$REPLAY_MIN_NODE_PASSES")

@@ -1,5 +1,7 @@
+from io import BytesIO
 import json
 from pathlib import Path
+import runpy
 import shlex
 import subprocess
 import sys
@@ -99,6 +101,75 @@ class RecurringWorkflowTest(unittest.TestCase):
 
     def test_generated_node_check_uses_a_reviewed_digest_and_a_moving_count(self):
         self.check_node_workflow()
+
+    def test_conflicting_minimum_never_runs_or_generates_a_weaker_check(self):
+        marker = self.root / "minimum-ran"
+        command = f"printf marker > {shlex.quote(marker.as_posix())}"
+        self.commit("Example", **{"README.md": f"## Quick start\n~~~sh\n{command}\n~~~\n"})
+        review, _ = self.inspect()
+        for mode in ("run", "workflow"):
+            args = ["--review", str(review)]
+            if mode == "workflow":
+                args += ["--branch", "main"]
+            for first, last in ((2, 1), (1, 2), (1, 1)):
+                with self.subTest(mode=mode, first=first, last=last):
+                    result = self.cli(mode, *args, "--min-node-passes", str(first), f"--min-node-passes={last}")
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn("--min-node-passes may only be specified once", result.stderr)
+                    self.assertFalse(result.stdout)
+                    self.assertFalse(marker.exists())
+
+    def test_all_literals_share_one_run_and_report_only_missing_positions(self):
+        marker = self.root / "invocations"
+        command = f"printf x >> {shlex.quote(marker.as_posix())}\ncat output.txt"
+        doc = f"## Quick start\n~~~sh\n{command}\n~~~\n"
+        base = self.commit("Partial", **{"README.md": doc, "output.txt": "first\n"})
+        self.commit("Complete", **{"output.txt": "first\n你好\nlast\n"})
+        review, _ = self.inspect("--base", base)
+        args = ["run", "--review", str(review), "--expect-all"]
+        all_found = self.cli(*args, json.dumps(["last", "first", "你好"]))
+        self.assertEqual(all_found.returncode, 0, all_found.stderr)
+        self.assertEqual(marker.read_bytes(), b"xx")
+        data = json.loads(all_found.stdout)
+        self.assertEqual(data["check"], "expect-all")
+        self.assertEqual(len(data["expected_stdout_sha256s"]), 3)
+        self.assertNotIn("expected_stdout_sha256", data)
+        self.assertEqual(data["runs"]["base"]["missing_expectation_indices"], [1, 3])
+        self.assertFalse(data["runs"]["base"]["expected_stdout_matched"])
+        self.assertEqual(data["runs"]["target"]["missing_expectation_indices"], [])
+        self.assertTrue(data["runs"]["target"]["expected_stdout_matched"])
+        summary = self.root / "summary.md"
+        for items, missing in ((["private-value", "first"], 1), (["first", "private-value"], 2)):
+            result = self.cli(*args, json.dumps(items), "--summary-file", str(summary))
+            self.assertEqual(result.returncode, 1, result.stderr)
+            target = json.loads(result.stdout)["runs"]["target"]
+            self.assertEqual(target["status"], "missing_expected_stdout")
+            self.assertEqual(target["exit_code"], 0)
+            self.assertEqual(target["missing_expectation_indices"], [missing])
+            markdown = summary.read_text(encoding="utf-8")
+            self.assertIn(f"missing #{missing}", markdown)
+            self.assertNotIn("private-value", result.stdout + markdown)
+        self.assertEqual(marker.read_bytes(), b"xxxxxx")
+
+    def test_multiple_utf8_matches_span_chunk_boundaries(self):
+        scan = runpy.run_path(str(RUNNER))["missing_literals"]
+        content = b"x" * 65535 + "✓ready".encode() + b"z" * 65527 + b"end"
+        self.assertEqual(scan(BytesIO(content), ["ready", "✓ready", "zzen", "d", "never"]), [5])
+        self.assertEqual(scan(BytesIO(b""), ["first", "second"]), [1, 2])
+
+    def test_invalid_expect_all_fails_before_loading_a_review(self):
+        valid = '["a","b"]'
+        bad = ["bad", "{}", "[]", '["a"]', '["a","a"]', '["a",1]', '["a"," "]',
+               '["a","\\ud800"]', json.dumps(list(map(str, range(33)))), json.dumps(["a", "x" * 16384])]
+        cases = [["--expect-all", value] for value in bad]
+        cases += [["--expect-all", valid, *flags] for flags in (
+            ["--expect-all", valid], ["--expect", "a"], ["--min-node-passes", "1"], ["--exit-only"])]
+        for flags in cases:
+            with self.subTest(flags=str(flags)[:80]):
+                result = self.cli("run", "--review", "absent.json", *flags)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn("--expect-all", result.stderr)
+                self.assertFalse(result.stdout)
 
     @unittest.skipUnless((ROOT / ".git").exists(), "Building the bundle needs a Git checkout")
     def test_single_file_node_workflow(self):

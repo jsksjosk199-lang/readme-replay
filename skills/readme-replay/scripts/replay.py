@@ -405,6 +405,37 @@ def node_test_summary(stdout):
     return counts
 
 
+def parse_expect_all(value):
+    """Use the same JSON array in a terminal and in a composite Action."""
+    try:
+        if len(value.encode("utf-8")) > 16384:
+            raise argparse.ArgumentTypeError("--expect-all JSON must fit in 16 KiB")
+        items = json.loads(value)
+        if (isinstance(items, list) and 2 <= len(items) <= 32
+                and all(isinstance(item, str) and item.strip() for item in items)
+                and len(set(items)) == len(items)):
+            for item in items:
+                item.encode("utf-8")
+            return items
+    except (ValueError, RecursionError):
+        pass
+    raise argparse.ArgumentTypeError("expected a JSON array of 2 to 32 distinct, nonblank UTF-8 strings")
+
+
+def missing_literals(stdout, literals):
+    """Scan one output stream once. Positions in reports start at 1."""
+    pending = {i: text.encode("utf-8") for i, text in enumerate(literals, 1)}
+    tail = b""
+    for chunk in iter(lambda: stdout.read(65536), b""):
+        sample = tail + chunk
+        pending = {i: needle for i, needle in pending.items() if needle not in sample}
+        if not pending:
+            break
+        overlap = max(map(len, pending.values())) - 1
+        tail = sample[-overlap:] if overlap else b""
+    return list(pending)
+
+
 def execute(repo, snippet, executable, expected, timeout, *, min_node_passes=None):
     with tempfile.TemporaryDirectory(prefix="readme-replay-") as directory:
         temp = Path(directory)
@@ -457,17 +488,9 @@ def execute(repo, snippet, executable, expected, timeout, *, min_node_passes=Non
                 counts = node_test_summary(stdout)
                 matched = (counts is not None and counts["pass"] >= min_node_passes
                            and counts["fail"] == 0 and counts["cancelled"] == 0)
-            elif expected is not None:
-                # Match a contiguous substring, including across read boundaries.
-                needle = expected.encode("utf-8")
-                matched = False
-                tail = b""
-                for chunk in iter(lambda: stdout.read(65536), b""):
-                    sample = tail + chunk
-                    if needle in sample:
-                        matched = True
-                        break
-                    tail = sample[-(len(needle) - 1):] if len(needle) > 1 else b""
+            elif expected:
+                missing = missing_literals(stdout, expected)
+                matched = not missing
 
         failure_line = None
         if failure.is_file():
@@ -491,6 +514,8 @@ def execute(repo, snippet, executable, expected, timeout, *, min_node_passes=Non
         }
         if min_node_passes is not None:
             result["node_tests"] = counts
+        elif expected and len(expected) > 1:
+            result["missing_expectation_indices"] = missing
         return result
 
 
@@ -528,6 +553,12 @@ def markdown_report(data, github_repo):
         matched = "Not checked" if checked is None else ("Yes" if checked else "No")
         if counts := result.get("node_tests"):
             matched += f" ({counts['pass']} passed, {counts['fail']} failed, {counts['cancelled']} cancelled)"
+        if "missing_expectation_indices" in result:
+            missing = result["missing_expectation_indices"]
+            total = len(data["expected_stdout_sha256s"])
+            matched += f" ({total - len(missing)}/{total})"
+            if missing:
+                matched += ", missing " + ", ".join(f"#{index}" for index in missing)
         failure = result["failure_line"] or "n/a"
         revision = "Baseline" if role == "base" else "Target"
         lines.append(f"| {revision} `{commit}` | {span} | {labels[result['status']]} | {exit_code} | {matched} | {failure} |")
@@ -641,10 +672,10 @@ def recurring_workflow(repo, args, target, doc):
     return "\n".join(lines)
 
 
-class StoreExpectationOnce(argparse.Action):
+class StoreCheckOnce(argparse.Action):
     def __call__(self, parser, namespace, values, option_string=None):
         if getattr(namespace, self.dest, None) is not None:
-            parser.error("--expect may only be specified once")
+            parser.error(f"{self.option_strings[0]} may only be specified once")
         setattr(namespace, self.dest, values)
 
 
@@ -664,8 +695,10 @@ def parser_for_cli():
     parser.add_argument("--digest", help="reviewed target fence digest from inspect")
     parser.add_argument("--base-digest", help="reviewed baseline fence digest from inspect")
     check = parser.add_mutually_exclusive_group()
-    check.add_argument("--expect", action=StoreExpectationOnce, help="literal UTF-8 stdout substring required at each ref")
-    check.add_argument("--min-node-passes", type=int, metavar="N",
+    check.add_argument("--expect", action=StoreCheckOnce, help="literal UTF-8 stdout substring required at each ref")
+    check.add_argument("--expect-all", action=StoreCheckOnce, type=parse_expect_all, metavar="JSON",
+                       help="require all 2 to 32 literal strings in a JSON array in the same stdout, in any order")
+    check.add_argument("--min-node-passes", action=StoreCheckOnce, type=int, metavar="N",
                        help="require a final Node test summary with at least N passes and no failures or cancellations")
     check.add_argument("--exit-only", action="store_true",
                        help="Python run only: require exit 0 without asserting stdout")
@@ -752,6 +785,8 @@ def main():
         parser.error("--save-review is for inspect")
     if args.exit_only and args.action != "run":
         parser.error("--exit-only is for Python run")
+    if args.expect_all and args.action != "run":
+        parser.error("--expect-all requires run")
     if args.min_node_passes is not None:
         if args.action == "inspect" or not 1 <= args.min_node_passes <= 999_999_999:
             parser.error("--min-node-passes requires run or workflow and a positive count up to 999999999")
@@ -795,7 +830,7 @@ def main():
         if any(value is not None and value < 1 for value in (args.block, args.line, args.base_line, args.timeout)):
             parser.error("--block, --line, --base-line and --timeout must be positive")
         if args.action in ("run", "workflow"):
-            if not args.digest or not (args.expect or args.exit_only or args.min_node_passes) or bool(args.base) != bool(args.base_digest):
+            if not args.digest or not (args.expect or args.expect_all or args.exit_only or args.min_node_passes) or bool(args.base) != bool(args.base_digest):
                 parser.error("provide one output check and either --review or pinned commits with digests")
             pinned = [args.ref] + ([args.base] if args.base else [])
             if any(not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", revision) for revision in pinned):
@@ -848,15 +883,19 @@ def main():
             for snippet in snippets.values():
                 check_console_commands(repo, snippet, executables[snippet.shell])
             data["host"] = {"platform": platform.system(), "python": platform.python_version()}
+            expected = args.expect_all or ([args.expect] if args.expect else [])
             if args.exit_only:
                 data["check"] = "exit-only"
             elif args.min_node_passes is not None:
                 data["check"] = "node-tests"
                 data["min_node_passes"] = args.min_node_passes
+            elif args.expect_all:
+                data["check"] = "expect-all"
+                data["expected_stdout_sha256s"] = [hashlib.sha256(text.encode()).hexdigest() for text in expected]
             else:
                 data["expected_stdout_sha256"] = hashlib.sha256(args.expect.encode()).hexdigest()
             data["runs"] = {
-                role: execute(repo, snippet, executables[snippet.shell], args.expect, args.timeout,
+                role: execute(repo, snippet, executables[snippet.shell], expected, args.timeout,
                               min_node_passes=args.min_node_passes)
                 for role, snippet in snippets.items()
             }
