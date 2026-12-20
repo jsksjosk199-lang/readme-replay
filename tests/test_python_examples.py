@@ -93,6 +93,16 @@ class PythonExampleTest(unittest.TestCase):
                                   "--digest", selected["digest"], "--expect", "python",
                                   "--exit-only").returncode, 2)
 
+    def test_multiple_literals_in_one_python_run_do_not_hide_a_nonzero_exit(self):
+        self.commit("print('ready plus finished')\nraise SystemExit(7)")
+        self.checked_json("inspect", "--python-example", "--save-review", str(self.review))
+        result = self.cli("run", "--review", str(self.review), "--expect-all", '["ready","finished"]')
+        self.assertEqual(result.returncode, 1, result.stderr)
+        target = json.loads(result.stdout)["runs"]["target"]
+        self.assertEqual(target["status"], "nonzero_exit")
+        self.assertTrue(target["expected_stdout_matched"])
+        self.assertEqual(target["missing_expectation_indices"], [])
+
     def test_heading_review_and_explicit_exit_only_diagnostics(self):
         self.commit("value = (")
         self.checked_json("inspect", "--python-example", "--save-review", str(self.review))

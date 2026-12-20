@@ -33,6 +33,14 @@ jobs:
         run: python readme-replay.pyz workflow --help
       - name: Check bundled parser-only audit
         run: python readme-replay.pyz audit --repo . --scan README.md --command npx --inventory-only
+      - name: Verify multiple literals with a single execution
+        if: github.event_name == 'push'
+        uses: ./
+        with:
+          ref: ${{ github.sha }}
+          digest: 11f725760f53d3d2fb576f32f81a8d5cfc52da4f99e9d94af46c037142d50e01
+          heading: Run the demo
+          expect-all: '["\"target\": {","\"base\": {"]'
       - name: Check both commits with the composite action
         id: checked
         if: github.event_name == 'push'

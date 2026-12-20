@@ -102,6 +102,32 @@ class RecurringWorkflowTest(unittest.TestCase):
     def test_generated_node_check_uses_a_reviewed_digest_and_a_moving_count(self):
         self.check_node_workflow()
 
+    def test_generated_multi_check_round_trips_and_checks_future_changes(self):
+        marker = self.root / "workflow-ran"
+        command = f"printf x >> {shlex.quote(marker.as_posix())}\ncat output.txt"
+        doc = f"## Quick start\n~~~sh\n{command}\n~~~\n"
+        literals = ['"ok": true', "résultat #1", "--done", r"a\b"]
+        good = self.commit("Working", **{"README.md": doc, "output.txt": "\n".join(reversed(literals))})
+        review, _ = self.inspect()
+        args = ["workflow", "--review", str(review), "--branch", "main", "--expect-all"]
+        for invalid in (r'["ok","\u0024{{ github.ref }}"]', r'["ok","line\nbreak"]'):
+            rejected = self.cli(*args, invalid)
+            self.assertEqual(rejected.returncode, 2)
+            self.assertFalse(rejected.stdout)
+        generated = self.cli(*args, json.dumps(literals))
+        self.assertEqual(generated.returncode, 0, generated.stderr)
+        self.assertIn("readme-replay@09bdf9a863784debd87510b4067bf8ef1bece609", generated.stdout)
+        self.assertNotIn("          expect:", generated.stdout)
+        self.assertFalse(marker.exists())
+        inputs = self.action_inputs(generated.stdout, "expect-all")
+        self.assertEqual(json.loads(inputs["expect-all"]), literals)
+        self.assertEqual(self.run_inputs(good, inputs).returncode, 0)
+        bad = self.commit("Regression", **{"output.txt": "\n".join(literals[1:])})
+        replay = self.run_inputs(bad, inputs)
+        self.assertEqual(replay.returncode, 1, replay.stderr)
+        self.assertEqual(json.loads(replay.stdout)["runs"]["target"]["missing_expectation_indices"], [1])
+        self.assertEqual(marker.read_bytes(), b"xx")
+
     def test_conflicting_minimum_never_runs_or_generates_a_weaker_check(self):
         marker = self.root / "minimum-ran"
         command = f"printf marker > {shlex.quote(marker.as_posix())}"
