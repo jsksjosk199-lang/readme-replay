@@ -9,7 +9,9 @@ In a real Bash Handbook example, both versions exited successfully. The old one 
 | Before | 0 | `now` | Failed: expected `:` |
 | After | 0 | A time containing `:` | Passed |
 
-[**See the real replay report**](docs/field-test.md#a-one-character-documentation-fix) · [Run the offline demo](#single-file-demo) · [Install the skill](#try-it) · [简体中文](README.zh-CN.md)
+[**Try output checks in your browser**](https://jsksjosk199-lang.github.io/readme-replay/#try-output) · [Real replay report](docs/field-test.md#a-one-character-documentation-fix) · [Offline demo](#single-file-demo) · [Install the skill](#try-it) · [简体中文](README.zh-CN.md)
+
+In the browser, add `total=3` below `ready` to see both checks pass. Copy the JSON for `--expect-all`. The preview compares text locally and runs no commands.
 
 Readme Replay runs one reviewed example from a trusted Git repository at pinned commits and checks its output. Use it from your terminal, an agent, or GitHub Actions. It is open source under [MIT](LICENSE).
 

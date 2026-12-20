@@ -36,6 +36,8 @@ See [a real project example and observed results](adoption-example.md), with a c
 
 ## Check several literals in one run
 
+[Try the text comparison in your browser](https://jsksjosk199-lang.github.io/readme-replay/#try-output). Add `total=3` to the sample output, then copy the JSON value for `--expect-all`. The preview checks pasted text only. It cannot confirm a command's exit status or the contents of a repository.
+
 An export command can print `ready` and still omit the final count. With a reviewed example, check both messages from the **same execution** at each commit. In Bash or PowerShell 7.4+, pass a JSON array as one argument.
 
 ```sh

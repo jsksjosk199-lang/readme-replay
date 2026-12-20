@@ -71,7 +71,29 @@ h1,h2{font-size:5.2cqw;line-height:1.17;letter-spacing:-.035em;font-weight:750}
 .pilot-cta strong{color:var(--text)}
 .pilot-links{display:flex;flex-wrap:wrap;gap:.65rem 1rem}
 a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+#try-output{border-block-start:1px solid var(--line);background:var(--bg);padding:clamp(1rem,3.8vw,3rem);color:var(--soft);line-height:1.55}
+#try-output h2{color:var(--text);font-size:clamp(1.35rem,3vw,2rem);letter-spacing:-.02em;margin:0 0 .6rem}
+.try-row{display:flex;gap:.6rem 1rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.try-presets{display:flex;gap:.65rem;flex-wrap:wrap;margin-top:1rem}
+#try-output button{color:var(--blue);background:var(--panel);border:1px solid #45617b;border-radius:7px;padding:.55rem .85rem;min-height:44px;font:inherit;font-weight:600;cursor:pointer}
+#try-output button:hover{border-color:var(--blue)}
+#try-output button:disabled{color:var(--soft);cursor:default;opacity:.65}
+.try-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1.25rem 0 .7rem}
+#try-output label{display:block;color:var(--text);font-weight:650}
+#try-output textarea{width:100%;display:block;border-radius:7px;border:1px solid #49627c;color:var(--text);margin-top:.5rem;resize:vertical;background:#070f19;font:1rem/1.5 ui-monospace,Consolas,monospace;padding:.75rem;min-height:5rem}
+#try-output .hint{font-size:.91rem;margin:.2rem 0 .6rem;overflow-wrap:anywhere}
+#check-result{display:block;color:var(--bad);font-weight:650;padding:.6rem 0;overflow-wrap:anywhere}
+#check-result[data-state="pass"]{color:var(--good)}
+#check-jump{margin:.25rem 0;max-width:100%;text-align:start}
+.try-export{margin:1rem 0 .6rem;border-top:1px solid var(--line);padding-top:1rem}
+#try-output #check-json{color:var(--blue);min-height:3.15rem;white-space:pre;resize:none}
+#copy-state{font-size:.9rem;color:var(--soft)}
 [hidden]{display:none}
+@media(max-width:680px){
+  .try-inputs{grid-template-columns:1fr}
+  #try-output button{padding:.45rem .7rem;font-size:.95rem}
+}
 @media(max-width:600px){
   #replay-demo{aspect-ratio:4/3}
   .top{font-size:16px}
@@ -125,7 +147,8 @@ a{color:var(--blue)}
     <output id="clock">0.0 / 17 s</output>
   </div>
   <div class="links">
-    <a class="primary" href="https://github.com/jsksjosk199-lang/readme-replay" data-zh="GitHub 仓库">View on GitHub</a>
+    <a class="primary" id="try-link" href="#try-output" data-zh="试一试输出检查" hidden>Try output checks</a>
+    <a href="https://github.com/jsksjosk199-lang/readme-replay" data-zh="GitHub 仓库">View on GitHub</a>
     <a href="#start-here" data-zh="试用自己的项目">Try your own project</a>
     <a href="#case-results" data-zh="查看两次真实案例">View two real cases</a>
     <a id="recording" href="readme-replay-demo-en.mp4" data-zh="MP4 短片">MP4 recording</a>
@@ -134,6 +157,38 @@ a{color:var(--blue)}
     <a class="lang" href="?lang=zh" hreflang="zh-CN">简体中文</a>
   </div>
 </div>
+<section id="try-output" aria-labelledby="try-heading" hidden>
+  <h2 id="try-heading" data-zh="命令跑完了，两项结果都在吗？">Did the command print everything?</h2>
+  <p data-zh="在 ready 下方补一行 total=3，看看检查结果怎么变。也可以换成自己的脱敏样例。">Add total=3 below ready and watch the result change. You can also try your own redacted sample.</p>
+  <div class="try-presets">
+    <button type="button" id="check-fail" data-zh="载入缺项示例">Load failing sample</button>
+    <button type="button" id="check-pass" data-zh="载入完整示例">Load passing sample</button>
+  </div>
+  <div class="try-inputs">
+    <div>
+      <label for="check-stdout" data-zh="本次标准输出">One run’s stdout</label>
+      <textarea id="check-stdout" rows="4" translate="no" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="try-privacy">ready</textarea>
+    </div>
+    <div>
+      <label for="check-items" data-zh="应包含的文字，每行一项">Required text, one item per line</label>
+      <textarea id="check-items" rows="4" translate="no" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="try-rules">ready
+total=3</textarea>
+    </div>
+  </div>
+  <p class="hint" id="try-rules" data-zh="填 2 至 32 条不同的文字。按子串匹配，区分大小写，保留空格。例如 ready 也能匹配 already。">Enter 2–32 distinct strings. Matches are case-sensitive substrings, including spaces. For example, ready also matches already.</p>
+  <output id="check-result" for="check-stdout check-items" aria-live="polite" aria-atomic="true"></output>
+  <button type="button" id="check-jump" hidden></button>
+  <div class="try-export">
+    <div class="try-row">
+      <label for="check-json"><code>--expect-all</code> <span data-zh="的 JSON 参数">JSON value</span></label>
+      <button type="button" id="check-copy" data-zh="复制 JSON">Copy JSON</button>
+    </div>
+    <textarea id="check-json" translate="no" rows="1" readonly spellcheck="false" wrap="off"></textarea>
+    <span id="copy-state" role="status"></span>
+  </div>
+  <p class="hint" id="try-privacy" data-zh="仅在本页比对文字，页面不执行命令、不上传输入，也不检查退出码。请勿粘贴密钥或私人日志。">This page only compares text locally. It runs no commands, sends no input and cannot check exit codes. Keep secrets and private logs out of the preview.</p>
+  <a href="https://github.com/jsksjosk199-lang/readme-replay/blob/main/docs/github-actions.md#check-several-literals-in-one-run" data-zh="查看如何将 JSON 用于命令行和 GitHub Actions">Use this JSON in the CLI or a GitHub Action</a>
+</section>
 <section id="start-here" class="case-notes" aria-labelledby="start-heading">
   <h2 id="start-heading" data-zh="让项目的上手命令持续可用">Keep your README quickstarts working</h2>
   <p data-zh="Readme Replay 是面向 CLI、SDK 和开发工具维护者的开源文档测试工具。可作为 Codex / Claude Code Skill、命令行工具或 GitHub Action 使用。">Readme Replay is an open-source documentation-testing tool for CLI, SDK and developer-tool maintainers. Use it as a Codex or Claude Code Skill, a command-line tool, or a GitHub Action.</p>
@@ -268,10 +323,12 @@ a{color:var(--blue)}
     toggle.textContent = words[1];
     request = requestAnimationFrame(tick);
   });
-  range.addEventListener("input", () => { pause(); choose(Number(range.value)); });
+  range.addEventListener("input", () => { choose(Number(range.value)); pause(); });
   const at = Number(new URLSearchParams(location.hash.slice(1)).get("t"));
   choose(Number.isFinite(at) ? at : 0);
+  pause();
 })();
 </script>
+<script src="output-preview.js"></script>
 </body>
 </html>

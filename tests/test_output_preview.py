@@ -1,0 +1,70 @@
+"""Compare the optional browser text preview with the released CLI rules."""
+
+import argparse
+from io import BytesIO
+import json
+from pathlib import Path
+import runpy
+import shutil
+import subprocess
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+RUNNER = runpy.run_path(str(ROOT / "skills/readme-replay/scripts/replay.py"))
+PREVIEW = ROOT / "docs/output-preview.js"
+
+
+@unittest.skipUnless(shutil.which("node"), "the text preview tests use Node.js")
+class OutputPreviewTests(unittest.TestCase):
+    def preview(self, cases):
+        script = """
+            const check = require(process.argv[1]);
+            const cases = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+            process.stdout.write(JSON.stringify(cases.map(pair => check(...pair))));
+        """
+        output = subprocess.check_output(
+            ["node", "-e", script, str(PREVIEW)],
+            input=json.dumps(cases).encode("ascii"), timeout=15,
+        )
+        return json.loads(output)
+
+    def test_matches_and_missing_positions_agree_with_runner(self):
+        cases = [
+            ("ready", "ready\ntotal=3"),
+            ("total=3 ready", "ready\r\ntotal=3\r\n"),
+            ("", "one\ntwo\nthree"),
+            ("already!", "ready\nReady"),
+            (" 一 二 \n🍎", " 一 \n 二 \n🍎\n"),
+            ("ready\n中文", 'ready\n中文\n"\\quoted"'),
+            ("<b>0</b>", "<b>\n0\n</b>"),
+            ("x" * 65535 + "ready", "ready\nother"),
+            ("x", "x\ny\nz"),
+            ("x", "x\n" + "b" * (16384 - len('["x",""]'))),
+            ("", "\n".join(f"check{i}" for i in range(32))),
+        ]
+        for (stdout, lines), result in zip(cases, self.preview(cases), strict=True):
+            with self.subTest(lines=lines[:32]):
+                items = RUNNER["parse_expect_all"](result["json"])
+                self.assertEqual(items, lines.splitlines())
+                self.assertEqual(result["total"], len(items))
+                self.assertEqual(result["missing"],
+                                 RUNNER["missing_literals"](BytesIO(stdout.encode()), items))
+
+    def test_invalid_lists_are_rejected_by_both(self):
+        bad = [["one"], ["a", "a"], ["a", "\u3000"], ["a", "\x1c"], ["x", ""],
+               ["a", "中" * 5460], ["a", "\ud800"], [str(i) for i in range(33)]]
+        cases = [("", "\n".join(lines) + "\n") for lines in bad]
+        for items, result in zip(bad, self.preview(cases), strict=True):
+            with self.subTest(items=len(items)):
+                self.assertIn("error", result)
+                self.assertNotIn("json", result)
+                with self.assertRaises(argparse.ArgumentTypeError):
+                    RUNNER["parse_expect_all"](json.dumps(items, ensure_ascii=False, separators=(",", ":")))
+
+    def test_large_output_is_rejected_without_truncation(self):
+        response = self.preview([("a" * 262145, "a\nb")])
+        self.assertEqual(response, [{"error": "sample"}])
+
+
+if __name__ == "__main__":
+    unittest.main()

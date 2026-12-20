@@ -9,7 +9,9 @@ Bash Handbook 有条真实示例，修复前后退出码都是 0。旧版只打�
 | 修复前 | 0 | `now` | 不通过：输出缺少 `:` |
 | 修复后 | 0 | 包含 `:` 的时间 | 通过 |
 
-[**看真实检查报告**](docs/field-test.md#a-one-character-documentation-fix) · [离线试跑](#单文件试跑) · [安装技能](#安装) · [English](README.md)
+[**打开中文示例，免安装试用**](https://jsksjosk199-lang.github.io/readme-replay/?lang=zh#try-output) · [真实检查报告](docs/field-test.md#a-one-character-documentation-fix) · [离线试跑](#单文件试跑) · [安装技能](#安装) · [English](README.md)
+
+在示例的 `ready` 下方补一行 `total=3`，就能看到缺失的第 2 项通过。可以复制 JSON 给 `--expect-all` 使用。网页只在浏览器内比对文字，不执行命令。
 
 Readme Replay 会在指定的 Git 提交上运行一条审核过的可信文档示例，并核对输出。可以在命令行、智能体或 GitHub Actions 中使用。项目采用 [MIT 许可](LICENSE)。
 
