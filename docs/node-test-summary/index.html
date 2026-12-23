@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare a Node 24 test summary with a minimum pass count. Try real TAP and spec footers, including an empty test run. No command execution or upload.">
+  <meta name="theme-color" content="#0d141f">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23142232'/%3E%3Cpath d='m7 14 5 5L24 7' stroke='%23a0ebc0' stroke-width='4' fill='none'/%3E%3Cpath d='M7 25h18' stroke='%238ed7ff' stroke-width='3'/%3E%3C/svg%3E">
+  <meta name="referrer" content="no-referrer">
+  <title>Did enough Node tests pass? · Readme Replay</title>
+  <link rel="canonical" href="https://jsksjosk199-lang.github.io/readme-replay/node-test-summary/">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="summary.js"></script>
+  <script defer src="view.js"></script>
+</head>
+<body>
+<header>
+  <a id="home" href="https://jsksjosk199-lang.github.io/readme-replay/">Readme Replay</a>
+  <nav>
+    <a href="https://github.com/jsksjosk199-lang/readme-replay">GitHub ↗</a>
+    <button id="language" lang="zh-CN" type="button">简体中文</button>
+  </nav>
+</header>
+<main>
+  <p class="tag">Node.js 24 &nbsp; / &nbsp; spec + TAP</p>
+  <h1 data-zh="测试真的跑够了吗？">Did enough tests pass?</h1>
+  <p class="lead" data-zh="第一个例子退出码为 0，通过 3 项。把最低要求改到 4，再试试“0 项测试”。">The first run exited 0 with three passes. Raise the minimum to four, then try a run with no tests.</p>
+  <noscript>Turn on JavaScript to preview a summary. 启用 JavaScript 后可在本地试算。</noscript>
+  <div class="workspace" hidden>
+    <section class="selector" aria-labelledby="report-title">
+      <h2 id="report-title" data-zh="实测样例">Real test runs</h2>
+      <div class="samples" role="group" aria-labelledby="report-title">
+        <button type="button" data-case="spec" data-zh="3 项通过 · spec">3 passed · spec</button>
+        <button type="button" data-case="tap" data-zh="3 项通过 · TAP">3 passed · TAP</button>
+        <button type="button" data-case="empty" data-zh="0 项测试">No tests</button>
+        <button type="button" data-case="skips" data-zh="含跳过和待办">Skipped + todo</button>
+        <button type="button" data-case="failed" data-zh="1 项失败">1 failed</button>
+      </div>
+      <a href="#stdout" data-zh="粘贴自己的汇总">Paste a summary</a>
+    </section>
+    <section class="panel" aria-labelledby="controls-title">
+      <h2 id="controls-title" data-zh="检查条件">Check the result</h2>
+      <div class="fields">
+        <div>
+          <label for="minimum" data-zh="最少通过几项">Minimum passes</label>
+          <div class="minimum">
+            <input id="minimum" type="text" inputmode="numeric" value="3" autocomplete="off" aria-describedby="explanation" spellcheck="false">
+            <button type="button" id="switch-minimum">Try 4</button>
+          </div>
+        </div>
+        <label for="exit">
+          <span data-zh="外层命令退出码">Outer command exit</span>
+          <select id="exit" autocomplete="off">
+            <option value="zero" data-zh="0，成功">0 · success</option>
+            <option value="nonzero" data-zh="非 0，失败">Nonzero · failure</option>
+          </select>
+        </label>
+      </div>
+      <div class="decision" id="decision" role="status" aria-atomic="true" tabindex="-1">
+        <div class="line"><strong id="verdict"></strong><code id="status"></code></div>
+        <p id="explanation"></p>
+      </div>
+      <dl id="stats">
+        <div><dt data-zh="总数">Tests</dt><dd id="tests"></dd></div>
+        <div><dt data-zh="通过">Passed</dt><dd id="pass"></dd></div>
+        <div><dt data-zh="失败">Failed</dt><dd id="fail"></dd></div>
+        <div><dt data-zh="取消">Cancelled</dt><dd id="cancelled"></dd></div>
+        <div><dt data-zh="跳过">Skipped</dt><dd id="skipped"></dd></div>
+        <div><dt data-zh="待办">Todo</dt><dd id="todo"></dd></div>
+      </dl>
+      <div class="line">
+        <label for="flag" data-zh="命令行选项">CLI option</label>
+        <button type="button" id="copy" class="quiet" data-zh="复制选项">Copy option</button>
+      </div>
+      <input id="flag" readonly translate="no" autocomplete="off" spellcheck="false">
+      <p id="notice" class="hint" role="status"></p>
+    </section>
+    <section class="editor" aria-labelledby="log-title">
+      <div class="line">
+        <h2 id="log-title"><label for="stdout" data-zh="标准输出末尾">End of stdout</label></h2>
+        <button type="button" id="clear" class="quiet" data-zh="清空">Clear</button>
+      </div>
+      <textarea id="stdout" rows="9" aria-describedby="privacy" translate="no" autocomplete="off" autocapitalize="off" spellcheck="false" wrap="off"></textarea>
+      <p id="privacy" class="hint" data-zh="每次一份汇总，最多 256 KiB。只在本页比对，不执行命令、不上传。请勿粘贴密钥或私人日志。">Paste one redacted summary, up to 256 KiB. This page runs no commands and sends no input. Keep secrets and private logs out of the preview.</p>
+      <a class="back" href="#decision" data-zh="回看检查结果">Go to the result</a>
+    </section>
+  </div>
+  <section class="notes">
+    <h2 data-zh="如何判断">What counts as a pass?</h2>
+    <p data-zh="外层命令须正常退出，通过数至少达到你填的数字，失败和取消都必须是 0。跳过和待办不计入通过数。预览只用你选择的退出码，无法核实命令实际执行了什么。">The outer command must exit 0. Passes must meet the minimum, with no failures or cancellations. Skipped and todo tests do not count as passes. The preview uses the exit you select. It cannot verify what ran.</p>
+    <p data-zh="与 Readme Replay v0.10.0 一样，按顺序读取末尾一份不带颜色的 Node 24 spec 或 TAP 汇总。测试名与耗时可以变化。多段汇总、字段缺失、总数不符或末尾还有其他文字都需要核对。">Like Readme Replay v0.10.0, this reads one final, uncolored Node 24 spec or TAP summary in order. Names and durations can change. Check for multiple summaries, missing fields, inconsistent totals or text after the footer.</p>
+    <details>
+      <summary data-zh="样例从哪里来？">Where did the examples come from?</summary>
+      <p data-zh="两份通过 3 项的汇总来自同一个 Stock Watch 测试文件，在 Windows 上用 Node 24.24.0 的两种报告格式分别执行。其中一项测试预期内部检查返回 2。断言成立，外层命令就能成功退出。其余汇总来自空目录和两份小型本地测试。">The two three-pass summaries come from the same Stock Watch test file, run with each reporter on Windows and Node 24.24.0. One test expects an inner check to return 2. Its assertion succeeds, so the outer test command can exit 0. The remaining footers come from an empty directory and two small local tests.</p>
+      <p data-zh="选择样例会重置输入与条件。数量相同不保证测了相同的场景，仍要看具体断言。真正使用命令行时，只运行自己审过且信任的示例和项目。">Choosing an example resets the text and conditions. Equal counts do not guarantee the same scenarios. Review the assertions. Only run the CLI on examples and projects you have reviewed and trust.</p>
+      <a href="https://github.com/jsksjosk199-lang/readme-replay/issues/2#issuecomment-7999193597" data-zh="查看两次实跑结果">See the two CLI results</a>
+    </details>
+    <div class="footlinks">
+      <a href="https://github.com/jsksjosk199-lang/readme-replay/blob/main/docs/github-actions.md#require-passing-node-tests" data-zh="使用命令行检查">Use this option in the CLI</a>
+      <a id="literals" href="https://jsksjosk199-lang.github.io/readme-replay/#try-output" data-zh="改为检查多段文字">Check multiple strings instead</a>
+    </div>
+  </section>
+</main>
+</body>
+</html>

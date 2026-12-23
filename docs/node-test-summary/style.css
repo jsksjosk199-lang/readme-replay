@@ -1,0 +1,119 @@
+:root {
+  color-scheme: dark;
+  --bg: #0d141f;
+  --panel: #142232;
+  --surface: #080f18;
+  --text: #f3f6fb;
+  --muted: #b4c4d9;
+  --line: #3a5168;
+  --blue: #8ed7ff;
+  --green: #a0ebc0;
+  --peach: #ffb499;
+  background: var(--bg);
+  color: var(--text);
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { width: min(73rem, 93%); margin: 0 auto; padding-bottom: 3rem }
+header, nav, .line, .samples, .footlinks {
+  display: flex;
+  align-items: center;
+  gap: .65rem 1.1rem;
+  flex-wrap: wrap;
+}
+header, .line { justify-content: space-between }
+header { padding: 1rem 0; border-bottom: 1px solid var(--line) }
+header > a { color: var(--text); font-weight: 750; letter-spacing: -.025em; font-size: 1.24rem; text-decoration: none }
+a, button { color: var(--blue); text-underline-offset: .25em }
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+  border: 1px solid #4e6a85;
+  border-radius: .5rem;
+  min-height: 44px;
+  padding: .5rem .7rem;
+  background: var(--surface);
+  width: 100%;
+  min-width: 0;
+}
+button { color: var(--blue); background: var(--panel); font-weight: 600; width: auto; cursor: pointer }
+button:hover:not(:disabled) { border-color: var(--blue) }
+button[aria-pressed=true], #switch-minimum { color: #081521; background: var(--blue); border-color: var(--blue) }
+button:disabled { color: var(--muted); opacity: .61; cursor: default }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px }
+button.quiet { border-color: transparent; background: transparent; padding: .45rem }
+label { font-weight: 630 }
+textarea, code, input, .tag { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace }
+textarea { resize: vertical; display: block; line-height: 1.44; min-height: 15.7rem; padding: 1rem; color: #cee9fc }
+input, select { font-weight: 480 }
+h1, h2, p, dd { margin: 0 }
+h1 { font-size: clamp(1.95rem, 4vw, 3.45rem); letter-spacing: -.04em; line-height: 1.2 }
+h2 { font-size: 1.18rem; letter-spacing: -.02em }
+.tag { color: var(--blue); margin: 2.35rem 0 .65rem; font-size: .95rem }
+.lead { color: var(--muted); margin: .75rem 0 1.7rem; font-size: 1.09rem }
+.workspace { display: grid; grid-template-columns: 1.07fr 1fr; gap: 1.2rem }
+.workspace section { min-width: 0 }
+.selector { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: .8rem 1.2rem }
+.selector a { margin-inline-start: auto; padding-block: .5rem }
+.panel, .editor { padding: clamp(.9rem, 2vw, 1.5rem); border: 1px solid var(--line); border-radius: 1rem }
+.editor { display: flex; flex-direction: column; background: #101b29 }
+.editor .line { margin-bottom: .5rem }
+.editor textarea { flex: 1; scroll-margin-block-start: 5.5rem; font-size: 1.05rem; line-height: 1.58 }
+.back { display: none }
+.panel { background: var(--panel) }
+.samples { gap: .5rem }
+.samples button { font-size: .91rem }
+.hint, dt, .notes p { color: var(--muted) }
+.hint { font-size: .9rem; margin-top: .65rem }
+#notice:empty { display: none }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin-top: 1rem }
+.minimum, select { margin-top: .4rem }
+.minimum { display: grid; grid-template-columns: minmax(5.6rem, 1fr) auto; gap: .45rem }
+.decision { margin: 1.1rem 0 1rem; background: var(--surface); border-radius: .6rem; padding: .9rem 1rem; border-left: .28rem solid var(--tone); --tone: var(--peach) }
+.decision[data-state=pass] { --tone: var(--green) }
+.decision[data-state=invalid] { --tone: #ffda8c }
+.decision strong, .decision code { color: var(--tone) }
+.decision strong { font-size: 1.22rem }
+.decision code { font-size: .91rem; overflow-wrap: anywhere }
+.decision p { margin-top: .45rem }
+dl { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .4rem .75rem; margin: .8rem 0 .4rem }
+dl div { border-bottom: 1px solid var(--line); padding: .2rem 0 .35rem }
+dt { font-size: .875rem }
+dd { font-size: 1.38rem; font-weight: 650; font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
+#flag { color: var(--blue) }
+.notes { margin-top: 1.8rem; max-width: 57rem }
+.notes p { margin: .7rem 0 }
+details { border-left: .18rem solid var(--line); margin: 1rem 0; padding-left: 1rem }
+summary { cursor: pointer; color: var(--blue); font-weight: 610; padding: .45rem 0 }
+@media (max-width: 61rem) {
+  .workspace { grid-template-columns: 1fr }
+  body { max-width: 42rem }
+  .tag { margin-top: 1.5rem }
+  .samples { order: 3; width: 100% }
+  .selector { gap: .55rem }
+  .editor textarea { flex: auto; font-size: 1rem; line-height: 1.44 }
+  .back { display: block; padding-top: .85rem }
+  #decision { scroll-margin-block-start: 8rem }
+}
+@media (max-width: 31rem) {
+  header { gap: .5rem }
+  nav { gap: .6rem }
+  header > a { font-size: 1.07rem }
+  nav button { padding-inline: .5rem }
+  .fields { grid-template-columns: 1fr }
+  .samples { gap: .45rem }
+  .samples button { padding-inline: .55rem; font-size: .88rem }
+  .line { gap: .25rem .65rem }
+  .lead { font-size: 1rem; margin-bottom: 1rem }
+  .selector a { font-size: .9rem }
+  .selector h2 { font-size: 1rem }
+  textarea { font-size: .95rem; padding: .75rem }
+  .decision { padding: .8rem }
+  .decision .line { gap: .2rem .75rem }
+  code { overflow-wrap: anywhere }
+  dt { font-size: .81rem }
+}
+@media (forced-colors: active) {
+  button[aria-pressed=true] { border: 3px solid Highlight }
+}

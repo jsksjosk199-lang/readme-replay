@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23142232'/%3E%3Cpath d='m7 14 5 5L24 7' stroke='%23a0ebc0' stroke-width='4' fill='none'/%3E%3Cpath d='M7 25h18' stroke='%238ed7ff' stroke-width='3'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Catch broken README quickstarts before release. Replay reviewed shell examples, generate GitHub Actions checks, and audit documented CLI arguments with your own parser.">
 <meta property="og:title" content="Readme Replay · Catch broken README commands before release">
@@ -148,6 +149,7 @@ a{color:var(--blue)}
   </div>
   <div class="links">
     <a class="primary" id="try-link" href="#try-output" data-zh="试一试输出检查" hidden>Try output checks</a>
+    <a id="node-link" href="node-test-summary/" data-zh="核对 Node 测试通过数">Check Node test counts</a>
     <a href="https://github.com/jsksjosk199-lang/readme-replay" data-zh="GitHub 仓库">View on GitHub</a>
     <a href="#start-here" data-zh="试用自己的项目">Try your own project</a>
     <a href="#case-results" data-zh="查看两次真实案例">View two real cases</a>
@@ -269,6 +271,7 @@ total=3</textarea>
     document.querySelectorAll("[data-zh]").forEach(item => { item.textContent = item.dataset.zh; });
     range.setAttribute("aria-label", "演示时间");
     document.getElementById("recording").href = "readme-replay-demo-zh.mp4";
+    document.getElementById("node-link").href = "node-test-summary/?lang=zh";
     const languageLink = document.querySelector(".lang");
     languageLink.href = "./";
     languageLink.hreflang = "en";

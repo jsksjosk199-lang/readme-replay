@@ -59,6 +59,12 @@ Use one check mode per call. Duplicate `--expect`, `--expect-all`, or `--min-nod
 
 ## Require passing Node tests
 
+[Try a real Node 24 summary](https://jsksjosk199-lang.github.io/readme-replay/node-test-summary/) · [中文](https://jsksjosk199-lang.github.io/readme-replay/node-test-summary/?lang=zh)
+
+In the [Stock Watch pilot](https://github.com/jsksjosk199-lang/readme-replay/issues/2#issuecomment-7999193597), one test expects an inner check to return 2. The assertion succeeds, so the outer test command exits 0. Replay checks the outer result. The same three passes meet a minimum of 3 and fall short at 4.
+
+Switch between spec and TAP, then choose **No tests**. The command still exits 0. A minimum of 1 catches the empty run. The browser compares the text and the exit you select locally. It cannot confirm what ran. Use a redacted footer and review the actual assertions to verify which cases passed.
+
 `node --test` can report zero failures and exit 0 when it discovers zero tests. For a trusted, self-contained shell example that ends with one Node test run, choose a minimum number of passes. A minimum of 1 catches an empty run. A minimum of 47 also catches a drop from 47 to 46, while allowing 48 or more.
 
 Use Python 3.10+, Git, Bash and Node 24 with npm. These commands use the [source CLI](../skills/readme-replay/scripts/replay.py) from a Readme Replay checkout. The single-file CLI works with the same options. Replace `PROJECT` with a trusted local Git checkout and `Tests` with the exact heading above the example.

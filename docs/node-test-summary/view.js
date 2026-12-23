@@ -1,0 +1,146 @@
+(() => {
+  "use strict";
+  const id = key => document.getElementById(key);
+  const editor = id("stdout");
+  const floor = id("minimum");
+  const exit = id("exit");
+  const flag = id("flag");
+  const samples = [...document.querySelectorAll("[data-case]")];
+  const labels = [...document.querySelectorAll("[data-zh]")];
+  const original = labels.map(el => el.textContent);
+  const title = document.title;
+  let zh = new URLSearchParams(location.search).get("lang") === "zh" ||
+    (!location.search && document.documentElement.lang === "zh-CN");
+  const t = (en, cn) => zh ? cn : en;
+  // Node 24.24.0 footers, with test names and other stdout omitted.
+  // Columns: reporter, test count, passes, failures, skips, todo, ms, minimum.
+  const cases = {
+    spec: ["ℹ", 3, 3, 0, 0, 0, "159.8322", 3],
+    tap: ["#", 3, 3, 0, 0, 0, "187.2598", 3],
+    empty: ["ℹ", 0, 0, 0, 0, 0, "43.927", 1],
+    skips: ["ℹ", 3, 1, 0, 1, 1, "358.1106", 3],
+    failed: ["#", 2, 1, 1, 0, 0, "382.4869", 1],
+  };
+
+  function sample(name) {
+    const [mark, tests, pass, fail, skip, todo, ms, need] = cases[name];
+    editor.value = [
+      "tests " + tests, "suites 0", "pass " + pass, "fail " + fail,
+      "cancelled 0", "skipped " + skip, "todo " + todo, "duration_ms " + ms,
+    ].map(s => mark + " " + s + "\n").join("");
+    editor.scrollTop = 0;
+    editor.scrollLeft = 0;
+    floor.value = String(need);
+    exit.value = fail ? "nonzero" : "zero";
+    markSample(name);
+    update();
+  }
+
+  function markSample(name) {
+    samples.forEach(el => el.setAttribute("aria-pressed", String(el.dataset.case === name)));
+  }
+
+  function invalid(r) {
+    const place = r.line ? t("Line " + r.line + ". ", "第 " + r.line + " 行。") : "";
+    const reasons = {
+      missing: t("Paste all eight footer lines starting with ℹ tests or # tests.",
+        "请粘贴从 ℹ tests 或 # tests 开始的完整八行汇总。"),
+      color: t("Use uncolored output with a complete spec or TAP summary.",
+        "请使用无颜色代码、包含完整 spec 或 TAP 汇总的输出。"),
+      extra: t("Keep one summary and remove any text after it.",
+        "只保留一次执行的输出，汇总结束后不应有其他文字。"),
+      long: t("A line in the summary is too long.", "汇总里有一行过长。"),
+      short: t("The summary ends before " + r.field + ".", "汇总不完整，下一项应为 " + r.field + "。"),
+      field: t("Expected " + r.field + " with the same marker.", "下一项应为 " + r.field + "，请使用相同的行首标记。"),
+      duration: t("Use a nonnegative duration in milliseconds.", "毫秒时长须为非负数字。"),
+      count: t("Use 0 or up to nine digits without leading zeros.", "计数应为 0 或不带前导零的正整数，最多九位。"),
+      total: t("The five outcome counts must add up to the test count.", "五种结果的数量相加须等于测试总数。"),
+    };
+    return place + reasons[r.reason];
+  }
+
+  function explain(r) {
+    if (r.error === "minimum") return t("Use 1–999999999, with no leading zeros.", "请输入 1 至 999999999 的整数，不要在前面补零。");
+    if (r.error === "size") return t("Use at most 256 KiB of UTF-8 text.", "请把 UTF-8 样例缩短到 256 KiB 以内。");
+    if (r.error === "unicode") return t("Use valid Unicode text.", "请使用有效的 Unicode 文本。");
+    if (r.nonzero) return t("The outer command failed. A pass count cannot override its exit.",
+      "外层命令未成功退出。即使通过数足够，这次检查也会失败。");
+    if (!r.counts) return invalid(r);
+    const c = r.counts;
+    if (c.fail || c.cancelled) return t("Both failures and cancellations must be zero.",
+      "失败和取消都必须是 0。");
+    if (!c.tests) return t("Node found no tests. A minimum of 1 catches an empty run.",
+      "Node 没有找到测试。要求至少通过 1 项，就能发现空跑。");
+    const have = t(c.pass + " passed. Minimum " + r.minimum + ". ", "通过 " + c.pass + " 项，最低 " + r.minimum + " 项。");
+    if (c.pass < r.minimum) return have + (c.skipped || c.todo ?
+      t("Skipped and todo tests do not count as passes.", "跳过和待办不计入通过数。") :
+      t("The command exited 0 but fell short.", "命令退出码是 0，通过数仍然不够。"));
+    return have + t("No failures or cancellations.", "无失败或取消。");
+  }
+
+  function update() {
+    const r = window.checkNodeSummary(editor.value, floor.value, exit.value === "nonzero");
+    const bad = r.error || r.status === "invalid_node_summary";
+    const state = bad ? "invalid" : r.status === "pass" ? "pass" : "fail";
+    id("decision").dataset.state = state;
+    id("status").textContent = r.status || "";
+    id("verdict").textContent = bad ? t("Check input", "核对输入") :
+      state === "pass" ? t("Would pass", "预计通过") : t("Would fail", "预计不通过");
+    id("explanation").textContent = explain(r);
+    for (const field of ["tests", "pass", "fail", "cancelled", "skipped", "todo"]) {
+      id(field).textContent = r.counts ? r.counts[field] : "—";
+    }
+    floor.setAttribute("aria-invalid", String(r.error === "minimum"));
+    const number = floor.value === "4" ? "3" : "4";
+    const toggle = id("switch-minimum");
+    toggle.dataset.to = number;
+    toggle.textContent = t("Try " + number, "改为 " + number);
+    flag.value = r.counts ? "--min-node-passes " + r.minimum : "";
+    id("copy").disabled = !flag.value;
+    id("notice").textContent = "";
+  }
+
+  function translate() {
+    document.documentElement.lang = zh ? "zh-CN" : "en";
+    document.title = t(title, "Node 测试通过数检查 · Readme Replay");
+    labels.forEach((el, i) => { el.textContent = t(original[i], el.dataset.zh); });
+    const home = "https://jsksjosk199-lang.github.io/readme-replay/" + (zh ? "?lang=zh" : "");
+    id("home").href = home;
+    id("literals").href = home + "#try-output";
+    id("language").textContent = t("简体中文", "English");
+    id("language").lang = zh ? "en" : "zh-CN";
+  }
+
+  samples.forEach(el => el.addEventListener("click", () => sample(el.dataset.case)));
+  editor.addEventListener("input", () => { markSample(""); update(); });
+  floor.addEventListener("input", update);
+  exit.addEventListener("change", () => { markSample(""); update(); });
+  id("language").addEventListener("click", () => { zh = !zh; translate(); update(); });
+  id("switch-minimum").addEventListener("click", event => {
+    floor.value = event.currentTarget.dataset.to;
+    update();
+  });
+  id("clear").addEventListener("click", () => {
+    editor.value = "";
+    markSample("");
+    update();
+    editor.focus();
+  });
+  id("copy").addEventListener("click", async () => {
+    const value = flag.value;
+    if (!value) return;
+    try {
+      await navigator.clipboard.writeText(value);
+      if (flag.value === value) id("notice").textContent = t("Option copied.", "选项已复制。");
+    } catch {
+      if (flag.value !== value) return;
+      flag.focus();
+      flag.select();
+      id("notice").textContent = t("Option selected. Copy it manually.", "已选中选项，请手动复制。");
+    }
+  });
+
+  translate();
+  sample("spec");
+  document.querySelector(".workspace").hidden = false;
+})();
