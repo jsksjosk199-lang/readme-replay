@@ -13,7 +13,9 @@ In a real Bash Handbook example, both versions exited successfully. The old one 
 
 In the browser, add `total=3` below `ready` to see both checks pass. Copy the JSON for `--expect-all`. The preview compares text locally and runs no commands.
 
-**Testing with Node?** [Raise the minimum from three to four in the browser](https://jsksjosk199-lang.github.io/readme-replay/node-test-summary/). The command still exits 0, but the check fails. [Reproduce it using Runfilm](docs/github-actions.md#runfilm-example) or [see the passing GitHub Actions run](https://github.com/jsksjosk199-lang/runfilm/actions/runs/51595479585).
+**What if Node ran zero tests?** [Open an empty run that exited 0](https://jsksjosk199-lang.github.io/readme-replay/node-test-summary/?case=empty). Switch to **3 passed**, then try a minimum of 4. [Reproduce it using Runfilm](docs/github-actions.md#runfilm-example) or [see the passing GitHub Actions run](https://github.com/jsksjosk199-lang/runfilm/actions/runs/51595479585).
+
+[Tell us what happened or where you got stuck](https://github.com/jsksjosk199-lang/readme-replay/issues/new?template=field-test.yml). One sentence helps. If Replay caught a problem for you, a GitHub star helps others find it.
 
 Readme Replay runs one reviewed example from a trusted Git repository at pinned commits and checks its output. Use it from your terminal, an agent, or GitHub Actions. It is open source under [MIT](LICENSE).
 

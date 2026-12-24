@@ -1,0 +1,34 @@
+name: "Share a trial or blocker · 试用反馈"
+description: "What did you try, and what happened? · 试了什么，结果如何？"
+title: "[Trial] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Please leave out credentials, raw logs, private paths and customer data. An invented example is enough.
+        这里的内容会公开。请勿提交凭据、原始日志、私人路径或客户资料。可以用虚构示例说明。
+  - type: dropdown
+    id: tried
+    attributes:
+      label: "What did you try? · 试到哪一步？"
+      options:
+        - Browser preview only · 网页预览
+        - Local CLI demo · 命令行演示
+        - Local project · 本机项目
+        - Agent Skill · 智能体技能
+        - CI workflow · 持续集成
+        - Blocked before starting · 还没跑起来
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: "What happened? · 实际遇到了什么？"
+      description: "One sentence is enough. What did you expect and what did you see? · 一句话描述预期和结果即可。"
+      placeholder: "I expected … but saw … / 我原以为……实际……"
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: "Where did you find this? (optional) · 从哪里看到的？（选填）"

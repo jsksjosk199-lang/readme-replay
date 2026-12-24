@@ -141,6 +141,8 @@
   });
 
   translate();
-  sample("spec");
+  // Only accept built-in sample names. No log text or counts come from the URL.
+  const requested = new URLSearchParams(location.search).get("case");
+  sample(samples.some(el => el.dataset.case === requested) ? requested : "spec");
   document.querySelector(".workspace").hidden = false;
 })();

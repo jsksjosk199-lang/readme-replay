@@ -25,7 +25,7 @@
 <main>
   <p class="tag">Node.js 24 &nbsp; / &nbsp; spec + TAP</p>
   <h1 data-zh="测试真的跑够了吗？">Did enough tests pass?</h1>
-  <p class="lead" data-zh="第一个例子退出码为 0，通过 3 项。把最低要求改到 4，再试试“0 项测试”。">The first run exited 0 with three passes. Raise the minimum to four, then try a run with no tests.</p>
+  <p class="lead" data-zh="“0 项测试”和“3 项通过”的退出码都是 0。切换两份报告，看看最低通过数能拦住哪一次。">Both “No tests” and “3 passed” exited 0. Switch between them to see which run a minimum catches.</p>
   <noscript>Turn on JavaScript to preview a summary. 启用 JavaScript 后可在本地试算。</noscript>
   <div class="workspace" hidden>
     <section class="selector" aria-labelledby="report-title">
@@ -75,6 +75,10 @@
       </div>
       <input id="flag" readonly translate="no" autocomplete="off" spellcheck="false">
       <p id="notice" class="hint" role="status"></p>
+      <div class="footlinks next">
+        <a href="https://github.com/jsksjosk199-lang/readme-replay/blob/main/docs/github-actions.md#runfilm-example" data-zh="在真实项目中复现">Reproduce in a real project</a>
+        <a href="https://github.com/jsksjosk199-lang/readme-replay/issues/new?template=field-test.yml" data-zh="说说试用结果">Report a result</a>
+      </div>
     </section>
     <section class="editor" aria-labelledby="log-title">
       <div class="line">
@@ -99,6 +103,7 @@
     <div class="footlinks">
       <a href="https://github.com/jsksjosk199-lang/readme-replay/blob/main/docs/github-actions.md#require-passing-node-tests" data-zh="使用命令行检查">Use this option in the CLI</a>
       <a id="literals" href="https://jsksjosk199-lang.github.io/readme-replay/#try-output" data-zh="改为检查多段文字">Check multiple strings instead</a>
+      <a href="https://github.com/jsksjosk199-lang/readme-replay" data-zh="有用的话，去 GitHub 点个 Star">Helpful? Star the project on GitHub</a>
     </div>
   </section>
 </main>

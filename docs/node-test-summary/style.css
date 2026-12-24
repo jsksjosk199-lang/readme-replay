@@ -82,6 +82,7 @@ dl div { border-bottom: 1px solid var(--line); padding: .2rem 0 .35rem }
 dt { font-size: .875rem }
 dd { font-size: 1.38rem; font-weight: 650; font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
 #flag { color: var(--blue) }
+.footlinks.next { margin-top: .9rem; font-size: .95rem }
 .notes { margin-top: 1.8rem; max-width: 57rem }
 .notes p { margin: .7rem 0 }
 details { border-left: .18rem solid var(--line); margin: 1rem 0; padding-left: 1rem }
