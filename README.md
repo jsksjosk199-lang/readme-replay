@@ -13,7 +13,7 @@ In a real Bash Handbook example, both versions exited successfully. The old one 
 
 In the browser, add `total=3` below `ready` to see both checks pass. Copy the JSON for `--expect-all`. The preview compares text locally and runs no commands.
 
-**Testing with Node?** [Try three passes and raise the minimum to four](https://jsksjosk199-lang.github.io/readme-replay/node-test-summary/). Then try an empty test run that also exited 0. Compare spec and TAP summaries without installing anything.
+**Testing with Node?** [Raise the minimum from three to four in the browser](https://jsksjosk199-lang.github.io/readme-replay/node-test-summary/). The command still exits 0, but the check fails. [Reproduce it using Runfilm](docs/github-actions.md#runfilm-example) or [see the passing GitHub Actions run](https://github.com/jsksjosk199-lang/runfilm/actions/runs/51595479585).
 
 Readme Replay runs one reviewed example from a trusted Git repository at pinned commits and checks its output. Use it from your terminal, an agent, or GitHub Actions. It is open source under [MIT](LICENSE).
 

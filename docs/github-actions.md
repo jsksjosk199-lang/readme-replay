@@ -96,6 +96,41 @@ The proposal sets up Node 24 with package caching disabled and uses [this pinned
 
 The reader expects a single uncolored Node 24 `spec` or `tap` footer at the end of stdout, from `tests` through `duration_ms`. Skipped and TODO tests do not count as passes. Custom reporters, Jest, extra output after the footer and multi-package runs are outside this check. A pass count cannot establish which specific tests ran.
 
+### Runfilm example
+
+[Runfilm](https://github.com/jsksjosk199-lang/runfilm) is another project maintained by this account. Its [README command](https://github.com/jsksjosk199-lang/runfilm/blob/b98dfca7ad244e32f318e48872e02892f3bd6bb3/README.md#L82) runs three tests on synthetic logs. One checks whether the parser spots two edits after `cd packages/web && npm test`. The parser reads the command as text.
+
+The [first passing job](https://github.com/jsksjosk199-lang/runfilm/actions/runs/51595479585/job/159471003586) used the [reviewed workflow](https://github.com/jsksjosk199-lang/runfilm/blob/b98dfca7ad244e32f318e48872e02892f3bd6bb3/.github/workflows/readme-workspace.yml). It runs on pushes to `main` that touch the example or its inputs. The project's [full test suite](https://github.com/jsksjosk199-lang/runfilm/actions/runs/51595479621) runs separately.
+
+To reproduce the check, use a clone of Runfilm containing commit `b98dfca`, Python 3.10+, Git, Bash and Node 24. Save [Readme Replay v0.10.0](https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.10.0/readme-replay.pyz) in the parent directory of the clone. From the Runfilm root, inspect the example first.
+
+```sh
+python ../readme-replay.pyz inspect --repo . --ref b98dfca7ad244e32f318e48872e02892f3bd6bb3 --heading "Tests in a subdirectory" --save-review ../runfilm-review.json
+```
+
+Confirm the command is `node --test test/workspace.test.cjs`. Review [the tests and their imports](https://github.com/jsksjosk199-lang/runfilm/blob/b98dfca7ad244e32f318e48872e02892f3bd6bb3/test/workspace.test.cjs) before running any code. No package installation is needed.
+
+```sh
+python ../readme-replay.pyz run --repo . --review ../runfilm-review.json --min-node-passes 3
+```
+
+The local control changes only the minimum. Run it separately and expect Replay to exit 1.
+
+```sh
+python ../readme-replay.pyz run --repo . --review ../runfilm-review.json --min-node-passes 4
+```
+
+| Minimum | Node exit | Tests passed | Replay result | Replay exit |
+| --- | --- | --- | --- | --- |
+| 3 | 0 | 3 | `pass` | 0 |
+| 4 | 0 | 3 | `node_check_failed` | 1 |
+
+Generate the proposal from the successful configuration. It prints YAML for review. The checked-in version limits the paths that trigger the job and sets a five-minute job timeout. Keep your own branch policy, review changes to the code behind the command, and leave existing tests in place.
+
+```sh
+python ../readme-replay.pyz workflow --repo . --review ../runfilm-review.json --min-node-passes 3 --branch main
+```
+
 ### Example from a maintainer report
 
 The [request in issue 2](https://github.com/jsksjosk199-lang/readme-replay/issues/2#issuecomment-7644254891) points to a [reviewable README block](https://github.com/mthburnsbarber-web/gated-mcp/blob/155cb939458b97818a77a5220ae64bc76fabb82e/README.md#L198-L200). Its [original CI job](https://github.com/mthburnsbarber-web/gated-mcp/actions/runs/40070820955/job/120803656404) reported 47 passes. For that checkout, add `--ref 155cb939458b97818a77a5220ae64bc76fabb82e` to the inspection above. The `Tests` heading selects `npm test` on line 199. The reporter suggested `--expect "pass 47"` for that snapshot. This is a substring check. For recurring runs use the minimum instead.

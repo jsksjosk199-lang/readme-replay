@@ -13,7 +13,7 @@ Bash Handbook 有条真实示例，修复前后退出码都是 0。旧版只打�
 
 在示例的 `ready` 下方补一行 `total=3`，就能看到缺失的第 2 项通过。可以复制 JSON 给 `--expect-all` 使用。网页只在浏览器内比对文字，不执行命令。
 
-**在用 Node 测试？** [把最低通过数从 3 改到 4](https://jsksjosk199-lang.github.io/readme-replay/node-test-summary/?lang=zh)，再点“0 项测试”。两份输出的退出码都是 0，在网页里就能看出哪次检查会拦下。
+**在用 Node 测试？** [把最低通过数从 3 改到 4](https://jsksjosk199-lang.github.io/readme-replay/node-test-summary/?lang=zh)。命令仍然正常退出，检查却会失败。可以用同一账号维护的 Runfilm [在本机复现](docs/github-actions.md#runfilm-example)，或[查看通过 3 项检查的 GitHub Actions 记录](https://github.com/jsksjosk199-lang/runfilm/actions/runs/51595479585)。
 
 Readme Replay 会在指定的 Git 提交上运行一条审核过的可信文档示例，并核对输出。可以在命令行、智能体或 GitHub Actions 中使用。项目采用 [MIT 许可](LICENSE)。
 
