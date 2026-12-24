@@ -44,6 +44,38 @@
   const copy = byId("check-copy");
   const feedback = byId("copy-state");
   const jump = byId("check-jump");
+  const section = byId("try-output");
+  const title = byId("try-heading");
+  const intro = byId("try-intro");
+  const defaults = [title.textContent, intro.textContent];
+  const misleading = "status=not ready\ntotal=30 items";
+  const weak = "ready\ntotal=3";
+  const specific = "status=ready\ntotal=3 items";
+  const tighten = byId("check-tighten");
+  function explainExample() {
+    const active = stdout.value === misleading &&
+      (required.value === weak || required.value === specific);
+    byId("trap").hidden = !active;
+    if (!active) {
+      delete section.dataset.example;
+      [title.textContent, intro.textContent] = defaults;
+      return;
+    }
+    section.dataset.example = "near-miss";
+    title.textContent = zh ? "说好 3 件，为什么 30 件也通过了？" : "You asked for 3 items. Why did 30 pass?";
+    intro.textContent = zh
+      ? "假设一切就绪，数量应为 3。实际结果是未就绪，数量为 30。"
+      : "We expect a ready status and 3 items. The output says the opposite and lists 30.";
+    const stronger = required.value === specific;
+    byId("trap-note").textContent = stronger
+      ? (zh ? "现在两项都被拦住了。只改了检查条件，原始输出没动。若要严格核对字段，请解析输出。"
+            : "Both checks now catch the mismatch. The output is unchanged. Parse fields for exact comparisons.")
+      : (zh ? "not ready 里有 ready，total=30 里有 total=3。只找这两段文字就会误判。"
+            : "The text “not ready” contains “ready”, and “total=30” contains “total=3”. Both short strings match.");
+    tighten.textContent = stronger
+      ? (zh ? "换回原来的检查" : "Restore the short checks")
+      : (zh ? "把两条检查写得更具体" : "Make both checks more specific");
+  }
   let pending = [], current = 0;
   function markNext() {
     jump.hidden = !pending.length;
@@ -52,6 +84,7 @@
       : "Select missing item #" + pending[current];
   }
   function update() {
+    explainExample();
     const check = preview(stdout.value, required.value);
     pending = check.missing || [];
     current = 0;
@@ -92,6 +125,17 @@
   });
   byId("check-fail").addEventListener("click", () => sample(false));
   byId("check-pass").addEventListener("click", () => sample(true));
+  function nearMiss() {
+    stdout.value = misleading;
+    required.value = weak;
+    update();
+  }
+  byId("check-miss").addEventListener("click", nearMiss);
+  tighten.addEventListener("click", () => {
+    if (stdout.value !== misleading || ![weak, specific].includes(required.value)) return;
+    required.value = required.value === weak ? specific : weak;
+    update();
+  });
   copy.addEventListener("click", async () => {
     const value = json.value;
     if (!value) return;
@@ -105,7 +149,13 @@
       feedback.textContent = zh ? "已选中 JSON，请手动复制。" : "JSON selected. Copy it manually.";
     }
   });
-  update();
+  if (new URLSearchParams(location.search).get("case") === "near-miss") {
+    nearMiss();
+    document.querySelector(".lang").href =
+      (zh ? "?case=near-miss" : "?lang=zh&case=near-miss") + "#try-output";
+  } else {
+    update();
+  }
   byId("try-link").hidden = false;
   byId("try-output").hidden = false;
   if (location.hash === "#try-output") byId("try-output").scrollIntoView();

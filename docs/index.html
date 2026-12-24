@@ -86,6 +86,11 @@ a{color:var(--blue)}
 #try-output .hint{font-size:.91rem;margin:.2rem 0 .6rem;overflow-wrap:anywhere}
 #check-result{display:block;color:var(--bad);font-weight:650;padding:.6rem 0;overflow-wrap:anywhere}
 #check-result[data-state="pass"]{color:var(--good)}
+#try-output #check-tighten{background:var(--blue);color:var(--bg)}
+#try-output #trap-note{color:var(--text);margin:.3rem 0 .65rem}
+#try-output[data-example="near-miss"] textarea:not([readonly]){height:5.6rem}
+#try-output[data-example="near-miss"] #check-miss{border-color:var(--blue)}
+#try-output .trial-links{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;margin-top:1rem}
 #check-jump{margin:.25rem 0;max-width:100%;text-align:start}
 .try-export{margin:1rem 0 .6rem;border-top:1px solid var(--line);padding-top:1rem}
 #try-output #check-json{color:var(--blue);min-height:3.15rem;white-space:pre;resize:none}
@@ -161,10 +166,11 @@ a{color:var(--blue)}
 </div>
 <section id="try-output" aria-labelledby="try-heading" hidden>
   <h2 id="try-heading" data-zh="命令跑完了，两项结果都在吗？">Did the command print everything?</h2>
-  <p data-zh="在 ready 下方补一行 total=3，看看检查结果怎么变。也可以换成自己的脱敏样例。">Add total=3 below ready and watch the result change. You can also try your own redacted sample.</p>
+  <p id="try-intro" data-zh="在 ready 下方补一行 total=3，看看检查结果怎么变。也可以换成自己的脱敏样例。">Add total=3 below ready and watch the result change. You can also try your own redacted sample.</p>
   <div class="try-presets">
     <button type="button" id="check-fail" data-zh="载入缺项示例">Load failing sample</button>
     <button type="button" id="check-pass" data-zh="载入完整示例">Load passing sample</button>
+    <button type="button" id="check-miss" data-zh="试试误判">Try a false positive</button>
   </div>
   <div class="try-inputs">
     <div>
@@ -179,6 +185,10 @@ total=3</textarea>
   </div>
   <p class="hint" id="try-rules" data-zh="填 2 至 32 条不同的文字。按子串匹配，区分大小写，保留空格。例如 ready 也能匹配 already。">Enter 2–32 distinct strings. Matches are case-sensitive substrings, including spaces. For example, ready also matches already.</p>
   <output id="check-result" for="check-stdout check-items" aria-live="polite" aria-atomic="true"></output>
+  <div id="trap" hidden>
+    <p id="trap-note" aria-live="polite"></p>
+    <button type="button" id="check-tighten" data-zh="把两条检查写得更具体">Make both checks more specific</button>
+  </div>
   <button type="button" id="check-jump" hidden></button>
   <div class="try-export">
     <div class="try-row">
@@ -190,6 +200,10 @@ total=3</textarea>
   </div>
   <p class="hint" id="try-privacy" data-zh="仅在本页比对文字，页面不执行命令、不上传输入，也不检查退出码。请勿粘贴密钥或私人日志。">This page only compares text locally. It runs no commands, sends no input and cannot check exit codes. Keep secrets and private logs out of the preview.</p>
   <a href="https://github.com/jsksjosk199-lang/readme-replay/blob/main/docs/github-actions.md#check-several-literals-in-one-run" data-zh="查看如何将 JSON 用于命令行和 GitHub Actions">Use this JSON in the CLI or a GitHub Action</a>
+  <div class="trial-links">
+    <a href="https://github.com/jsksjosk199-lang/readme-replay/issues/new?template=field-test.yml" data-zh="分享你遇到的一次误判">Share a false positive you found</a>
+    <a href="https://github.com/jsksjosk199-lang/readme-replay" data-zh="对你有用？欢迎在 GitHub 上点个 Star">Useful? Star Readme Replay on GitHub</a>
+  </div>
 </section>
 <section id="start-here" class="case-notes" aria-labelledby="start-heading">
   <h2 id="start-heading" data-zh="让项目的上手命令持续可用">Keep your README quickstarts working</h2>
@@ -332,6 +346,6 @@ total=3</textarea>
   pause();
 })();
 </script>
-<script src="output-preview.js"></script>
+<script src="output-preview.js?v=2"></script>
 </body>
 </html>

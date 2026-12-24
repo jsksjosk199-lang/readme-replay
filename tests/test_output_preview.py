@@ -34,6 +34,8 @@ class OutputPreviewTests(unittest.TestCase):
             ("total=3 ready", "ready\r\ntotal=3\r\n"),
             ("", "one\ntwo\nthree"),
             ("already!", "ready\nReady"),
+            ("status=not ready\ntotal=30 items", "ready\ntotal=3"),
+            ("status=not ready\ntotal=30 items", "status=ready\ntotal=3 items"),
             (" 一 二 \n🍎", " 一 \n 二 \n🍎\n"),
             ("ready\n中文", 'ready\n中文\n"\\quoted"'),
             ("<b>0</b>", "<b>\n0\n</b>"),
