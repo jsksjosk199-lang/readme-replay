@@ -63,6 +63,22 @@ class OutputPreviewTests(unittest.TestCase):
                 with self.assertRaises(argparse.ArgumentTypeError):
                     RUNNER["parse_expect_all"](json.dumps(items, ensure_ascii=False, separators=(",", ":")))
 
+    def test_retry_example_keeps_whole_output_and_record_checks_separate(self):
+        script = "process.stdout.write(JSON.stringify(require(process.argv[1]).attempts))"
+        samples = json.loads(subprocess.check_output(
+            ["node", "-e", script, str(PREVIEW)], timeout=15))
+        self.assertEqual([s["key"] for s in samples], ["split", "first", "last"])
+        self.assertEqual([s["hits"] for s in samples], [[], ["A"], ["B"]])
+        items = ["status=ready", "total=3 items"]
+        cases = [(s["log"], "\n".join(items)) for s in samples]
+        for sample, result in zip(samples, self.preview(cases), strict=True):
+            self.assertEqual(result["missing"], [])
+            self.assertEqual(RUNNER["missing_literals"](
+                BytesIO(sample["log"].encode()), items), [])
+            qualifying = [row[0] for row in sample["log"].splitlines()
+                          if row[1:] == " status=ready total=3 items"]
+            self.assertEqual(qualifying, sample["hits"])
+
     def test_large_output_is_rejected_without_truncation(self):
         response = self.preview([("a" * 262145, "a\nb")])
         self.assertEqual(response, [{"error": "sample"}])

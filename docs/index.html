@@ -90,6 +90,21 @@ a{color:var(--blue)}
 #try-output #trap-note{color:var(--text);margin:.3rem 0 .65rem}
 #try-output[data-example="near-miss"] textarea:not([readonly]){height:5.6rem}
 #try-output[data-example="near-miss"] #check-miss{border-color:var(--blue)}
+#try-output[data-example="attempts"] #check-attempts{border-color:var(--blue)}
+#attempt-demo{padding:1rem;border:1px solid var(--line);border-radius:9px;background:var(--panel)}
+#attempt-demo .try-presets{margin:.8rem 0;gap:.5rem}
+#attempt-demo button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+#attempt-verdict{display:block;font-weight:650;margin:.15rem 0 .4rem;color:var(--text)}
+#attempt-explain{color:var(--soft)}
+#try-output[data-example="attempts"] #check-result{color:var(--blue)}
+@media(max-width:680px){
+  #try-output > .try-presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
+  #try-output[data-example="attempts"] .try-inputs{margin-top:.8rem;gap:.55rem}
+  #try-output[data-example="attempts"] textarea:not([readonly]){height:5.4rem;padding:.55rem;font-size:.88rem}
+  #try-output[data-example="attempts"] .try-presets{gap:.35rem}
+  #try-output[data-example="attempts"] button{padding:.35rem .55rem}
+  #attempt-demo{padding:.7rem}
+}
 #try-output .trial-links{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;margin-top:1rem}
 #check-jump{margin:.25rem 0;max-width:100%;text-align:start}
 .try-export{margin:1rem 0 .6rem;border-top:1px solid var(--line);padding-top:1rem}
@@ -171,6 +186,7 @@ a{color:var(--blue)}
     <button type="button" id="check-fail" data-zh="载入缺项示例">Load failing sample</button>
     <button type="button" id="check-pass" data-zh="载入完整示例">Load passing sample</button>
     <button type="button" id="check-miss" data-zh="试试误判">Try a false positive</button>
+    <button type="button" id="check-attempts" data-zh="两次尝试">Try two attempts</button>
   </div>
   <div class="try-inputs">
     <div>
@@ -185,6 +201,17 @@ total=3</textarea>
   </div>
   <p class="hint" id="try-rules" data-zh="填 2 至 32 条不同的文字。按子串匹配，区分大小写，保留空格。例如 ready 也能匹配 already。">Enter 2–32 distinct strings. Matches are case-sensitive substrings, including spaces. For example, ready also matches already.</p>
   <output id="check-result" for="check-stdout check-items" aria-live="polite" aria-atomic="true"></output>
+  <div id="attempt-demo" hidden>
+    <strong data-zh="逐次检查示例 · 单独核对每条最终记录">Example only · Check each final record</strong>
+    <div class="try-presets" role="group" aria-label="Attempt examples" id="attempt-options">
+      <button type="button" data-run="split" data-zh="分散命中">Split matches</button>
+      <button type="button" data-run="first" data-zh="仅 A 满足">Only A</button>
+      <button type="button" data-run="last" data-zh="仅 B 满足">Only B</button>
+    </div>
+    <output id="attempt-verdict" aria-live="polite" aria-atomic="true"></output>
+    <p id="attempt-explain" class="hint" data-zh="只有这三组内置示例会演示逐次检查。CLI 的 --expect-all 和下方 JSON 只检查整段输出。">This comparison uses the three built-in examples. The CLI’s --expect-all and the JSON below check the entire output.</p>
+    <a href="https://github.com/jsksjosk199-lang/readme-replay/blob/main/docs/retries.md" data-zh="查看如何按尝试 ID 断言">Check a specific attempt ID in a test</a>
+  </div>
   <div id="trap" hidden>
     <p id="trap-note" aria-live="polite"></p>
     <button type="button" id="check-tighten" data-zh="把两条检查写得更具体">Make both checks more specific</button>
@@ -346,6 +373,6 @@ total=3</textarea>
   pause();
 })();
 </script>
-<script src="output-preview.js?v=2"></script>
+<script src="output-preview.js?v=3"></script>
 </body>
 </html>

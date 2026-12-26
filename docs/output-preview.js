@@ -22,8 +22,19 @@
     return { json, missing, total: items.length };
   }
 
+  // Compare known, synthetic terminal records only. Never infer IDs from pasted text.
+  const attempts = [
+    { key: "split", rows: [["A", "ready", 30], ["B", "failed", 3]] },
+    { key: "first", rows: [["A", "ready", 3], ["B", "failed", 30]] },
+    { key: "last",  rows: [["A", "ready", 30], ["B", "ready", 3]] },
+  ].map(({key, rows}) => ({
+    key,
+    log: rows.map(([id, status, total]) => id + " status=" + status + " total=" + total + " items").join("\n"),
+    hits: rows.filter(([, status, total]) => status === "ready" && total === 3).map(([id]) => id)
+  }));
   if (typeof module === "object" && module.exports) {
     module.exports = preview;
+    module.exports.attempts = attempts;
     return;
   }
   const byId = id => document.getElementById(id);
@@ -52,10 +63,28 @@
   const weak = "ready\ntotal=3";
   const specific = "status=ready\ntotal=3 items";
   const tighten = byId("check-tighten");
+  const choices = byId("attempt-options").querySelectorAll("button");
+  if (zh) byId("attempt-options").setAttribute("aria-label", "尝试示例");
   function explainExample() {
     const active = stdout.value === misleading &&
       (required.value === weak || required.value === specific);
     byId("trap").hidden = !active;
+    const trial = attempts.find(item => item.log === stdout.value && required.value === specific);
+    byId("attempt-demo").hidden = !trial;
+    if (trial) {
+      section.dataset.example = "attempts";
+      title.textContent = zh ? "两项都匹配，来自同一次尝试吗？" : "Two matches. Did they come from the same attempt?";
+      intro.textContent = zh
+        ? "A 先运行，B 是重试。每次尝试只保留一条最终记录。要求状态为 ready，数量为 3。"
+        : "A ran first. B is the retry. Each has one final record. We want ready and 3 items together.";
+      choices.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.run === trial.key)));
+      const any = trial.hits.join(", ");
+      const last = trial.hits.includes("B");
+      byId("attempt-verdict").textContent = zh
+        ? (any ? "只有 " + any + " 同时满足两项。" : "两次都未同时满足。") + (last ? "指定 B 时通过。" : "指定 B 时不通过。")
+        : (any ? "Only " + any + " qualifies. " : "Neither attempt qualifies. ") + (last ? "Requiring B passes." : "Requiring B fails.");
+      return;
+    }
     if (!active) {
       delete section.dataset.example;
       [title.textContent, intro.textContent] = defaults;
@@ -101,6 +130,10 @@
     const count = (total - missing.length) + " / " + total;
     const ids = missing.map(i => "#" + i).join(zh ? "、" : ", ");
     result.dataset.state = missing.length ? "missing" : "pass";
+    if (section.dataset.example === "attempts") {
+      result.textContent = (zh ? "整段输出 · --expect-all 匹配 " : "Whole output · --expect-all matched ") + count;
+      return;
+    }
     result.textContent = missing.length
       ? (zh ? "已匹配 " + count + "，缺少 " + ids : count + " matched · Missing " + ids)
       : (zh ? "全部匹配 " + count : "All matched · " + count);
@@ -131,6 +164,15 @@
     update();
   }
   byId("check-miss").addEventListener("click", nearMiss);
+  function showAttempts(key) {
+    const selected = attempts.find(item => item.key === key);
+    if (!selected) return;
+    stdout.value = selected.log;
+    required.value = specific;
+    update();
+  }
+  byId("check-attempts").addEventListener("click", () => showAttempts("split"));
+  choices.forEach(button => button.addEventListener("click", () => showAttempts(button.dataset.run)));
   tighten.addEventListener("click", () => {
     if (stdout.value !== misleading || ![weak, specific].includes(required.value)) return;
     required.value = required.value === weak ? specific : weak;
@@ -149,10 +191,12 @@
       feedback.textContent = zh ? "已选中 JSON，请手动复制。" : "JSON selected. Copy it manually.";
     }
   });
-  if (new URLSearchParams(location.search).get("case") === "near-miss") {
-    nearMiss();
+  const preset = new URLSearchParams(location.search).get("case");
+  if (preset === "near-miss" || preset === "attempts") {
+    if (preset === "attempts") showAttempts("split");
+    else nearMiss();
     document.querySelector(".lang").href =
-      (zh ? "?case=near-miss" : "?lang=zh&case=near-miss") + "#try-output";
+      (zh ? "?case=" : "?lang=zh&case=") + preset + "#try-output";
   } else {
     update();
   }

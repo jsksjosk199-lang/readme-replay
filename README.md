@@ -13,6 +13,8 @@ In a real Bash Handbook example, both versions exited successfully. The old one 
 
 In the browser, add `total=3` below `ready` to see both checks pass. Copy the JSON for `--expect-all`. The preview compares text locally and runs no commands.
 
+**Does the example retry?** [See how two attempts can look like one success](https://jsksjosk199-lang.github.io/readme-replay/?case=attempts#try-output). `--expect-all` searches all of stdout. To require both fields on the same attempt, [check its final record](docs/retries.md).
+
 **What if Node ran zero tests?** [Open an empty run that exited 0](https://jsksjosk199-lang.github.io/readme-replay/node-test-summary/?case=empty). Switch to **3 passed**, then try a minimum of 4. [Reproduce it using Runfilm](docs/github-actions.md#runfilm-example) or [see the passing GitHub Actions run](https://github.com/jsksjosk199-lang/runfilm/actions/runs/51595479585).
 
 [Tell us what happened or where you got stuck](https://github.com/jsksjosk199-lang/readme-replay/issues/new?template=field-test.yml). One sentence helps. If Replay caught a problem for you, a GitHub star helps others find it.
