@@ -5,7 +5,7 @@
 [**Open your README in the browser**](https://jsksjosk199-lang.github.io/readme-replay/inspect/) · [Try the CLI](#try-it) · [GitHub Actions](docs/github-actions.md) · [简体中文](README.zh-CN.md)
 
 Drop a Markdown file to find the examples Replay can select. Add an earlier copy to find the same command after it moves.
-The page works locally and runs no commands.
+The page works locally and runs no commands. [Download the offline browser kit](https://jsksjosk199-lang.github.io/readme-replay/inspect/readme-replay-browser.zip).
 
 [![A shell example with a highlighting marker is skipped. A plain sh example is selectable.](docs/inspect/preview-en.png)](https://jsksjosk199-lang.github.io/readme-replay/inspect/)
 

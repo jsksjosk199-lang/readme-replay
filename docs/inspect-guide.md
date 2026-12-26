@@ -1,6 +1,6 @@
 # Pick a README example before running it
 
-[Open the local preview](https://jsksjosk199-lang.github.io/readme-replay/inspect/) · [中文说明](#中文说明) · [CLI instructions](../README.md#run-without-an-agent)
+[Open the local preview](https://jsksjosk199-lang.github.io/readme-replay/inspect/) · [Offline browser kit](https://jsksjosk199-lang.github.io/readme-replay/inspect/readme-replay-browser.zip) · [中文说明](#中文说明) · [CLI instructions](../README.md#run-without-an-agent)
 
 A documentation site can display a command that the CLI skips. In the [two-block example](https://jsksjosk199-lang.github.io/readme-replay/inspect/?case=labels), the first command is `npm test` on line 4. Its label is `bash {1}`. Readme Replay v0.10.0 looks for the entire language label, so the first shell block it can select starts with `sh` and contains `npm run docs` on line 8.
 
@@ -24,6 +24,35 @@ VitePress supports [code groups, line highlighting and line numbers](https://vit
 
 The preview suggests inventory commands only for a short list of program names. It never puts pasted arguments or paths into a shell command. For a recurring check that needs to run an example, use a reviewed, self-contained plain block in a trusted project. Recheck rendered documentation before changing any markup.
 
+## Package tabs in VitePress
+
+[Try a synthetic code group](https://jsksjosk199-lang.github.io/readme-replay/inspect/?case=group). Both tabs show a command. The selector skips the two labeled blocks, so the first selectable Bash command in this example is on line 16. Choose each tab in the results to see an inventory command.
+
+I checked two fixed Markdown files with the v0.10.0 CLI. The table shows what happened for one npm invocation in each file. The source links point to the exact revisions. Only the Markdown was inspected. No dependency was installed, external command run or upstream workflow changed.
+
+| Source | Text inventory | Line inspection |
+| --- | --- | --- |
+| [VitePress guide](https://github.com/vuejs/vitepress/blob/82705dd4c47e349ca05fab497283b5fa618f43b7/docs/en/guide/getting-started.md#L24-L26) | Found npm on line 25 | Skipped the labeled block |
+| [Vite guide](https://github.com/vitejs/vite/blob/744c1c3c6a98234674b51a081467c4c17e16337f/docs/guide/index.md#L50-L52) | Found npm on line 51 | Skipped the labeled block |
+
+To reproduce, save the linked VitePress file unchanged as README.md in a new local Git repository and commit it. Place the v0.10.0 CLI in the repository root. Run the two commands separately.
+
+```sh
+python readme-replay.pyz audit --repo . --scan README.md --command npm --inventory-only
+```
+
+The inventory includes lines 25 and 162. Its validation status is `not_run`. This checks locations only.
+
+```sh
+python readme-replay.pyz inspect --repo . --line 25
+```
+
+Expect exit 2 because the opening label is `sh [npm]`. This is a limitation of Replay’s line selector. VitePress uses those labels to render the tabs. If the original sample contains a shell prompt, simply removing the display label can also leave a literal `$` in a script. Review any change to the source and rendered page.
+
+## Offline copy
+
+Extract the browser kit and open `Readme-Replay.html`. It includes the preview and synthetic samples. The CLI is a separate download. From a source checkout, rebuild the ZIP with `python examples/build-inspector.py` or check the committed contents with `python examples/build-inspector.py --check`.
+
 ## Boundaries
 
 - The page reads UTF-8 Markdown up to 512 KiB and 30,000 lines per version. Use LF or CRLF. Pasted text follows the browser’s newline handling.
@@ -34,6 +63,8 @@ The preview suggests inventory commands only for a short list of program names. 
 ## 中文说明
 
 [打开中文版](https://jsksjosk199-lang.github.io/readme-replay/inspect/?lang=zh)。示例里的第 4 行是 `npm test`，但它上面的标签写成了 `bash {1}`。复跑工具按完整标签选取，第一条能选中的命令就成了第 8 行的 `npm run docs`。点“试试去掉 {1}”可以看到两条命令都被识别。示例只在网页中变化，原文件保持不变。
+
+[试试文档站代码组](https://jsksjosk199-lang.github.io/readme-replay/inspect/?lang=zh&case=group)。当前版本可列出两个选项卡中的直接调用，但只有第 16 行能按行选取。上文用指定版本的两份公开指南核过行号，未运行其中的命令。若要断网试用，请[下载离线包](https://jsksjosk199-lang.github.io/readme-replay/inspect/readme-replay-browser.zip)，解压后打开 Readme-Replay.html。
 
 1. 打开当前版本，点“定位原文”，核对选中的命令。文档站需要保留高亮时，不要为了复跑直接删除展示标记。
 2. 添加旧版本，核对相同代码的旧行号。如果有多处匹配，先查看原文，再用 `--base-line` 指定对照位置。

@@ -4,7 +4,7 @@
 
 [**打开自己的 README，免安装检查**](https://jsksjosk199-lang.github.io/readme-replay/inspect/?lang=zh) · [试用命令行](#安装) · [接入 GitHub Actions](docs/github-actions.md) · [English](README.md)
 
-拖入 Markdown 文件，查看哪些示例能被选中。再加一份旧版，就能找到移动过的相同命令。文件只在浏览器里处理，不上传，也不执行命令。
+拖入 Markdown 文件，查看哪些示例能被选中。再加一份旧版，就能找到移动过的相同命令。文件只在浏览器里处理，不上传，也不执行命令。[下载离线版和练习文件](https://jsksjosk199-lang.github.io/readme-replay/inspect/readme-replay-browser.zip)。
 
 [![带高亮标记的 bash 代码块被跳过，普通 sh 代码块可选中。](docs/inspect/preview-zh.png)](https://jsksjosk199-lang.github.io/readme-replay/inspect/?lang=zh)
 

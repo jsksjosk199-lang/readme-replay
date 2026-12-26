@@ -11,6 +11,8 @@
   const fence = "\x60\x60\x60";
   const demo = {
     labels: ["# Quick start\n\n"+fence+"bash {1}\nnpm test\n"+fence+"\n\n"+fence+"sh\nnpm run docs\n"+fence, ""],
+    group: ["# Check the demo\n\n::: code-group\n\n"+fence+"sh [npm]\n$ npm test\n"+fence+
+            "\n\n"+fence+"sh [pnpm]\n$ pnpm test\n"+fence+"\n\n:::\n\n"+fence+"sh\nnpm run docs\n"+fence, ""],
     moved: ["# Quick start\n\n## Requirements\n\nUse Node 24.\n\n"+fence+"sh\nnpm test\n"+fence,
             "# Quick start\n\n"+fence+"bash\nnpm test\n"+fence],
     duplicates: ["# Check\n\n"+fence+"sh\nnpm test\n"+fence,
@@ -85,6 +87,9 @@
       ? t("With a plain label both commands are selectable. This only changes the sample.", "换成纯语言标签后，两条命令都能选中。这里仅修改了示例文本。")
       : t("The first selectable command is on line 8. Remove {1} in the example to bring line 4 into view.", "现在第一条能选中的命令在第 8 行。试着去掉示例中的 {1}，看看第 4 行会怎样。");
     if (sample === "moved") text = t("The command moved from line 4 to line 8. Both sh and bash select the Bash runner.", "同一条命令从第 4 行移到第 8 行。sh 和 bash 都对应 Bash。");
+    if (sample === "group") text = t(
+      "These package tabs are valid VitePress markup. Both are skipped by this selector. Only line 16 is selectable. Keep the tab labels, and use inventory mode to locate the other commands.",
+      "前两个代码块用了 VitePress 的选项卡写法。选择器会跳过这两处，只有第 16 行能直接选中。可以保留标签，用命令清单核对前两处的位置。");
     if (sample === "duplicates") text = t("The earlier file contains the same command twice. Choose a baseline line after reviewing both.", "旧文件里有两处相同命令。请先查看两处内容，再决定要比对哪一处。");
     if (side) text = t("Editing the earlier version. Results describe the current file, matched against this one.", "正在编辑旧版本。结果仍列出当前版本的代码块，并与这里的内容比对。");
     $("guide").textContent = text;
@@ -158,8 +163,8 @@
     if (audit) {
       $("command").textContent = audit;
       $("assumes").textContent = t(
-        "The inventory can look for this program in the committed README.md without executing it. Confirm the line in the result. This does not make the block replayable.",
-        "可在已提交的 README.md 里查找这类命令，并核对清单中的行号。清单不执行命令，列入清单也不代表可以复跑。");
+        "This lists direct calls in a committed file without running them. Replace README.md after --scan if needed. Check the reported lines. A listing alone does not make a block replayable.",
+        "仅列出已提交文件中的直接调用，不执行命令。若文件在别处，请替换 --scan 后的 README.md。核对清单中的行号，列入清单也不代表可以复跑。");
     }
     if (ready) {
       $("command").textContent = engine.command(b);

@@ -115,7 +115,7 @@ footer a:last-child { margin-left:auto }
   .safety { font-size:.82rem }
   .presets { display:grid; grid-template-columns:1fr 1fr; gap:.4rem }
   .presets button { padding-inline:.24rem; font-size:.85rem }
-  #reset { margin:0; border:1px solid var(--line) }
+  #reset { margin:0; border:1px solid var(--line); grid-column:1/-1; min-height:32px }
   .bar { padding:.54rem .85rem }
   .bottom { padding:.4rem .78rem; gap:.3rem }
   #drop { height:225px }

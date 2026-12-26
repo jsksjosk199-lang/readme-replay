@@ -10,9 +10,9 @@
   <link rel="canonical" href="https://jsksjosk199-lang.github.io/readme-replay/inspect/">
   <title>Find README code blocks by line · Readme Replay</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2311262a'/%3E%3Cpath d='M9 10l6 6-6 6M17 22h7' fill='none' stroke='%2385ebbb' stroke-width='3'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
   <script defer src="fences.js"></script>
-  <script defer src="view.js"></script>
+  <script defer src="view.js?v=2"></script>
 </head>
 <body>
   <header>
@@ -33,6 +33,7 @@
       <div class="presets">
         <span data-zh="试试示例">Examples</span>
         <button type="button" data-example="labels" data-zh="被跳过的命令">Skipped command</button>
+        <button type="button" data-example="group" data-zh="文档站代码组">Package tabs</button>
         <button type="button" data-example="moved" data-zh="行号变化">Moved example</button>
         <button type="button" data-example="duplicates" data-zh="两处相同">Two matches</button>
         <button id="reset" type="button" data-zh="清空全部">Clear all</button>
@@ -96,6 +97,7 @@
     </div>
   </main>
   <footer>
+    <a id="offline" download href="readme-replay-browser.zip" data-zh="下载离线版与样例 (.zip)">Offline copy and samples (.zip)</a>
     <a id="other" href="../?case=runs#try-output" data-zh="核对命令输出">Check sample output</a>
     <a href="https://github.com/jsksjosk199-lang/readme-replay/issues/new?template=field-test.yml" data-zh="分享脱敏反馈">Report a result</a>
     <a href="https://github.com/jsksjosk199-lang/readme-replay/blob/main/docs/quickstart-ci-pilot.md" data-zh="为项目接入 CI">Set up CI</a>
