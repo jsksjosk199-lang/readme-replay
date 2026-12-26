@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Check which code blocks Readme Replay can select in a Markdown file and find an unchanged example in an earlier revision. Paste text or open a local file. Nothing runs or uploads.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="theme-color" content="#f6f7f5">
+  <link rel="canonical" href="https://jsksjosk199-lang.github.io/readme-replay/inspect/">
+  <title>Find README code blocks by line · Readme Replay</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2311262a'/%3E%3Cpath d='M9 10l6 6-6 6M17 22h7' fill='none' stroke='%2385ebbb' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="fences.js"></script>
+  <script defer src="view.js"></script>
+</head>
+<body>
+  <header>
+    <nav aria-label="Readme Replay">
+      <a id="home" class="brand" href="../"><svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#11262a"/><path d="m8 10 6 6-6 6m9 0h7" fill="none" stroke="#85ebbb" stroke-width="3" stroke-linejoin="round"/></svg>Readme Replay</a>
+      <a id="repo" href="https://github.com/jsksjosk199-lang/readme-replay">GitHub <span aria-hidden="true">↗</span></a>
+      <button id="language" lang="zh-CN" type="button">简体中文</button>
+    </nav>
+  </header>
+  <main>
+    <div class="intro">
+      <h1 data-zh="这份 README 能选中哪些示例？">Which README examples can Replay see?</h1>
+      <p data-zh="粘贴 Markdown 或打开本地文件，定位可检查的代码块。也可以对比两个版本。">Paste Markdown or open a file to find selectable blocks. Add an earlier version to see what moved.</p>
+      <div class="safety"><svg width="15" height="16" viewBox="0 0 15 16" aria-hidden="true"><g stroke="currentColor" stroke-width="1.6" fill="none"><rect x="2" y="7" width="11" height="8" rx="2"/><path d="M4 7V4.5a3.5 3.5 0 0 1 7 0V7M7.5 10v2.5"/></g></svg><span data-zh="浏览器本地处理，不上传文件，不执行命令。">Local to your browser. No uploads or command execution.</span></div>
+    </div>
+    <noscript>Enable JavaScript for local text checks. 请启用 JavaScript 以在本地检查文本。</noscript>
+    <div id="app" hidden>
+      <div class="presets">
+        <span data-zh="试试示例">Examples</span>
+        <button type="button" data-example="labels" data-zh="被跳过的命令">Skipped command</button>
+        <button type="button" data-example="moved" data-zh="行号变化">Moved example</button>
+        <button type="button" data-example="duplicates" data-zh="两处相同">Two matches</button>
+        <button id="reset" type="button" data-zh="清空全部">Clear all</button>
+      </div>
+      <div class="workspace">
+        <section class="editor" aria-labelledby="source">
+          <div class="bar"><h2 id="source">Markdown</h2>
+            <div class="tools">
+              <button type="button" id="open"><svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true"><path d="M2 13V3h5l2 2h6v2M2 15l2-7h13l-2 7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span data-zh="打开文件">Open file</span></button>
+              <input type="file" id="pick" accept=".md,.mdx,.markdown,.txt,text/plain,text/markdown" hidden>
+            </div>
+          </div>
+          <div class="tabs">
+            <button type="button" id="current" aria-pressed="true" data-zh="当前版本">Current</button>
+            <button type="button" id="previous" aria-pressed="false"><span id="plus">+</span> <span data-zh="旧版本">Earlier</span></button>
+            <span id="length"></span>
+          </div>
+          <div id="drop">
+            <div id="gutter" aria-hidden="true"></div>
+            <textarea id="input" spellcheck="false" autocapitalize="off" autocomplete="off" translate="no" wrap="off" aria-describedby="limit" aria-label="Current Markdown"></textarea>
+          </div>
+          <div class="bottom">
+            <span id="limit" data-zh="可拖入一个 UTF-8 文件，最大 512 KiB。">Drop one UTF-8 file, up to 512 KiB.</span>
+            <button id="clear" type="button" data-zh="清空此版本">Clear version</button>
+          </div>
+          <p id="problem" role="alert" hidden></p>
+        </section>
+        <section class="results" aria-labelledby="review">
+          <div class="bar"><h2 id="review" data-zh="代码块">Code blocks</h2><span id="count" role="status"></span></div>
+          <div id="blocks"></div>
+          <div id="explain" hidden>
+            <div class="detail-title"><strong id="selected"></strong><span id="location"></span></div>
+            <p id="reason"></p>
+            <p id="compare" hidden></p>
+            <div class="mini-actions">
+              <button id="fix" type="button" class="primary" data-zh="试试去掉 {1}">Try removing {1}</button>
+              <button id="jump" type="button" data-zh="定位原文">Show lines</button>
+              <button id="old" type="button" data-zh="查看旧版位置" hidden>Show earlier lines</button>
+            </div>
+            <div id="command-wrap" hidden>
+              <div class="cmd-top"><strong id="action-title"></strong><button id="copy" type="button" data-zh="复制命令">Copy command</button></div>
+              <code id="command" translate="no" lang="en"></code>
+              <span id="copied" role="status"></span>
+              <p id="assumes"></p>
+              <a href="https://github.com/jsksjosk199-lang/readme-replay/releases/tag/v0.10.0" data-zh="获取命令行工具 v0.10.0 ↗">Get the v0.10.0 CLI ↗</a>
+            </div>
+          </div>
+        </section>
+      </div>
+      <p id="guide" role="status"></p>
+      <div class="report" id="report">
+        <button id="download" type="button" data-zh="下载检查清单 (.md)">Download checklist (.md)</button>
+        <span data-zh="仅保存行号、类型和选取结果，不含文件名、代码或原始标签。">Only line numbers, types and selection results. No filenames, code or raw labels.</span>
+      </div>
+      <details>
+        <summary data-zh="这里的“可选中”是什么意思？">What does “selectable” mean?</summary>
+        <p data-zh="预览对应 Readme Replay v0.10.0 的按行选取规则，只识别缩进 0 至 3 个空格、以至少三个反引号或波浪线开始的围栏代码块。它不渲染文档，也不检查命令是否正确、安全或可运行。">This preview follows Readme Replay v0.10.0 line selection. It looks for fenced code blocks starting with at least three backticks or tildes after zero to three spaces. It does not render Markdown or determine whether a command is correct, safe or runnable.</p>
+        <p data-zh="标签可用 bash、sh、shell、pwsh、powershell、console、shell-session，或单独启用 python、py。大小写不限。旧版比对只认相同的运行模式和代码正文。行号或标题相同不足以确认两段代码一致。">Supported labels are bash, sh, shell, pwsh, powershell, console and shell-session, plus opt-in python and py. Matching ignores label case. Earlier versions are matched by runner mode and block contents, regardless of heading or line number.</p>
+        <p data-zh="粘贴内容会在浏览器中按换行分行。上限为每份 30,000 行。文件内容只保留在当前页面，离开前可以清空。请勿输入密钥。真正复跑会执行项目代码，仅适用于审核过的可信项目。">The browser normalizes pasted line breaks. Each input is limited to 30,000 lines. Content stays in this page. Use Clear all when finished. Leave out secrets. Actual replay executes code and requires a trusted, reviewed project.</p>
+      </details>
+    </div>
+  </main>
+  <footer>
+    <a id="other" href="../?case=runs#try-output" data-zh="核对命令输出">Check sample output</a>
+    <a href="https://github.com/jsksjosk199-lang/readme-replay/issues/new?template=field-test.yml" data-zh="分享脱敏反馈">Report a result</a>
+    <a href="https://github.com/jsksjosk199-lang/readme-replay/blob/main/docs/quickstart-ci-pilot.md" data-zh="为项目接入 CI">Set up CI</a>
+    <a href="https://github.com/jsksjosk199-lang/readme-replay" data-zh="有帮助？欢迎在 GitHub 点 Star">Useful? Star on GitHub</a>
+  </footer>
+</body>
+</html>

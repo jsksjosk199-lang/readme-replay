@@ -168,7 +168,8 @@ a{color:var(--blue)}
     <output id="clock">0.0 / 17 s</output>
   </div>
   <div class="links">
-    <a class="primary" id="try-link" href="#try-output" data-zh="试一试输出检查" hidden>Try output checks</a>
+    <a class="primary" id="inspect-link" href="inspect/" data-zh="打开我的 README，查看哪些示例能选中">Check my README locally</a>
+    <a id="try-link" href="#try-output" data-zh="试一试输出检查" hidden>Try output checks</a>
     <a id="node-link" href="node-test-summary/" data-zh="核对 Node 测试通过数">Check Node test counts</a>
     <a href="https://github.com/jsksjosk199-lang/readme-replay" data-zh="GitHub 仓库">View on GitHub</a>
     <a href="#start-here" data-zh="试用自己的项目">Try your own project</a>
@@ -314,6 +315,7 @@ total=3</textarea>
     range.setAttribute("aria-label", "演示时间");
     document.getElementById("recording").href = "readme-replay-demo-zh.mp4";
     document.getElementById("node-link").href = "node-test-summary/?lang=zh";
+    document.getElementById("inspect-link").href = "inspect/?lang=zh";
     const languageLink = document.querySelector(".lang");
     languageLink.href = "./";
     languageLink.hreflang = "en";

@@ -1,0 +1,125 @@
+"""Check the browser's line picker against the CLI, without running snippets."""
+import json
+from pathlib import Path
+import runpy
+import shutil
+import subprocess
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+RUNNER = runpy.run_path(str(ROOT / "skills/readme-replay/scripts/replay.py"))
+JS = ROOT / "docs/inspect/fences.js"
+TICKS = chr(96) * 3
+
+
+def block(tag, body="echo hi", marker=TICKS):
+    return f"{marker}{tag}\n{body}\n{marker}"
+
+
+def pick(text, line, python):
+    def fake_git(repo, *args):
+        if args[0] == "rev-parse":
+            return b"a" * 40
+        if args[0] == "show":
+            return text.encode()
+        raise AssertionError(args)
+
+    load = RUNNER["load_snippet"]
+    with patch.dict(load.__globals__, git=fake_git):
+        try:
+            return load(".", "HEAD", "README.md", None, None, line=line, python_example=python)
+        except RUNNER["ReplayError"]:
+            return None
+
+
+def preview(inputs):
+    script = """
+      const f = require(process.argv[1]);
+      const cases = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
+      const out = cases.map(pair => {
+        const result = f.compare(...pair);
+        return {error: result.error, blocks: result.blocks.map(b=>({
+          ...b, cmd: f.command(b), inventory: f.inventory(b)
+        }))};
+      });
+      process.stdout.write(JSON.stringify(out));
+    """
+    return json.loads(subprocess.check_output(
+        ["node", "-e", script, str(JS)], input=json.dumps(inputs).encode("ascii"), timeout=20))
+
+
+@unittest.skipUnless(shutil.which("node"), "preview tests require Node.js")
+class FencePreviewTests(unittest.TestCase):
+    def test_selection_matches_runner(self):
+        examples = [block(label) for label in (
+            "sh", "bash", "  SHELL ", "PoWeRsHell", "pwsh", "py", "python", "python3",
+            "bash {1}", "sh [pnpm]", "sh:line-numbers", "py{1}", "json", "fish",
+            "shell-session", "console", "ps1", "", "toString", "constructor", "\x1cbash\u00a0",
+        )]
+        examples += [
+            block("console", "$ echo ok\nok"), block("shell-session", "$ "),
+            block("console", "$ cmd\n> another"), block("console", "$ cmd \\  "),
+            block("console", "$ a\nout\n$ b"), block("bash", ""),
+            block("sh", "  \n\t\n "), block("sh", marker="~~~~"),
+            "   ~~~sh\n  echo ok\n   ~~~~\t", "    " + TICKS + "sh\nignored",
+            "\ufeff" + block("sh", "echo hello").replace("\n", "\r\n"),
+            TICKS + "bash\nnot closed", TICKS + "\n" + TICKS,
+            block("md", block("sh"), TICKS + chr(96)),
+            block("sh", "echo a\n"+TICKS+"\nnext", "~~~~"),
+        ]
+        for text, result in zip(examples, preview([[s] for s in examples]), strict=True):
+            with self.subTest(text=text[:42]):
+                self.assertFalse(result["error"])
+                browser = [b for b in result["blocks"] if b["why"] == "ready"]
+                cli = [s for py in [False, True] if (s := pick(text, 2, py))]
+                self.assertEqual([(b["line"], b["mode"], b["body"]) for b in browser],
+                                 [(s.first_line, s.mode, s.body) for s in cli])
+                for b in result["blocks"]:
+                    self.assertEqual(bool(b["cmd"]), b["why"] == "ready")
+                    if b["cmd"]:
+                        self.assertEqual("--python-example" in b["cmd"], b["mode"] == "python")
+
+    def test_unique_moved_ambiguous_and_changed(self):
+        current = "# Heading\n\n" + block("sh")
+        variants = [block("bash"), block("sh") + "\n" + block("bash"),
+                    block("sh", "echo hello"), block("powershell"), current]
+        rows = [x["blocks"][0] for x in preview([[current, v] for v in variants])]
+        self.assertEqual([r["matches"] for r in rows], [1, 2, 0, 0, 1])
+        self.assertEqual([r["oldLine"] for r in rows], [2, None, None, None, 4])
+        self.assertEqual(rows[1]["alternatives"], [2, 5])
+        self.assertEqual([r["cmd"].endswith(" --base HEAD~1") for r in rows],
+                         [True, False, False, False, True])
+        self.assertTrue(all("--line 4" in r["cmd"] for r in rows))
+
+    def test_fence_selection_and_commands_only_use_trusted_flags(self):
+        data = "\n\n".join([block("bash {1}", "npm test"), block("sh", "echo $TOKEN"),
+                             block("sh $(bad)", "ignored"), block("python", "print(42)")])
+        rows = preview([[data]])[0]["blocks"]
+        self.assertEqual([r["why"] for r in rows], ["metadata", "ready", "metadata", "ready"])
+        self.assertEqual(rows[1]["cmd"], "python readme-replay.pyz inspect --repo . --line 6")
+        self.assertEqual(rows[3]["cmd"], "python readme-replay.pyz inspect --repo . --line 14 --python-example")
+        self.assertEqual(rows[0]["cmd"] + rows[2]["cmd"], "")
+        self.assertEqual(rows[0]["inventory"],
+                         "python readme-replay.pyz audit --repo . --scan README.md --command npm --inventory-only")
+        self.assertFalse(any(r["inventory"] for r in rows[1:]))
+
+    def test_inventory_uses_known_programs_and_never_copies_arguments(self):
+        cases = [("sh [pnpm]", "pnpm run private"), ("bash {1}", "$ node private.js"),
+                 ("sh:line-numbers", "npm test"), ("bash {1}", "custom-tool private"),
+                 ("sh {1}", "npm; private"), ("pwsh {1}", "npm test")]
+        items = [r["blocks"][0]["inventory"] for r in preview([[block(*case)] for case in cases])]
+        self.assertTrue(items[0].endswith("--command pnpm --inventory-only"))
+        self.assertTrue(items[1].endswith("--command node --inventory-only"))
+        self.assertNotIn("private", "".join(items))
+        self.assertFalse(any(items[2:]))
+
+    def test_bounded_text_and_invalid_earlier_source(self):
+        rows = preview([[""], ["x"*524289], ["中"*180000], ["\n"*30000], ["\x00"],
+                        ["ok", "bad\0buffer"], ["a\rb"], [block("bash", " "*150000+"x")]])
+        self.assertEqual([row["error"] for row in rows],
+                         ["", "size", "size", "lines", "binary", "binary", "cr", ""])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,25 +1,25 @@
 # Readme Replay
 
-**README 命令显示成功，结果错了也能查出来。**
+**同一条 README 命令，在两个 Git 版本里都返回 0。它们真的输出了正确结果吗？**
 
-Bash Handbook 有条真实示例，修复前后退出码都是 0。旧版只打印单词 `now`，加上一个 `$` 后才输出时间。Readme Replay 拦住了旧版，放行了修复版。
+[**打开自己的 README，免安装检查**](https://jsksjosk199-lang.github.io/readme-replay/inspect/?lang=zh) · [试用命令行](#安装) · [接入 GitHub Actions](docs/github-actions.md) · [English](README.md)
 
-| 同一条文档示例 | 退出码 | 输出 | 检查结果 |
-| --- | ---: | --- | --- |
-| 修复前 | 0 | `now` | 不通过：输出缺少 `:` |
-| 修复后 | 0 | 包含 `:` 的时间 | 通过 |
+拖入 Markdown 文件，查看哪些示例能被选中。再加一份旧版，就能找到移动过的相同命令。文件只在浏览器里处理，不上传，也不执行命令。
 
-[**打开中文示例，免安装试用**](https://jsksjosk199-lang.github.io/readme-replay/?lang=zh#try-output) · [真实检查报告](docs/field-test.md#a-one-character-documentation-fix) · [离线试跑](#单文件试跑) · [安装技能](#安装) · [English](README.md)
+[![带高亮标记的 bash 代码块被跳过，普通 sh 代码块可选中。](docs/inspect/preview-zh.png)](https://jsksjosk199-lang.github.io/readme-replay/inspect/?lang=zh)
 
-在示例的 `ready` 下方补一行 `total=3`，就能看到缺失的第 2 项通过。可以复制 JSON 给 `--expect-all` 使用。网页只在浏览器内比对文字，不执行命令。
+示例中第一条能选中的命令在第 8 行。[试着去掉 {1}](https://jsksjosk199-lang.github.io/readme-replay/inspect/?lang=zh&case=labels)，第 4 行也会出现。还可以[查看旧版有两段相同代码时的结果](https://jsksjosk199-lang.github.io/readme-replay/inspect/?lang=zh&case=duplicates)。[查看选取规则](docs/inspect-guide.md#中文说明)
 
-**命令重试过吗？** [看两次尝试如何被误判为一次成功](https://jsksjosk199-lang.github.io/readme-replay/?lang=zh&case=attempts#try-output)。`--expect-all` 检查整份标准输出。要确认两个条件出现在同一次尝试里，请[核对那次尝试的最终记录](docs/retries.md#中文说明)。
+## 退出码相同，输出却错了
 
-**一项测试都没跑，命令却成功了？** [打开这份退出码为 0 的空跑报告](https://jsksjosk199-lang.github.io/readme-replay/node-test-summary/?lang=zh&case=empty)。再点“3 项通过”，把最低要求改到 4。可以用同一账号维护的 Runfilm [在本机复现](docs/github-actions.md#runfilm-example)，或[查看通过 3 项检查的 GitHub Actions 记录](https://github.com/jsksjosk199-lang/runfilm/actions/runs/51595479585)。
+[Bash Handbook 的真实改动](docs/field-test.md#a-one-character-documentation-fix)只多了一个 `$`。旧版 `echo now` 打印单词 `now`，修复后 `echo $now` 输出时间。两次退出码都是 0。要求结果中包含时间里的冒号，就能拦住旧版。
 
-[用一句话告诉我们试用结果或卡在哪一步](https://github.com/jsksjosk199-lang/readme-replay/issues/new?template=field-test.yml)。如果帮你发现了问题，欢迎在 GitHub 点个 Star，让更多维护者找到它。
+[核对输出](https://jsksjosk199-lang.github.io/readme-replay/?lang=zh#try-output) · [区分不同重试](https://jsksjosk199-lang.github.io/readme-replay/?lang=zh&case=attempts#try-output) · [识别 Node 测试空跑](https://jsksjosk199-lang.github.io/readme-replay/node-test-summary/?lang=zh&case=empty) · [离线试跑](#单文件试跑)
 
-Readme Replay 会在指定的 Git 提交上运行一条审核过的可信文档示例，并核对输出。可以在命令行、智能体或 GitHub Actions 中使用。项目采用 [MIT 许可](LICENSE)。
+[用一句话说说试用结果或卡住的地方](https://github.com/jsksjosk199-lang/readme-replay/issues/new?template=field-test.yml)。可以用虚构示例。如果帮你发现了问题，欢迎点个 Star，方便其他维护者找到它。
+
+命令行复跑会执行可信仓库中的示例，仍能访问本机文件和网络。请先审核命令、项目和依赖。
+项目采用 [MIT 许可](LICENSE)。
 
 ## 安装
 

@@ -1,0 +1,342 @@
+(() => {
+  "use strict";
+  const engine = window.ReplayFences;
+  const $ = id => document.getElementById(id);
+  const input = $("input");
+  const labels = [...document.querySelectorAll("[data-zh]")].map(el => [el,el.textContent]);
+  const examples = [...document.querySelectorAll("[data-example]")];
+  const params = new URLSearchParams(location.search);
+  let zh = params.get("lang") === "zh";
+  const t = (en,cn) => zh ? cn : en;
+  const fence = "\x60\x60\x60";
+  const demo = {
+    labels: ["# Quick start\n\n"+fence+"bash {1}\nnpm test\n"+fence+"\n\n"+fence+"sh\nnpm run docs\n"+fence, ""],
+    moved: ["# Quick start\n\n## Requirements\n\nUse Node 24.\n\n"+fence+"sh\nnpm test\n"+fence,
+            "# Quick start\n\n"+fence+"bash\nnpm test\n"+fence],
+    duplicates: ["# Check\n\n"+fence+"sh\nnpm test\n"+fence,
+                 "# Test\n\n"+fence+"sh\nnpm test\n"+fence+"\n\n## CI\n\n"+fence+"bash\nnpm test\n"+fence],
+  };
+  const source = ["",""];
+  let sample = "", fixed = false, side = 0, chosen = 0, limit = 60, revision = 0;
+  let result = {blocks:[]};
+  const messages = {
+    size: ["This input exceeds 512 KiB. Try a smaller document.", "内容超过 512 KiB，请换一份较小的文档。"],
+    binary: ["Use a UTF-8 text file without null characters.", "请打开不含空字符的 UTF-8 文本文件。"],
+    lines: ["Limit each document to 30,000 lines.", "每份文档最多 30,000 行。"],
+    cr: ["Save the file with LF or CRLF line endings.", "请将文件另存为 LF 或 CRLF 换行。"],
+    file: ["Open one UTF-8 Markdown file at a time.", "每次请打开一份 UTF-8 Markdown 文件。"],
+  };
+  const lang = () => {
+    document.documentElement.lang = zh ? "zh-CN" : "en";
+    document.title = t("Find README code blocks by line · Readme Replay", "按行定位 README 示例 · Readme Replay");
+    labels.forEach(([el,en]) => { el.textContent = t(en, el.dataset.zh); });
+    $("home").href = t("../","../?lang=zh");
+    $("other").href = t("../?case=runs#try-output","../?lang=zh&case=runs#try-output");
+    $("language").textContent = t("简体中文","English");
+    $("language").lang = t("zh-CN","en");
+  };
+
+  function message(key) {
+    $("problem").textContent = messages[key] ? t(...messages[key]) : "";
+    $("problem").hidden = !key;
+  }
+  function gutter() {
+    const n = input.value.split("\n").length;
+    $("length").textContent = t(n + (n === 1 ? " line" : " lines"),n+" 行");
+    $("gutter").textContent = Array.from({length:Math.min(n,engine.MAX_LINES)},(_,i)=>i+1).join("\n");
+    $("gutter").scrollTop = input.scrollTop;
+  }
+  function refreshTabs() {
+    $("current").setAttribute("aria-pressed",String(side === 0));
+    $("previous").setAttribute("aria-pressed",String(side === 1));
+    $("plus").hidden = !!source[1];
+    input.setAttribute("aria-label",side ? t("Earlier Markdown","旧版 Markdown") : t("Current Markdown","当前 Markdown"));
+    input.placeholder = side ? t("Paste an earlier version of this file…","粘贴该文件的旧版本…") : t("Paste your README here…","在这里粘贴 README…");
+    examples.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.example === sample)));
+    gutter();
+  }
+  function changeSide(next) {
+    revision++;
+    side = next;
+    input.value = source[side];
+    input.scrollTop = input.scrollLeft = 0;
+    refreshTabs();
+    showGuide();
+  }
+  function jump(old) {
+    const b = result.blocks[chosen];
+    if (!b || (old && b.matches !== 1)) return;
+    changeSide(old ? 1 : 0);
+    const first = old ? b.oldLine - 1 : b.start;
+    const last = old ? b.oldLine - 1 + b.end - b.start : b.end;
+    const lines = input.value.split("\n");
+    const start = first === 1 ? 0 : lines.slice(0,first-1).join("\n").length+1;
+    input.focus({preventScroll:true});
+    input.setSelectionRange(start,lines.slice(0,last).join("\n").length);
+    const height = parseFloat(getComputedStyle(input).lineHeight);
+    input.scrollTop = Math.max(0,Math.round((first-2)*height));
+    input.scrollLeft = 0;
+    $("gutter").scrollTop = input.scrollTop;
+    input.scrollIntoView({block:"nearest"});
+  }
+  function showGuide() {
+    let text = "";
+    if (sample === "labels") text = fixed
+      ? t("With a plain label both commands are selectable. This only changes the sample.", "换成纯语言标签后，两条命令都能选中。这里仅修改了示例文本。")
+      : t("The first selectable command is on line 8. Remove {1} in the example to bring line 4 into view.", "现在第一条能选中的命令在第 8 行。试着去掉示例中的 {1}，看看第 4 行会怎样。");
+    if (sample === "moved") text = t("The command moved from line 4 to line 8. Both sh and bash select the Bash runner.", "同一条命令从第 4 行移到第 8 行。sh 和 bash 都对应 Bash。");
+    if (sample === "duplicates") text = t("The earlier file contains the same command twice. Choose a baseline line after reviewing both.", "旧文件里有两处相同命令。请先查看两处内容，再决定要比对哪一处。");
+    if (side) text = t("Editing the earlier version. Results describe the current file, matched against this one.", "正在编辑旧版本。结果仍列出当前版本的代码块，并与这里的内容比对。");
+    $("guide").textContent = text;
+  }
+  const why = {
+    metadata: ["Decorated label", "标签带附加信息",
+      "The CLI reads the entire label. Keep the formatting if you need it, but select a plain shell or Python block for Replay. Changing a label can change how a docs site looks.",
+      "CLI 按完整标签匹配。保留展示效果时，可以另选一个只写语言的示例。删掉标记可能影响文档站的显示。"],
+    unsupported: ["Unsupported label", "暂不支持此标签",
+      "This label has no runner here. Do not relabel it unless the example actually works in the target shell.",
+      "当前没有对应的运行环境。确认命令能在目标环境中工作后，再考虑调整标签。"],
+    empty: ["Empty example", "空白示例", "There is no code in this block.", "这个代码块没有内容。"],
+    open: ["Missing closing fence", "代码块未闭合",
+      "Close it using the same character at least as many times as the opener. Later blocks can be swallowed by an open fence.",
+      "请用相同符号闭合，数量至少和起始行一样。未闭合的围栏可能让后续代码块被当成正文。"],
+    prompt: ["Missing prompt", "缺少提示符",
+      "A console transcript needs at least one line starting with a dollar sign and a space. Use a plain sh block for commands without prompts.",
+      "console 示例至少有一行要以美元符号和一个空格开头。无提示符的命令可单独放进 sh 代码块。"],
+    continuation: ["Continuation prompt", "续行提示符",
+      "Console transcripts with > prompts cannot be selected. Put multiline shell commands in a plain Bash block.",
+      "不支持带 > 续行提示符的 console 示例。可将多行命令放进普通 Bash 代码块。"],
+    incomplete: ["Incomplete command", "命令不完整",
+      "Each console prompt needs one complete command on that line. Check for an empty prompt or a trailing backslash.",
+      "每个命令提示符后面需要一条完整命令。检查空提示符和行尾反斜杠。"],
+    other: ["Other code block", "其他代码块",
+      "No supported runner was identified. Output, configuration and other languages are often intentionally left as examples.",
+      "没有匹配到支持的语言。输出、配置和其他语言通常只用来展示，可以原样保留。"],
+  };
+  function badge(b) {
+    if (b.why === "other") return ["neutral",t("Other","其他")];
+    if (b.why !== "ready") return ["amber",t("Skipped","跳过")];
+    return ["green", b.mode === "python" ? t("Python opt-in","Python 选项") : t("Selectable","可选中")];
+  }
+  function showBlock() {
+    const b = result.blocks[chosen];
+    const seq = $("blocks").querySelectorAll(".block");
+    for (const row of seq) row.setAttribute("aria-pressed",String(Number(row.dataset.index)===chosen));
+    $("copied").textContent = "";
+    $("command").textContent = "";
+    $("explain").hidden = !b;
+    if (!b) return;
+    $("location").textContent = "L" + b.start + "–" + b.end;
+    const ready = b.why === "ready";
+    if (ready) {
+      const shell = {bash:"Bash",pwsh:"PowerShell",console:"Console → Bash",python:"Python"}[b.mode];
+      $("selected").textContent = shell+" · "+t("line ","第 ")+b.line+t(""," 行");
+      $("reason").textContent = b.mode === "console"
+        ? t("Only lines starting with “$ ” supply commands. Transcript output is ignored.","只提取以美元符号和空格开头的命令，忽略示例输出。")
+        : b.mode === "python" ? t("Standalone Python blocks need --python-example. The CLI must inspect them separately from shell examples.","独立 Python 代码块需加 --python-example，与命令行示例分开检查。")
+        : t("The CLI can select this block by line. This preview cannot tell whether its commands work.","CLI 可以按行号选中这个代码块。预览无法判断命令是否能运行。");
+    } else {
+      const [a,bzh,c,d] = why[b.why];
+      $("selected").textContent = t(a,bzh);
+      $("reason").textContent = t(c,d);
+    }
+    $("fix").hidden = sample !== "labels" || fixed || chosen !== 0;
+    $("old").hidden = b.matches !== 1;
+    $("compare").hidden = !ready || b.matches === undefined;
+    if (!$("compare").hidden) {
+      const pos = b.alternatives.map(n=>"L"+n).join(", ")+(b.matches>6 ? "…" : "");
+      $("compare").textContent = b.matches===0
+        ? t("No exact match in the earlier file. Check for an edit, a new block or a different runner.","旧版没有完全匹配。可能是命令被改动、新增了示例或运行环境不同。")
+        : b.matches===1 ? (b.oldLine===b.line
+          ? t("Same block at the same line.","代码块相同，行号未变。")
+          : t("Same block moved from line "+b.oldLine+" to "+b.line+".","相同代码块从第 "+b.oldLine+" 行移到第 "+b.line+" 行。"))
+        : t(b.matches+" earlier matches ("+pos+"). Review them before setting --base-line.", "旧版有 "+b.matches+" 处相同内容（"+pos+"）。先查原文，再设定 --base-line。");
+    }
+    const audit = engine.inventory(b);
+    $("command-wrap").hidden = !ready && !audit;
+    $("action-title").textContent = audit ? t("Inventory only","仅列出命令") : t("Inspect locally","在本机核对");
+    if (audit) {
+      $("command").textContent = audit;
+      $("assumes").textContent = t(
+        "The inventory can look for this program in the committed README.md without executing it. Confirm the line in the result. This does not make the block replayable.",
+        "可在已提交的 README.md 里查找这类命令，并核对清单中的行号。清单不执行命令，列入清单也不代表可以复跑。");
+    }
+    if (ready) {
+      $("command").textContent = engine.command(b);
+      $("assumes").textContent = t("For README.md committed at HEAD with the CLI in the repo root. ", "假设 README.md 已提交到 HEAD，且 CLI 位于仓库根目录。")+
+        (b.matches===1 ? t("Assumes the earlier file is from HEAD~1.","这里假设旧版对应 HEAD~1。") : t("Checks only the current revision.","仅核对当前版本。"))+
+        t(" Adjust --doc or refs as needed. Inspect does not run the example.", "文件路径或版本不同时请调整 --doc 或引用。inspect 不执行示例。");
+    }
+    const cmd = $("command");
+    const value = cmd.textContent;
+    if (value) {
+      cmd.replaceChildren();
+      for (const word of value.split(" ")) {
+        const span = document.createElement("span");
+        span.textContent = word;
+        if (cmd.childNodes.length) cmd.append(" ");
+        cmd.append(span);
+      }
+    }
+  }
+  function list() {
+    const el = $("blocks");
+    el.replaceChildren();
+    const items = result.blocks, pass = items.filter(b=>b.why==="ready").length;
+    $("report").hidden = !items.length;
+    $("count").textContent = result.error ? "—" : t(pass+" of "+items.length+" selectable", "可选中 "+pass+" / "+items.length);
+    if (!items.length) {
+      const hint = document.createElement("p");
+      hint.textContent = result.error ? t("Resolve the input error to see the results.","修正输入后可查看结果。") :
+        !source[0] ? t("Open a current file or paste its Markdown to start.","先打开当前版本，或粘贴 Markdown。")
+        : t("No fenced blocks found. Start a block with three backticks or tildes, plus its language.","未找到围栏代码块。请用三个反引号或波浪线开头，并注明语言。");
+      el.append(hint);
+    }
+    for (const [index,b] of items.slice(0,limit).entries()) {
+      const row=document.createElement("button"), position=document.createElement("span"),
+        label=document.createElement("code"), tag=document.createElement("span"),
+        cell=document.createElement("span"), preview=document.createElement("code");
+      row.type="button";
+      row.className="block";
+      row.dataset.index=String(index);
+      const [tone,status] = badge(b);
+      row.dataset.tone=tone;
+      position.className="position";
+      position.textContent="L"+b.start+"–"+b.end;
+      label.textContent=(b.label || t("No label","无标签")).slice(0,90);
+      label.dir="auto";
+      tag.className="badge";
+      tag.textContent=status;
+      cell.className="excerpt";
+      preview.textContent=b.body.slice(0,240).trim().split("\n",1)[0].slice(0,90);
+      preview.dir="auto";
+      cell.append(label,preview);
+      row.append(position,cell,tag);
+      row.addEventListener("click",()=>{
+        chosen=index;
+        showBlock();
+        if ($("explain").getBoundingClientRect().top>innerHeight-110) $("explain").scrollIntoView({block:"nearest"});
+      });
+      el.append(row);
+    }
+    if (items.length>limit) {
+      const next=document.createElement("button");next.id="more";next.type="button";
+      next.textContent=t("More blocks","更多代码块");
+      next.addEventListener("click",()=>{
+        const prev=limit;limit+=60;list();el.querySelectorAll(".block")[prev].focus();
+      });
+      el.append(next);
+    }
+    showBlock();
+  }
+  function analyze() {
+    revision++;
+    result=engine.compare(source[0],source[1]||null);
+    message(result.error);
+    chosen=Math.max(0,result.blocks.findIndex(b=>b.why!=="other"));
+    limit=60;
+    refreshTabs();list();showGuide();
+  }
+  function useSample(name) {
+    if (!Object.hasOwn(demo,name)) return;
+    if (!sample && (source[0]||source[1]) &&
+        !window.confirm(t("Replace both inputs with example text?","将两份输入都替换为示例？"))) return;
+    sample=name;fixed=false;
+    [source[0],source[1]]=demo[name];
+    changeSide(0);analyze();$("blocks").scrollTop=0;
+  }
+  function replace(value, wholeFile = false) {
+    if (sample && wholeFile && side === 0) source[1]="";
+    source[side]=value;
+    sample="";fixed=false;
+    analyze();
+  }
+  examples.forEach(btn=>btn.addEventListener("click",()=>useSample(btn.dataset.example)));
+  $("fix").addEventListener("click",()=>{
+    if (sample!=="labels"||fixed) return;
+    fixed=true;source[0]=demo.labels[0].replace("bash {1}","bash");
+    changeSide(0);analyze();jump(false);
+  });
+  $("jump").addEventListener("click",()=>jump(false));
+  $("old").addEventListener("click",()=>jump(true));
+  $("current").addEventListener("click",()=>changeSide(0));
+  $("previous").addEventListener("click",()=>changeSide(1));
+  $("reset").addEventListener("click",()=>{
+    sample="";fixed=false;source[0]=source[1]="";changeSide(0);analyze();input.focus();
+  });
+  $("clear").addEventListener("click",()=>{input.value="";replace("");input.focus();});
+  $("language").addEventListener("click",()=>{zh=!zh;lang();refreshTabs();list();showGuide();message(result.error);});
+  $("download").addEventListener("click",()=>{
+    if (result.error || !result.blocks.length) return;
+    const rows = [
+      t("# Readme Replay selection checklist","# Readme Replay 选取清单"), "",
+      t("v0.10.0 line selection preview. No commands were run. Lines include the opening and closing fences.",
+        "按 v0.10.0 的行号规则预览。没有执行命令。范围包含代码块的起止标记。"), "",
+      t("| Lines | Mode | Selection | Earlier body line |", "| 行号 | 模式 | 选取结果 | 旧版正文行 |"),
+      "| --- | --- | --- | --- |"
+    ];
+    for (const b of result.blocks) {
+      const status = b.why === "ready" ? t("Selectable","可选中") : t(...why[b.why].slice(0,2));
+      const earlier = b.matches === undefined ? "—" : b.matches === 1 ? String(b.oldLine) :
+          b.matches === 0 ? t("No match","无匹配") : b.matches+t(" matches"," 处匹配");
+      rows.push("| "+b.start+"–"+b.end+" | "+(b.mode || "—")+" | "+status+" | "+earlier+" |");
+    }
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(new Blob([rows.join("\n")+"\n"], {type:"text/markdown;charset=utf-8"}));
+    link.href=url;link.download="readme-replay-checklist.md";
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  });
+  input.addEventListener("input",e=>replace(input.value,e.inputType==="insertFromPaste" || e.inputType==="insertFromDrop"));
+  input.addEventListener("scroll",()=>{$("gutter").scrollTop=input.scrollTop;});
+  $("copy").addEventListener("click",async ()=>{
+    const cmd=$("command").textContent;
+    if (!cmd) return;
+    try {
+      await navigator.clipboard.writeText(cmd);
+      if (cmd===$("command").textContent) $("copied").textContent=t("Copied.","命令已复制。");
+    } catch {
+      const selected=getSelection();
+      selected.selectAllChildren($("command"));
+      $("copied").textContent=t("Selected. Copy the command manually.","已选中，请手动复制。");
+    }
+  });
+
+  $("open").addEventListener("click",()=>$("pick").click());
+  async function read(files) {
+    const stamp=++revision;
+    if (files.length!==1) return message("file");
+    const f=files[0];
+    if (f.size>engine.MAX_BYTES) return message("size");
+    try {
+      const value=new TextDecoder("utf-8",{fatal:true}).decode(await f.arrayBuffer());
+      if (stamp!==revision) return;
+      const err=engine.check(value);
+      if (err) return message(err);
+      if (!sample && source[side] &&
+          !window.confirm(t("Replace the selected version with this file?","用文件替换当前选中的版本？"))) return;
+      input.value=value.replace(/\r\n/g,"\n");
+      replace(input.value,true);
+      input.scrollTop=input.scrollLeft=0;
+    } catch { if (stamp===revision) message("binary"); }
+  }
+  $("pick").addEventListener("change",()=>{read($("pick").files);$("pick").value="";});
+  const drop=$("drop");
+  // Never let dropping a file elsewhere navigate away from the current page.
+  for (const event of ["dragover","drop"]) window.addEventListener(event,e=>{
+    if (e.dataTransfer.types.includes("Files")) e.preventDefault();
+  });
+  drop.addEventListener("dragover",e=>{
+    if (e.dataTransfer.types.includes("Files")) {e.preventDefault();drop.classList.add("dragging");}
+  });
+  drop.addEventListener("dragleave",()=>drop.classList.remove("dragging"));
+  drop.addEventListener("drop",e=>{
+    drop.classList.remove("dragging");
+    if (e.dataTransfer.files.length) {e.preventDefault();read(e.dataTransfer.files);}
+  });
+  lang();
+  const start = params.get("case");
+  if (start==="blank") analyze();
+  else useSample(Object.hasOwn(demo,start)?start:"labels");
+  $("app").hidden=false;
+})();

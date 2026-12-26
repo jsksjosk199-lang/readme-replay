@@ -12,6 +12,7 @@ body:
     attributes:
       label: "What did you try? · 试到哪一步？"
       options:
+        - README block selection or comparison · 代码块定位或版本对照
         - Browser preview only · 网页预览
         - Local CLI demo · 命令行演示
         - Local project · 本机项目
@@ -24,7 +25,7 @@ body:
     id: result
     attributes:
       label: "What happened? · 实际遇到了什么？"
-      description: "One sentence is enough. What did you expect and what did you see? · 一句话描述预期和结果即可。"
+      description: "One sentence is enough. For a skipped block, a made-up label and expected line number help. · 一句话即可。若代码块未选中，可给出虚构标签和预期行号。"
       placeholder: "I expected … but saw … / 我原以为……实际……"
     validations:
       required: true

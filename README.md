@@ -1,25 +1,25 @@
 # Readme Replay
 
-**Catch broken README commands even when they exit 0.**
+**Test a README command at two Git commits. Check what it prints, even when both runs exit 0.**
 
-In a real Bash Handbook example, both versions exited successfully. The old one printed the literal word `now`; adding a single `$` made it print the time. Readme Replay rejected the first output and accepted the fix.
+[**Open your README in the browser**](https://jsksjosk199-lang.github.io/readme-replay/inspect/) · [Try the CLI](#try-it) · [GitHub Actions](docs/github-actions.md) · [简体中文](README.zh-CN.md)
 
-| Same README example | Exit | Standard output | Replay |
-| --- | ---: | --- | --- |
-| Before | 0 | `now` | Failed: expected `:` |
-| After | 0 | A time containing `:` | Passed |
+Drop a Markdown file to find the examples Replay can select. Add an earlier copy to find the same command after it moves.
+The page works locally and runs no commands.
 
-[**Try output checks in your browser**](https://jsksjosk199-lang.github.io/readme-replay/#try-output) · [Real replay report](docs/field-test.md#a-one-character-documentation-fix) · [Offline demo](#single-file-demo) · [Install the skill](#try-it) · [简体中文](README.zh-CN.md)
+[![A shell example with a highlighting marker is skipped. A plain sh example is selectable.](docs/inspect/preview-en.png)](https://jsksjosk199-lang.github.io/readme-replay/inspect/)
 
-In the browser, add `total=3` below `ready` to see both checks pass. Copy the JSON for `--expect-all`. The preview compares text locally and runs no commands.
+In this sample, the first selectable command is on line 8. [Try removing `{1}`](https://jsksjosk199-lang.github.io/readme-replay/inspect/?case=labels) to include line 4, or [see why two old matches need review](https://jsksjosk199-lang.github.io/readme-replay/inspect/?case=duplicates). [Selection rules](docs/inspect-guide.md)
 
-**Does the example retry?** [See how two attempts can look like one success](https://jsksjosk199-lang.github.io/readme-replay/?case=attempts#try-output). `--expect-all` searches all of stdout. To require both fields on the same attempt, [check its final record](docs/retries.md).
+## What an exit code missed
 
-**What if Node ran zero tests?** [Open an empty run that exited 0](https://jsksjosk199-lang.github.io/readme-replay/node-test-summary/?case=empty). Switch to **3 passed**, then try a minimum of 4. [Reproduce it using Runfilm](docs/github-actions.md#runfilm-example) or [see the passing GitHub Actions run](https://github.com/jsksjosk199-lang/runfilm/actions/runs/51595479585).
+In [Bash Handbook](docs/field-test.md#a-one-character-documentation-fix), `echo now` printed the word `now`. Changing it to `echo $now` printed the time. Both exited 0. Checking for a colon in the output caught the old version.
 
-[Tell us what happened or where you got stuck](https://github.com/jsksjosk199-lang/readme-replay/issues/new?template=field-test.yml). One sentence helps. If Replay caught a problem for you, a GitHub star helps others find it.
+[Check output locally](https://jsksjosk199-lang.github.io/readme-replay/#try-output) · [Compare retries](https://jsksjosk199-lang.github.io/readme-replay/?case=attempts#try-output) · [Spot an empty Node test run](https://jsksjosk199-lang.github.io/readme-replay/node-test-summary/?case=empty) · [Offline demo](#single-file-demo)
 
-Readme Replay runs one reviewed example from a trusted Git repository at pinned commits and checks its output. Use it from your terminal, an agent, or GitHub Actions. It is open source under [MIT](LICENSE).
+[Share a result or a blocker](https://github.com/jsksjosk199-lang/readme-replay/issues/new?template=field-test.yml). An invented example is enough. If this helped you catch a mistake, a star helps other maintainers find it.
+
+The CLI runs a reviewed example from a trusted repository. Review the commands, project and dependencies first. The runner has access to the host and network. [MIT license](LICENSE).
 
 ## Try it
 
