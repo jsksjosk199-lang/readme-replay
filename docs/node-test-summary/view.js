@@ -5,9 +5,13 @@
   const floor = id("minimum");
   const exit = id("exit");
   const flag = id("flag");
+  let activeSample = "";
   const samples = [...document.querySelectorAll("[data-case]")];
   const labels = [...document.querySelectorAll("[data-zh]")];
   const original = labels.map(el => el.textContent);
+  const heading = document.querySelector("h1");
+  const lead = document.querySelector(".lead");
+  const defaultIntro = [heading.textContent, lead.textContent];
   const title = document.title;
   let zh = new URLSearchParams(location.search).get("lang") === "zh" ||
     (!location.search && document.documentElement.lang === "zh-CN");
@@ -18,11 +22,13 @@
     spec: ["ℹ", 3, 3, 0, 0, 0, "159.8322", 3],
     tap: ["#", 3, 3, 0, 0, 0, "187.2598", 3],
     empty: ["ℹ", 0, 0, 0, 0, 0, "43.927", 1],
+    filter: ["ℹ", 1, 1, 0, 0, 0, "295.5686", 1],
+    hit: ["ℹ", 1, 1, 0, 0, 0, "294.4544", 1],
     skips: ["ℹ", 3, 1, 0, 1, 1, "358.1106", 3],
     failed: ["#", 2, 1, 1, 0, 0, "382.4869", 1],
   };
 
-  function sample(name) {
+  function sample(name, keepMinimum = false) {
     const [mark, tests, pass, fail, skip, todo, ms, need] = cases[name];
     editor.value = [
       "tests " + tests, "suites 0", "pass " + pass, "fail " + fail,
@@ -30,14 +36,39 @@
     ].map(s => mark + " " + s + "\n").join("");
     editor.scrollTop = 0;
     editor.scrollLeft = 0;
-    floor.value = String(need);
+    if (!keepMinimum) floor.value = String(need);
     exit.value = fail ? "nonzero" : "zero";
     markSample(name);
     update();
   }
 
   function markSample(name) {
-    samples.forEach(el => el.setAttribute("aria-pressed", String(el.dataset.case === name)));
+    activeSample = name;
+    const button = name === "hit" ? "filter" : name;
+    samples.forEach(el => el.setAttribute("aria-pressed", String(el.dataset.case === button)));
+  }
+
+  function showFilter() {
+    const hit = activeSample === "hit";
+    const visible = hit || activeSample === "filter";
+    const result = id("filter-result");
+    result.hidden = id("filter-tools").hidden = !visible;
+    if (!visible) {
+      heading.textContent = t(defaultIntro[0], heading.dataset.zh);
+      lead.textContent = t(defaultIntro[1], lead.dataset.zh);
+      return;
+    }
+    heading.textContent = t("One pass. Did the test run?", "通过 1 项，测试跑了吗？");
+    lead.textContent = t("Compare the filters “missing” and “ready”. Both runs reported one pass. Only one ran the assertion.",
+      "分别用 missing 和 ready 筛选。两次都显示通过 1 项，只有一次执行了断言。");
+    result.textContent = hit
+      ? t("Filtering for “ready” ran the test. It printed ready-body-ok. The pass count stayed at 1.",
+          "筛选 ready 时，测试打印了 ready-body-ok。通过数仍为 1。")
+      : t("Filtering for “missing” matched no test. Node 24.24.0 counted app.test.cjs as a pass. The ready test never ran.",
+          "筛选 missing 时没有命中测试。Node 24.24.0 将文件 app.test.cjs 计为通过，里面的 ready 测试没执行。");
+    id("switch-filter").textContent = hit
+      ? t("Filter by missing", "改用 missing 筛选")
+      : t("Filter by ready", "改用 ready 筛选");
   }
 
   function invalid(r) {
@@ -69,8 +100,8 @@
     const c = r.counts;
     if (c.fail || c.cancelled) return t("Both failures and cancellations must be zero.",
       "失败和取消都必须是 0。");
-    if (!c.tests) return t("Node found no tests. A minimum of 1 catches an empty run.",
-      "Node 没有找到测试。要求至少通过 1 项，就能发现空跑。");
+    if (!c.tests) return t("Node reported zero tests. A minimum of 1 catches this result.",
+      "Node 汇总显示 0 项测试。要求至少通过 1 项就能拦住这次结果。");
     const have = t(c.pass + " passed. Minimum " + r.minimum + ". ", "通过 " + c.pass + " 项，最低 " + r.minimum + " 项。");
     if (c.pass < r.minimum) return have + (c.skipped || c.todo ?
       t("Skipped and todo tests do not count as passes.", "跳过和待办不计入通过数。") :
@@ -87,11 +118,14 @@
     id("verdict").textContent = bad ? t("Check input", "核对输入") :
       state === "pass" ? t("Would pass", "预计通过") : t("Would fail", "预计不通过");
     id("explanation").textContent = explain(r);
+    showFilter();
     for (const field of ["tests", "pass", "fail", "cancelled", "skipped", "todo"]) {
       id(field).textContent = r.counts ? r.counts[field] : "—";
     }
     floor.setAttribute("aria-invalid", String(r.error === "minimum"));
-    const number = floor.value === "4" ? "3" : "4";
+    const number = id("filter-tools").hidden
+      ? (floor.value === "4" ? "3" : "4")
+      : (floor.value === "2" ? "1" : "2");
     const toggle = id("switch-minimum");
     toggle.dataset.to = number;
     toggle.textContent = t("Try " + number, "改为 " + number);
@@ -112,6 +146,8 @@
   }
 
   samples.forEach(el => el.addEventListener("click", () => sample(el.dataset.case)));
+  id("switch-filter").addEventListener("click", () =>
+    sample(activeSample === "filter" ? "hit" : "filter", true));
   editor.addEventListener("input", () => { markSample(""); update(); });
   floor.addEventListener("input", update);
   exit.addEventListener("change", () => { markSample(""); update(); });

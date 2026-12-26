@@ -12,7 +12,7 @@
   <link rel="canonical" href="https://jsksjosk199-lang.github.io/readme-replay/node-test-summary/">
   <link rel="stylesheet" href="style.css">
   <script defer src="summary.js"></script>
-  <script defer src="view.js"></script>
+  <script defer src="view.js?v=2"></script>
 </head>
 <body>
 <header>
@@ -34,6 +34,7 @@
         <button type="button" data-case="spec" data-zh="3 项通过 · spec">3 passed · spec</button>
         <button type="button" data-case="tap" data-zh="3 项通过 · TAP">3 passed · TAP</button>
         <button type="button" data-case="empty" data-zh="0 项测试">No tests</button>
+        <button type="button" data-case="filter" data-zh="按名称筛选">Name filter</button>
         <button type="button" data-case="skips" data-zh="含跳过和待办">Skipped + todo</button>
         <button type="button" data-case="failed" data-zh="1 项失败">1 failed</button>
       </div>
@@ -60,6 +61,11 @@
       <div class="decision" id="decision" role="status" aria-atomic="true" tabindex="-1">
         <div class="line"><strong id="verdict"></strong><code id="status"></code></div>
         <p id="explanation"></p>
+        <p id="filter-result" hidden></p>
+      </div>
+      <div class="footlinks" id="filter-tools" hidden>
+        <button type="button" id="switch-filter"></button>
+        <a href="https://github.com/jsksjosk199-lang/readme-replay/blob/main/docs/github-actions.md#when-a-name-filter-misses" data-zh="复现与修正">Reproduce and fix</a>
       </div>
       <dl id="stats">
         <div><dt data-zh="总数">Tests</dt><dd id="tests"></dd></div>

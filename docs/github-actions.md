@@ -67,7 +67,7 @@ In the [Stock Watch pilot](https://github.com/jsksjosk199-lang/readme-replay/iss
 
 Switch between spec and TAP, then choose **No tests**. The command still exits 0. A minimum of 1 catches the empty run. The browser compares the text and the exit you select locally. It cannot confirm what ran. Use a redacted footer and review the actual assertions to verify which cases passed.
 
-`node --test` can report zero failures and exit 0 when it discovers zero tests. For a trusted, self-contained shell example that ends with one Node test run, choose a minimum number of passes. A minimum of 1 catches an empty run. A minimum of 47 also catches a drop from 47 to 46, while allowing 48 or more.
+`node --test` can report zero failures and exit 0 when it discovers zero tests. For a trusted, self-contained shell example that ends with one Node test run, choose a minimum number of passes. A minimum of 1 catches a summary with zero passes. A minimum of 47 also catches a drop from 47 to 46, while allowing 48 or more. [Name filters need an extra check](#when-a-name-filter-misses).
 
 Use Python 3.10+, Git, Bash and Node 24 with npm. These commands use the [source CLI](../skills/readme-replay/scripts/replay.py) from a Readme Replay checkout. The single-file CLI works with the same options. Replace `PROJECT` with a trusted local Git checkout and `Tests` with the exact heading above the example.
 
@@ -97,6 +97,51 @@ The proposal sets up Node 24 with package caching disabled and uses [this pinned
 | Command failed or timed out | `nonzero_exit` or `timeout` takes precedence |
 
 The reader expects a single uncolored Node 24 `spec` or `tap` footer at the end of stdout, from `tests` through `duration_ms`. Skipped and TODO tests do not count as passes. Custom reporters, Jest, extra output after the footer and multi-package runs are outside this check. A pass count cannot establish which specific tests ran.
+
+### When a name filter misses
+
+[Compare the two summaries](https://jsksjosk199-lang.github.io/readme-replay/node-test-summary/?case=filter) · [中文对照](https://jsksjosk199-lang.github.io/readme-replay/node-test-summary/?lang=zh&case=filter)
+
+Both runs reported one pass. Only one ran the assertion. [Node filters test names independently of file selection](https://nodejs.org/docs/latest-v24.x/api/test.html#filtering-tests-by-name). On Windows with Node 24.24.0 and default process isolation, the unmatched run counted the file itself.
+
+To reproduce, save this as `app.test.cjs` in an empty directory.
+
+```js
+const { test, after } = require('node:test')
+const assert = require('node:assert/strict')
+let completed = 0
+
+test('ready', () => {
+  assert.equal(1 + 2, 3)
+  completed++
+  console.log('ready-body-ok')
+})
+```
+
+Run each command separately.
+
+```sh
+node --test --test-reporter=spec --test-name-pattern=missing app.test.cjs
+```
+
+```sh
+node --test --test-reporter=spec --test-name-pattern=ready app.test.cjs
+```
+
+| Filter | Item Node marked as passed | Printed ready-body-ok | Exit | Replay with a minimum of 1 |
+| --- | --- | --- | --- | --- |
+| missing | app.test.cjs | No | 0 | Pass |
+| ready | ready | Yes | 0 | Pass |
+
+For a dedicated smoke check that **must** run `ready` once, append this line to the file and run both commands again.
+
+```js
+after(() => assert.equal(completed, 1, 'expected ready exactly once'))
+```
+
+With this guard the first command exits 1 and Replay reports `nonzero_exit`. The second still passes. The hook only runs if Node loads the file. Keep it out of suites that intentionally select subsets, and keep the minimum for reports with zero passes. The preview uses saved results. Pasted summaries alone cannot tell you which callback ran.
+
+两次命令的汇总都是 1 项通过。只有筛选 `ready` 的那次执行了断言。对必须执行一次的独立冒烟测试，可以在文件末尾加上上面的 `after` 检查。筛错名称时，退出码会变成 1。若整个文件都没加载，钩子也不会运行。允许开发者只跑部分测试的套件不适合加这个限制。
 
 ### Runfilm example
 

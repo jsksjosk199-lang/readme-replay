@@ -57,7 +57,7 @@ If you maintain a README, pick a short example that runs locally and has a known
 
 [Step-by-step setup](docs/github-actions.md#keep-a-reviewed-example-working-on-every-trusted-update) · [Real Table Delta check: a wrong CSV report was detected in a controlled local regression](docs/adoption-example.md) · [Share an actual use case or integration need](https://github.com/jsksjosk199-lang/readme-replay/issues/2)
 
-**Does your README say `npm test`?** Node can exit successfully with zero tests. Use [`--min-node-passes 1`](docs/github-actions.md#require-passing-node-tests) in the CLI to catch empty runs while letting the suite grow. The generated workflow uses Node 24 and a pinned Action commit.
+**Does your README say `npm test`?** [`--min-node-passes 1`](docs/github-actions.md#require-passing-node-tests) catches a summary with zero passes. A name filter can still miss every test and report a file as one pass. [Compare two runs that both say “1 passed”](https://jsksjosk199-lang.github.io/readme-replay/node-test-summary/?case=filter).
 
 In a [local trial on gated-mcp](https://github.com/jsksjosk199-lang/readme-replay/issues/2#issuecomment-7658764973), the repository owner's AI assistant reported that `npm test` passed 47 tests and exited 0 three times. Readme Replay passed the checks with minimums of 1 and 47. When the assistant deliberately raised the minimum to 48, Replay returned `node_check_failed` and exited 1.
 

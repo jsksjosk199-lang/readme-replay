@@ -57,6 +57,14 @@ class NodePreviewTests(unittest.TestCase):
                       for minimum in (1, 3, 4, 47, 48, 999999999)
                       for nonzero in (True, False)])
 
+    def test_file_and_named_test_can_have_the_same_footer_counts(self):
+        # Node 24.24.0, default process isolation. Only the second ran ready.
+        missed = "✔ app.test.cjs (10ms)\n" + footer(passed=1, duration="295.5686")
+        hit = "ready-body-ok\n✔ ready (1ms)\n" + footer(passed=1, duration="294.4544")
+        self.compare([(text, str(minimum), False)
+                      for text in (missed, hit) for minimum in (1, 2)])
+        self.assertEqual(PARSE(BytesIO(missed.encode())), PARSE(BytesIO(hit.encode())))
+
     def test_field_order_spacing_and_end_of_output(self):
         text = footer("#")
         rows = [
