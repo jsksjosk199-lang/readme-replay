@@ -41,7 +41,7 @@ gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.10.0 --agent co
 
 你也可以直接给出具体示例的 GitHub 行链接和预期输出。旧版里有唯一相同的代码块时会自动匹配。示例改过或重复出现时，可以同时给出旧版的行号。工具支持 Bash、PowerShell，以及带 `$ ` 提示符的 `console` 或 `shell-session` 终端示例。需要 Git 2.31+、Python 3.10+ 和 Bash 或 PowerShell 7.4+。Windows 的 Bash 和终端示例使用 Git Bash。
 
-平时用 Codex 或 Claude Code 管理插件的话，可以直接添加这个仓库作为插件源。 [原生插件安装命令](docs/plugins.md)
+使用 GitHub Copilot CLI、Codex 或 Claude Code 时，可以[加载插件并检查本机副本](docs/plugins.md#中文自检)。示例中两次命令都返回 0，安装自检还要识别哪次总数错了。
 
 ## 不只是体验：让自己的项目持续检查文档
 

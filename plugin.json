@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "readme-replay",
+  "version": "0.10.0",
+  "description": "Inspect a README command at two Git commits, review the selected lines, then replay the example and compare its output even when both runs exit 0.",
+  "author": {
+    "name": "jsksjosk199-lang",
+    "url": "https://github.com/jsksjosk199-lang"
+  },
+  "homepage": "https://jsksjosk199-lang.github.io/readme-replay/inspect/",
+  "repository": "https://github.com/jsksjosk199-lang/readme-replay",
+  "license": "MIT",
+  "keywords": [
+    "readme",
+    "documentation-testing",
+    "markdown",
+    "git",
+    "cli"
+  ]
+}

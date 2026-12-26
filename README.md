@@ -41,7 +41,7 @@ Open a Git repository in an agent that supports Agent Skills and try this prompt
 
 You can also give the agent a GitHub permalink to a specific example and the output you expect. The skill runs reviewed Bash and PowerShell fences from trusted local projects. Bash also handles terminal transcripts with `$ ` prompts. It needs Git 2.31+, Python 3.10+, and Bash or PowerShell 7.4+. On Windows use Git Bash for Bash fences and transcripts.
 
-Use the [native plugin setup](docs/plugins.md) if you manage skills through the Codex or Claude Code plugin interface.
+Using GitHub Copilot CLI, Codex or Claude Code? [Load the skill and check your copy](docs/plugins.md). The install check catches a wrong total even when both commands exit 0.
 
 ## Use it in a real project, not just a demo
 
