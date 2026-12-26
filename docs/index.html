@@ -98,7 +98,7 @@ a{color:var(--blue)}
 #attempt-explain{color:var(--soft)}
 #try-output[data-example="attempts"] #check-result{color:var(--blue)}
 @media(max-width:680px){
-  #try-output > .try-presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
+  #try-output > .try-presets,#attempt-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
   #try-output[data-example="attempts"] .try-inputs{margin-top:.8rem;gap:.55rem}
   #try-output[data-example="attempts"] textarea:not([readonly]){height:5.4rem;padding:.55rem;font-size:.88rem}
   #try-output[data-example="attempts"] .try-presets{gap:.35rem}
@@ -190,7 +190,7 @@ a{color:var(--blue)}
   </div>
   <div class="try-inputs">
     <div>
-      <label for="check-stdout" data-zh="本次标准输出">One run’s stdout</label>
+      <label for="check-stdout" data-zh="命令的标准输出">Command stdout</label>
       <textarea id="check-stdout" rows="4" translate="no" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="try-privacy">ready</textarea>
     </div>
     <div>
@@ -207,10 +207,11 @@ total=3</textarea>
       <button type="button" data-run="split" data-zh="分散命中">Split matches</button>
       <button type="button" data-run="first" data-zh="仅 A 满足">Only A</button>
       <button type="button" data-run="last" data-zh="仅 B 满足">Only B</button>
+      <button type="button" data-run="runs" data-zh="两轮都叫 B">Two runs, same B</button>
     </div>
     <output id="attempt-verdict" aria-live="polite" aria-atomic="true"></output>
-    <p id="attempt-explain" class="hint" data-zh="只有这三组内置示例会演示逐次检查。CLI 的 --expect-all 和下方 JSON 只检查整段输出。">This comparison uses the three built-in examples. The CLI’s --expect-all and the JSON below check the entire output.</p>
-    <a href="https://github.com/jsksjosk199-lang/readme-replay/blob/main/docs/retries.md" data-zh="查看如何按尝试 ID 断言">Check a specific attempt ID in a test</a>
+    <p id="attempt-explain" class="hint" data-zh="仅内置示例演示逐条判断。CLI 的 --expect-all 和下方 JSON 只检查整段输出。">Only the built-in examples compare records. The CLI’s --expect-all and the JSON below check the entire output.</p>
+    <a href="https://github.com/jsksjosk199-lang/readme-replay/blob/main/docs/retries.md" data-zh="查看按运行和尝试 ID 检查的 Python 示例">Check both run and attempt IDs in Python</a>
   </div>
   <div id="trap" hidden>
     <p id="trap-note" aria-live="polite"></p>
@@ -373,6 +374,6 @@ total=3</textarea>
   pause();
 })();
 </script>
-<script src="output-preview.js?v=3"></script>
+<script src="output-preview.js?v=4"></script>
 </body>
 </html>

@@ -27,8 +27,9 @@
     { key: "split", rows: [["A", "ready", 30], ["B", "failed", 3]] },
     { key: "first", rows: [["A", "ready", 3], ["B", "failed", 30]] },
     { key: "last",  rows: [["A", "ready", 30], ["B", "ready", 3]] },
-  ].map(({key, rows}) => ({
-    key,
+    { key: "runs", target: "R2/B", rows: [["R1/B", "ready", 3], ["R2/B", "failed", 3]] },
+  ].map(({key, rows, target = "B"}) => ({
+    key, target,
     log: rows.map(([id, status, total]) => id + " status=" + status + " total=" + total + " items").join("\n"),
     hits: rows.filter(([, status, total]) => status === "ready" && total === 3).map(([id]) => id)
   }));
@@ -73,16 +74,26 @@
     byId("attempt-demo").hidden = !trial;
     if (trial) {
       section.dataset.example = "attempts";
+      choices.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.run === trial.key)));
+      const matched = trial.hits.includes(trial.target);
+      if (trial.key === "runs") {
+        title.textContent = zh ? "两轮都有 B，哪一轮成功了？" : "Both runs have a retry B. Which one passed?";
+        intro.textContent = zh
+          ? "同一条命令打印了两轮日志。只检查第二轮的 B（R2/B）是否为 ready 且数量为 3。"
+          : "One command prints two runs. We need retry B in the second run (R2/B) to be ready with 3 items.";
+        byId("attempt-verdict").textContent = zh
+          ? (matched ? "R2/B 通过。" : "只有 R1/B 成功。R2/B 的状态为 failed，不能沿用第一轮的结果。")
+          : (matched ? "R2/B passes." : "Only R1/B passes. R2/B failed. Select the run before checking B.");
+        return;
+      }
       title.textContent = zh ? "两项都匹配，来自同一次尝试吗？" : "Two matches. Did they come from the same attempt?";
       intro.textContent = zh
         ? "A 先运行，B 是重试。每次尝试只保留一条最终记录。要求状态为 ready，数量为 3。"
         : "A ran first. B is the retry. Each has one final record. We want ready and 3 items together.";
-      choices.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.run === trial.key)));
       const any = trial.hits.join(", ");
-      const last = trial.hits.includes("B");
       byId("attempt-verdict").textContent = zh
-        ? (any ? "只有 " + any + " 同时满足两项。" : "两次都未同时满足。") + (last ? "指定 B 时通过。" : "指定 B 时不通过。")
-        : (any ? "Only " + any + " qualifies. " : "Neither attempt qualifies. ") + (last ? "Requiring B passes." : "Requiring B fails.");
+        ? (any ? "只有 " + any + " 同时满足两项。" : "两次都未同时满足。") + (matched ? "指定 B 时通过。" : "指定 B 时不通过。")
+        : (any ? "Only " + any + " qualifies. " : "Neither attempt qualifies. ") + (matched ? "Requiring B passes." : "Requiring B fails.");
       return;
     }
     if (!active) {
@@ -192,9 +203,9 @@
     }
   });
   const preset = new URLSearchParams(location.search).get("case");
-  if (preset === "near-miss" || preset === "attempts") {
-    if (preset === "attempts") showAttempts("split");
-    else nearMiss();
+  if (preset === "near-miss" || preset === "attempts" || preset === "runs") {
+    if (preset === "near-miss") nearMiss();
+    else showAttempts(preset === "runs" ? "runs" : "split");
     document.querySelector(".lang").href =
       (zh ? "?case=" : "?lang=zh&case=") + preset + "#try-output";
   } else {

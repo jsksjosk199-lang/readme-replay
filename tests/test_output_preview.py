@@ -67,17 +67,23 @@ class OutputPreviewTests(unittest.TestCase):
         script = "process.stdout.write(JSON.stringify(require(process.argv[1]).attempts))"
         samples = json.loads(subprocess.check_output(
             ["node", "-e", script, str(PREVIEW)], timeout=15))
-        self.assertEqual([s["key"] for s in samples], ["split", "first", "last"])
-        self.assertEqual([s["hits"] for s in samples], [[], ["A"], ["B"]])
+        self.assertEqual([s["key"] for s in samples], ["split", "first", "last", "runs"])
+        self.assertEqual([s["hits"] for s in samples], [[], ["A"], ["B"], ["R1/B"]])
+        self.assertEqual([s["target"] for s in samples], ["B", "B", "B", "R2/B"])
+        self.assertEqual([s["target"] in s["hits"] for s in samples], [False, False, True, False])
         items = ["status=ready", "total=3 items"]
         cases = [(s["log"], "\n".join(items)) for s in samples]
         for sample, result in zip(samples, self.preview(cases), strict=True):
             self.assertEqual(result["missing"], [])
             self.assertEqual(RUNNER["missing_literals"](
                 BytesIO(sample["log"].encode()), items), [])
-            qualifying = [row[0] for row in sample["log"].splitlines()
-                          if row[1:] == " status=ready total=3 items"]
+            qualifying = [row.split()[0] for row in sample["log"].splitlines()
+                          if row.partition(" ")[2] == "status=ready total=3 items"]
             self.assertEqual(qualifying, sample["hits"])
+        reused = samples[-1]["log"]
+        self.assertEqual(reused, "R1/B status=ready total=3 items\nR2/B status=failed total=3 items")
+        self.assertEqual(RUNNER["missing_literals"](
+            BytesIO(reused.encode()), ["R2/B", *items]), [])
 
     def test_large_output_is_rejected_without_truncation(self):
         response = self.preview([("a" * 262145, "a\nb")])
