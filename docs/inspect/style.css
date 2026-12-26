@@ -88,6 +88,13 @@ h2 { line-height:1.25; font-size:1.18rem; font-weight:680; letter-spacing:-.02em
 details { margin:1.6rem 0; max-width:57rem }
 .report { display:flex; align-items:center; flex-wrap:wrap; gap:.6rem 1rem; margin-top:1.15rem; color:var(--muted); font-size:.88rem }
 .report span { flex:1 1 15rem }
+#feedback[open] { border:1px solid var(--line); background:var(--card); border-radius:.8rem; padding:1rem }
+#feedback summary { color:var(--green) }
+#project-label { display:flex; align-items:flex-start; gap:.45rem; cursor:pointer; font-size:.94rem }
+#project { accent-color:var(--accent); margin:.21rem 0 0; width:1rem; height:1rem; flex:none }
+#feedback #note { border-inline-start:3px solid var(--accent); background:var(--hint); color:var(--ink); padding:.8rem 1rem; white-space:pre-line; overflow-wrap:anywhere }
+#feedback .mini-actions { font-size:.9rem }
+#note-status { color:var(--green) }
 summary { cursor:pointer; font-weight:600; font-size:.95rem }
 details p { font-size:.92rem; color:var(--muted); margin:.65rem 0 }
 footer { gap:.85rem 1.5rem; border-top:1px solid var(--line); padding:1.3rem 0 2.2rem; flex-wrap:wrap; font-size:.9rem }

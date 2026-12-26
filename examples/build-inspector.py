@@ -25,6 +25,9 @@ in the header if necessary. Checking files does not require a network connection
    opening label. The selector skips it and can select line 8.
 4. Select Package tabs. Inspect the labels for the two package managers.
    Only line 16 can be selected by line. Try downloading the checklist.
+5. Open a file in Earlier first. Only that file should remain until you
+   add Current. Expand Share the result to copy a note without any source
+   text or line numbers. Sharing is optional.
 
 All samples are invented. You do not need to install dependencies or run any
 of the examples. The tool reads text locally. It cannot verify command output.
@@ -41,6 +44,8 @@ before sharing. CLI commands assume a separate CLI and a Git checkout.
 3. 清空后打开 samples/annotated.md。第 4 行上方有高亮标记，
    第 8 行才是首条可以直接按行选择的命令。
 4. 试试“文档站代码组”。查看两个选项卡的标签和第 16 行的命令，再下载清单。
+5. 也可以先在“旧版本”打开文件。此时演示内容会清除，等你加入“当前版本”再比对。
+   展开“只分享检查结论”，可复制不含原文和行号的结论。是否分享由你决定。
 
 文件都是合成样例。检查器不执行命令或验证输出，不上传文档。打包内容不含 CLI 或 Git 仓库。
 清单只含行号、模式和选取结果。分享前请自行核对。
@@ -77,8 +82,8 @@ def offline_html():
     page = page.replace('href="../', 'href="' + URL)
     if "</script" in (logic + view).lower() or "</style" in css.lower():
         raise ValueError("Unexpected closing tag in the offline source")
-    page = once(page, '<link rel="stylesheet" href="style.css?v=2">', '<style>' + css + '</style>')
-    for script in ("fences.js", "view.js?v=2"):
+    page = once(page, '<link rel="stylesheet" href="style.css?v=3">', '<style>' + css + '</style>')
+    for script in ("fences.js?v=3", "view.js?v=3"):
         page = once(page, f'<script defer src="{script}"></script>', "")
     page = re.sub(r'^[ \t]*<a id="offline" .*?</a>\n', '', page, count=1, flags=re.M)
     if 'id="offline"' in page or 'readme-replay-browser.zip' in page:

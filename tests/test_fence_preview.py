@@ -40,7 +40,7 @@ def preview(inputs):
       const out = cases.map(pair => {
         const result = f.compare(...pair);
         return {error: result.error, blocks: result.blocks.map(b=>({
-          ...b, cmd: f.command(b), inventory: f.inventory(b)
+          ...b, cmd: f.command(b), inventory: f.inventory(b), note: f.outcome(b)
         }))};
       });
       process.stdout.write(JSON.stringify(out));
@@ -119,6 +119,39 @@ class FencePreviewTests(unittest.TestCase):
                         ["ok", "bad\0buffer"], ["a\rb"], [block("bash", " "*150000+"x")]])
         self.assertEqual([row["error"] for row in rows],
                          ["", "size", "size", "lines", "binary", "binary", "cr", ""])
+
+    def test_earlier_or_current_first_displaces_only_untouched_samples(self):
+        script = """
+          const f = require(process.argv[1]);
+          const results = [];
+          for (const first of [0, 1]) {
+            const pair = ['practice A', 'practice B'], sample = [true, true];
+            f.replaceVersion(pair, sample, first, 'my first document', true);
+            results.push([pair[first], pair[1-first], ...sample]);
+            f.replaceVersion(pair, sample, 1-first, 'my second document', true);
+            results.push([pair[first], pair[1-first], ...sample]);
+          }
+          const doc = ['practice', ''], sample = [true, false];
+          f.replaceVersion(doc, sample, 1, 'typed', false);
+          results.push([...doc, ...sample]);
+          process.stdout.write(JSON.stringify(results));
+        """
+        rows = json.loads(subprocess.check_output(["node", "-e", script, str(JS)], timeout=20))
+        self.assertEqual(rows, [
+            ["my first document", "", False, False],
+            ["my first document", "my second document", False, False],
+        ] * 2 + [["", "typed", False, False]])
+
+    def test_feedback_uses_categories_only(self):
+        sample = block("sh", "echo private-example")
+        shifted = "\n" * 81 + sample
+        cases = [[sample], [sample, shifted], [sample, sample], [sample, sample + "\n" + sample],
+                 [sample, block("sh", "echo other")], [block("sh [personal-label]", "npm run private")],
+                 [block("unknown-not-for-sharing")], [block("python", "print('private')")]]
+        self.assertEqual([x["blocks"][0]["note"] for x in preview(cases)], [
+            ["ready", ""], ["ready", "moved"], ["ready", "same"], ["ready", "ambiguous"],
+            ["ready", "missing"], ["metadata", ""], ["other", ""], ["python", ""],
+        ])
 
 
 if __name__ == "__main__":

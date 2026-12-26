@@ -19,6 +19,7 @@
                  "# Test\n\n"+fence+"sh\nnpm test\n"+fence+"\n\n## CI\n\n"+fence+"bash\nnpm test\n"+fence],
   };
   const source = ["",""];
+  const practice = [false, false];
   let sample = "", fixed = false, side = 0, chosen = 0, limit = 60, revision = 0;
   let result = {blocks:[]};
   const messages = {
@@ -92,6 +93,9 @@
       "前两个代码块用了 VitePress 的选项卡写法。选择器会跳过这两处，只有第 16 行能直接选中。可以保留标签，用命令清单核对前两处的位置。");
     if (sample === "duplicates") text = t("The earlier file contains the same command twice. Choose a baseline line after reviewing both.", "旧文件里有两处相同命令。请先查看两处内容，再决定要比对哪一处。");
     if (side) text = t("Editing the earlier version. Results describe the current file, matched against this one.", "正在编辑旧版本。结果仍列出当前版本的代码块，并与这里的内容比对。");
+    if (!source[0] && source[1]) text = t(
+      "Earlier version loaded. Open Current and add the other document to compare them.",
+      "已保留旧版。请切到“当前版本”，加入另一份文档后再比对。");
     $("guide").textContent = text;
   }
   const why = {
@@ -123,6 +127,38 @@
     if (b.why !== "ready") return ["amber",t("Skipped","跳过")];
     return ["green", b.mode === "python" ? t("Python opt-in","Python 选项") : t("Selectable","可选中")];
   }
+  function showNote(block) {
+    const panel = $("feedback"), project = $("project");
+    panel.hidden = !!result.error || !source[0].trim();
+    $("note-status").textContent = "";
+    $("note").textContent = "";
+    if (panel.hidden) {
+      panel.open = false;
+      return;
+    }
+    const hasExample = practice.some(Boolean);
+    $("project-label").hidden = hasExample;
+    project.disabled = hasExample;
+    const origin = hasExample ? t("Includes a built-in example.", "含内置示例。")
+      : project.checked ? t("I checked a document I help maintain.", "我检查了自己参与维护的项目文档。")
+      : t("Document source unspecified.", "未说明文档来源。");
+    const [status, match] = engine.outcome(block);
+    const resultText = {
+      none: t("No fenced blocks found.", "未找到围栏代码块。"),
+      ready: t("Replay can locate this block by line.", "选定的代码块可按行定位。"),
+      python: t("The selected block needs the Python option.", "选定的代码块需启用 Python 选项。"),
+    }[status] || t("Skipped", "已跳过") + " · " + t(...why[status].slice(0,2));
+    const earlier = {
+      missing: t("No earlier match.", "旧版未匹配。"),
+      ambiguous: t("Multiple earlier matches.", "旧版有多处匹配。"),
+      same: t("Same position in both versions.", "两版位置相同。"),
+      moved: t("The example moved.", "示例移动过。"),
+    }[match];
+    $("note").textContent = [
+      t("Readme Replay v0.10.0 browser preview. No commands ran.", "Readme Replay v0.10.0 浏览器预览，未执行命令。"),
+      origin, resultText, earlier
+    ].filter(Boolean).join(" ");
+  }
   function showBlock() {
     const b = result.blocks[chosen];
     const seq = $("blocks").querySelectorAll(".block");
@@ -130,6 +166,8 @@
     $("copied").textContent = "";
     $("command").textContent = "";
     $("explain").hidden = !b;
+    $("compare").textContent = "";
+    showNote(b);
     if (!b) return;
     $("location").textContent = "L" + b.start + "–" + b.end;
     const ready = b.why === "ready";
@@ -236,6 +274,7 @@
   }
   function analyze() {
     revision++;
+    $("project").checked = false;
     result=engine.compare(source[0],source[1]||null);
     message(result.error);
     chosen=Math.max(0,result.blocks.findIndex(b=>b.why!=="other"));
@@ -248,11 +287,11 @@
         !window.confirm(t("Replace both inputs with example text?","将两份输入都替换为示例？"))) return;
     sample=name;fixed=false;
     [source[0],source[1]]=demo[name];
+    practice[0]=true;practice[1]=!!source[1];
     changeSide(0);analyze();$("blocks").scrollTop=0;
   }
   function replace(value, wholeFile = false) {
-    if (sample && wholeFile && side === 0) source[1]="";
-    source[side]=value;
+    engine.replaceVersion(source,practice,side,value,wholeFile);
     sample="";fixed=false;
     analyze();
   }
@@ -267,6 +306,7 @@
   $("current").addEventListener("click",()=>changeSide(0));
   $("previous").addEventListener("click",()=>changeSide(1));
   $("reset").addEventListener("click",()=>{
+    practice.fill(false);
     sample="";fixed=false;source[0]=source[1]="";changeSide(0);analyze();input.focus();
   });
   $("clear").addEventListener("click",()=>{input.value="";replace("");input.focus();});
@@ -294,18 +334,21 @@
   });
   input.addEventListener("input",e=>replace(input.value,e.inputType==="insertFromPaste" || e.inputType==="insertFromDrop"));
   input.addEventListener("scroll",()=>{$("gutter").scrollTop=input.scrollTop;});
-  $("copy").addEventListener("click",async ()=>{
-    const cmd=$("command").textContent;
-    if (!cmd) return;
+  $("project").addEventListener("change",()=>showNote(result.blocks[chosen]));
+  async function copyText(element, notice, copied) {
+    const text = element.textContent;
+    if (!text) return;
     try {
-      await navigator.clipboard.writeText(cmd);
-      if (cmd===$("command").textContent) $("copied").textContent=t("Copied.","命令已复制。");
+      await navigator.clipboard.writeText(text);
+      if (text===element.textContent) notice.textContent=copied;
     } catch {
-      const selected=getSelection();
-      selected.selectAllChildren($("command"));
-      $("copied").textContent=t("Selected. Copy the command manually.","已选中，请手动复制。");
+      if (text!==element.textContent || !element.getClientRects().length) return;
+      getSelection().selectAllChildren(element);
+      notice.textContent=t("Selected. Copy manually.","已选中，请手动复制。");
     }
-  });
+  }
+  $("copy").addEventListener("click",()=>copyText($("command"),$("copied"),t("Copied.","命令已复制。")));
+  $("copy-note").addEventListener("click",()=>copyText($("note"),$("note-status"),t("Result copied.","结论已复制。")));
 
   $("open").addEventListener("click",()=>$("pick").click());
   async function read(files) {

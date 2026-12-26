@@ -10,9 +10,9 @@
   <link rel="canonical" href="https://jsksjosk199-lang.github.io/readme-replay/inspect/">
   <title>Find README code blocks by line · Readme Replay</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2311262a'/%3E%3Cpath d='M9 10l6 6-6 6M17 22h7' fill='none' stroke='%2385ebbb' stroke-width='3'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=2">
-  <script defer src="fences.js"></script>
-  <script defer src="view.js?v=2"></script>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script defer src="fences.js?v=3"></script>
+  <script defer src="view.js?v=3"></script>
 </head>
 <body>
   <header>
@@ -88,6 +88,21 @@
         <button id="download" type="button" data-zh="下载检查清单 (.md)">Download checklist (.md)</button>
         <span data-zh="仅保存行号、类型和选取结果，不含文件名、代码或原始标签。">Only line numbers, types and selection results. No filenames, code or raw labels.</span>
       </div>
+      <details id="feedback" hidden>
+        <summary data-zh="只分享检查结论，不公开文档">Share the result without your document</summary>
+        <p data-zh="只复制下方文字，不含文件名、代码、标签或行号。不会自动发送。">Only the text below is copied. It leaves out filenames, code, labels and line numbers. Nothing is sent automatically.</p>
+        <label id="project-label" hidden>
+          <input type="checkbox" id="project" autocomplete="off">
+          <span data-zh="我检查的是自己参与维护的项目文档。">I checked documentation for a project I help maintain.</span>
+        </label>
+        <p id="note" translate="no" aria-live="polite"></p>
+        <div class="mini-actions">
+          <button type="button" id="copy-note" data-zh="复制结论">Copy result</button>
+          <a id="issue" href="https://github.com/jsksjosk199-lang/readme-replay/issues/new?template=field-test.yml" rel="noopener noreferrer" target="_blank" data-zh="打开 GitHub 公开反馈表 ↗">Open public GitHub form ↗</a>
+          <span id="note-status" role="status"></span>
+        </div>
+        <p data-zh="想反馈时，把结论粘贴到表格或原讨论里，补一句你原本的预期即可。">If you choose to share, paste the result into the form or the original discussion and add what you expected.</p>
+      </details>
       <details>
         <summary data-zh="这里的“可选中”是什么意思？">What does “selectable” mean?</summary>
         <p data-zh="预览对应 Readme Replay v0.10.0 的按行选取规则，只识别缩进 0 至 3 个空格、以至少三个反引号或波浪线开始的围栏代码块。它不渲染文档，也不检查命令是否正确、安全或可运行。">This preview follows Readme Replay v0.10.0 line selection. It looks for fenced code blocks starting with at least three backticks or tildes after zero to three spaces. It does not render Markdown or determine whether a command is correct, safe or runnable.</p>

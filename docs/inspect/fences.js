@@ -124,7 +124,33 @@
     }
     return "";
   }
-  const api = { MAX_BYTES, MAX_LINES, check, scan, compare, command, inventory };
+  // The first imported document replaces the practice pair, in either order.
+  // Keep the opposite input if the reader has already edited or opened it.
+  function replaceVersion(pair, practice, side, text, imported) {
+    const other = 1 - side;
+    if (practice[other] && (imported || (!pair[side] && text))) {
+      pair[other] = "";
+      practice[other] = false;
+    }
+    pair[side] = text;
+    practice[side] = false;
+  }
+
+  // Expose fixed categories only. The shareable note needs neither source
+  // strings nor positions, match counts, labels, commands or filenames.
+  function outcome(block) {
+    if (!block) return ["none", ""];
+    if (block.why !== "ready") {
+      const reasons = ["metadata", "unsupported", "empty", "open", "prompt", "continuation", "incomplete"];
+      return [reasons.includes(block.why) ? block.why : "other", ""];
+    }
+    const current = block.mode === "python" ? "python" : "ready";
+    if (block.matches === undefined) return [current, ""];
+    if (block.matches === 0) return [current, "missing"];
+    if (block.matches > 1) return [current, "ambiguous"];
+    return [current, block.line === block.oldLine ? "same" : "moved"];
+  }
+  const api = { MAX_BYTES, MAX_LINES, check, scan, compare, command, inventory, replaceVersion, outcome };
   if (typeof module === "object" && module.exports) module.exports = api;
   else window.ReplayFences = api;
 })();

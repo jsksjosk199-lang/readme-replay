@@ -12,6 +12,10 @@ Try removing the highlighting marker in the sample. Both blocks now appear as se
 2. **Compare revisions.** Open Earlier and paste the previous version. An [unchanged example that moved](https://jsksjosk199-lang.github.io/readme-replay/inspect/?case=moved) gets a link to its earlier lines. With [two possible matches](https://jsksjosk199-lang.github.io/readme-replay/inspect/?case=duplicates), inspect both before choosing `--base-line`. A missing match can mean an edit, a new example or a different runner.
 3. **Share the scope.** Download a Markdown checklist. It contains line numbers, runner modes and selection outcomes. It leaves out filenames, labels and code. Review it before sharing. Nothing is submitted automatically.
 
+You can open **Earlier** first. Importing a document clears the untouched example on the other tab. Add **Current** to compare your own pair. Files you have already opened or edited stay in place.
+
+For a short report, select a block and expand **Share the result without your document**. The note uses fixed phrases. It omits the file, text, original label, line numbers and match counts. If you maintain the documentation, you can say so with the optional checkbox. It resets after any edit. Review and copy the note, then choose whether to paste it into the [public feedback form](https://github.com/jsksjosk199-lang/readme-replay/issues/new?template=field-test.yml) or a discussion. Add what you expected. A browser result only describes selection.
+
 ## Inspect locally
 
 The suggested command assumes the [v0.10.0 single-file CLI](https://github.com/jsksjosk199-lang/readme-replay/releases/tag/v0.10.0) is in the repository root. It reads the **committed** README.md at HEAD. Unsaved and uncommitted changes in the browser or working tree can differ. For other files or commits, set `--doc`, `--ref` and, if needed, `--base`. The suggested `HEAD~1` is only appropriate for the first parent of HEAD.
@@ -69,6 +73,10 @@ Extract the browser kit and open `Readme-Replay.html`. It includes the preview a
 1. 打开当前版本，点“定位原文”，核对选中的命令。文档站需要保留高亮时，不要为了复跑直接删除展示标记。
 2. 添加旧版本，核对相同代码的旧行号。如果有多处匹配，先查看原文，再用 `--base-line` 指定对照位置。
 3. 下载检查清单。清单不含源文件名、原始标签和代码。分享前仍应自行检查。
+
+也可以先在“旧版本”里打开文件。另一栏未编辑的内置示例会自动清除，等你打开“当前版本”再比较。已打开或编辑的另一份文档会保留。
+
+想只说一条结果，可选中代码块，展开“只分享检查结论”。文字由固定短句组成，不含文件名、代码、原始标签、行号和匹配数量。可自行勾选是否参与维护这份文档，修改输入后会重置。核对结论后可手动复制，粘贴到原讨论或公开反馈表，再说一句预期。页面不会代你发布。
 4. 复制的命令默认检查仓库根目录下已提交的 README.md。若文件在别处，请用 `--doc` 指定相对路径。旧版默认假设是 `HEAD~1`，实际提交不同时请修改。
 
 `sh [pnpm]` 这类标签可能出现在命令清单里，却无法直接复跑。带 `--inventory-only` 的命令只列出候选调用。网页选择结果不代表命令执行成功，也不能证明安全。只有在审核过的可信项目中才应复跑。若遇到遗漏，可以[提供虚构的起始标签和预期行号](https://github.com/jsksjosk199-lang/readme-replay/issues/new?template=field-test.yml)。
