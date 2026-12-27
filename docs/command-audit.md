@@ -10,6 +10,8 @@ The [v0.10.0 single-file CLI](https://github.com/jsksjosk199-lang/readme-replay/
 To use it with the commands below, replace `skills/readme-replay/scripts/replay.py`
 with the path to `readme-replay.pyz`.
 
+To compare the argument lists in two translations, use the separate [README comparison example](compare-readmes.md) in a source checkout.
+
 ## Inventory committed examples
 
 From your local Readme Replay checkout:

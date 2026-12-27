@@ -65,6 +65,14 @@ gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.10.0 --agent co
 
 ## 批量检查文档命令和参数是否过时（不执行命令）
 
+**中英文各有一条安装命令，参数也一样吗？** 把 `--scope project` 改成 `--scope user`，技能的安装范围就变了。在本仓库根目录用 Git 和 Python 3.10+ 核对已提交的中英文 README。
+
+```sh
+python examples/compare_readmes.py --command gh
+```
+
+检查会对照命令的参数和出现次数，发现差异时给出行号，不打印参数原文。[检查自己的翻译，查看两组真实改动](docs/compare-readmes.md#中文说明)。
+
 如果维护的是包含大量命令示例的 CLI 项目，可以用 `audit` 命令
 从指定 Git 提交的 README 和网站 Markdown 中提取多条命令的参数，
 再接入项目自己的命令解析器。参数失效时让 CI 检查失败，文档单独变更

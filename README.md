@@ -65,6 +65,14 @@ The generator prints YAML for review. You decide whether to install the workflow
 
 ## Catch outdated commands and flags without running examples
 
+**Do two translations install the same thing?** Changing one word from `--scope project` to `--scope user` changes where a skill is installed. Compare the committed English and Chinese READMEs from this checkout with Git and Python 3.10+.
+
+```sh
+python examples/compare_readmes.py --command gh
+```
+
+The check compares the argument lists and their counts. It prints line numbers for differences without printing the arguments themselves. [Check your own translations and see two historical examples](docs/compare-readmes.md).
+
 Maintaining a CLI with many README and website examples? The `audit` command
 extracts direct CLI argument lists from selected Markdown
 documents at a pinned Git revision. Connect your **actual CLI parser** to fail
