@@ -91,10 +91,10 @@ Use the inventory to see which arguments the scanner found. A parser checks whet
 ## Preview: test standalone Python examples
 
 For a Python library whose README contains a runnable `python` or `py` fence,
-the v0.10.0 CLI offers `--python-example`. Review one example,
-then execute it against the selected checkout's code. Require a literal stdout
-substring or explicitly use `--exit-only` for a silent example. Existing shell
-selection and output checks are unchanged.
+the v0.10.0 CLI offers `--python-example`. Review one example and run it
+in a fresh checkout. An installed copy can hide a missing source file.
+[Check where the import comes from](docs/python-examples.md#which-copy-did-python-find).
+Require a literal stdout substring or use `--exit-only` for a silent example.
 
 [Python example setup](docs/python-examples.md) ·
 [Public labalias #6 requirement and proposed CI integration](examples/labalias-6/README.md).

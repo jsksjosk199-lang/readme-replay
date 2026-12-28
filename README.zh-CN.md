@@ -90,10 +90,10 @@ python examples/compare_readmes.py --command gh
 ## 预览功能：检查 README 中的独立 Python 示例
 
 v0.10.0 提供可选的 `--python-example` 模式。先审核一段独立的
-`python` 或 `py` 代码块，再用指定提交中的项目代码运行它。
-可以检查预期 stdout；没有输出的示例可明确选择 `--exit-only`，
-只检查是否正常退出（示例内的断言也会实际执行）。它不会自动验证
-代码注释中的预期值。已有 Shell 示例的选择与输出检查逻辑不变。
+`python` 或 `py` 代码块，再从指定提交的新副本里运行。提交缺少模块时，
+环境中的旧版也可能让示例通过。可先[核对导入来源](docs/python-examples.md#核对导入来源)。
+有输出时检查预期文字。没有输出时可选 `--exit-only`，只检查是否正常退出。
+示例内的断言会执行，写在注释里的预期值不会自动参与检查。
 
 [Python 示例接入指南（英文）](docs/python-examples.md) ·
 [针对 labalias #6 公开需求准备的接入方案（英文）](examples/labalias-6/README.md)。

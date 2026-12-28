@@ -30,8 +30,8 @@ Each run starts from the selected commit in a fresh local Git checkout. The
 same interpreter that launched Readme Replay runs the snippet as a script.
 It uses isolated Python mode (ignoring user-site packages and PYTHONPATH), with
 the selected checkout's `src/` and root **first** on the import path. Use a
-clean virtual environment containing only trusted required dependencies; do
-not rely on an installed version of the target project. Dependencies and
+clean virtual environment containing only trusted required dependencies.
+[Check for a second copy](#which-copy-did-python-find) before interpreting a pass. Dependencies and
 build steps are not automatically installed or pinned. This is **not a sandbox**:
 trusted snippet and project code can still access host files and network.
 
@@ -56,8 +56,8 @@ dependent multi-fence tutorials, or an entire package.
 
 ## Checking an installed release instead of source
 
-This runner deliberately imports from the pinned checkout, so it cannot
-prove that the wheel a visitor installs from PyPI contains working examples.
+This runner gives the pinned checkout priority on the import path. A passing
+example cannot prove that the wheel a visitor installs from PyPI works.
 For that different check, see the
 [optional published-package smoke-test proposal](../examples/zephirum-78/README.md):
 inspect the exact committed fence read-only, use a separate fresh virtual
@@ -82,3 +82,60 @@ Action and the `workflow` generator still target shell examples only. See the
 [labalias proposal](../examples/labalias-6/README.md) for a specific workflow
 template. The source runner's unit tests cover pinned imports, syntax and
 assertion failures, wrong stdout, timeouts and tampered previews.
+
+## Which copy did Python find?
+
+Removing a source file should break an example that imports it. In a local
+test, the example kept printing `count=3` because the interpreter could
+still see a copy in its virtual environment. The saved review was unchanged.
+
+**Quick check.** Use the same Python interpreter you use to launch Replay.
+Replace `rr_colour_counter_51` with your top-level import name, such as
+`my_library`. Run this directly in a terminal outside the checkout.
+
+```text
+python -I -c "from importlib.util import find_spec; print('visible' if find_spec('rr_colour_counter_51') else 'absent')"
+```
+
+`visible` means this interpreter can find the name before Replay adds the
+checkout. For a source test, try a fresh environment with just the required
+dependencies. `absent` is normal for a project that exists only in the
+checkout. [Python isolated mode](https://docs.python.org/3/using/cmdline.html#cmdoption-I)
+ignores `PYTHONPATH` and the user site. A virtual environment's own
+`site-packages` can still be on the search path.
+
+**Local comparison.** On Windows with Python 3.12.10 and Replay v0.10.0,
+we used two disposable environments and a fictional module. We placed a
+copy returning 3 in the second environment to simulate a prior installation.
+Both environments ran the same reviewed example with `--expect count=3`.
+
+| File in the selected commit | Clean environment | With the extra copy |
+| --- | --- | --- |
+| File missing | Import failed | Passed using the extra copy |
+| File returns 3 | Passed | Passed |
+| File returns 2 | Wrong output | Wrong output |
+
+When you need one particular source file, put a check like this before the
+import in the same reviewed example. Adapt the name and path to your project.
+The example assumes an ordinary top-level Python file under `src/`.
+
+```text
+from importlib.util import find_spec
+from pathlib import Path
+
+expected = Path("src/rr_colour_counter_51.py").resolve()
+spec = find_spec("rr_colour_counter_51")
+if not spec or not spec.origin or Path(spec.origin).resolve() != expected:
+    raise RuntimeError("Expected the source file in this checkout")
+```
+
+The [origin check](https://docs.python.org/3/library/importlib.html#importlib.util.find_spec)
+caught the missing file in both environments. It only covers the named
+module. Namespace packages, compiled extensions and tests of installed
+wheels need their own checks.
+
+## 核对导入来源
+
+指定了 Git 提交，Python 仍可能找到虚拟环境里装过的同名模块。上面的实验里，提交缺了源码文件，旧副本仍给出正确数字。换成空环境才暴露出导入失败。
+
+先在仓库外用启动 Replay 的同一个 Python 运行[上面的快速检查](#which-copy-did-python-find)。把示例名换成代码里实际导入的顶层模块名。看到 `visible` 说明还没加入仓库路径就能找到它。要验证源码，可换用只装必要依赖的干净环境。对普通的单文件模块，还可以像上面那样核对来源路径。只需在本机查看路径，反馈时提供虚构模块名、预期和结果即可。
