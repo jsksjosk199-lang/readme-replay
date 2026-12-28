@@ -53,8 +53,14 @@
       const { label, start, body } = active;
       const mode = modes.get(label.toLowerCase()) || null;
       const why = classify(label, mode, closed, body);
+      const promptLines = [];
+      if (mode === "console" && why === "ready") {
+        body.forEach((text, i) => {
+          if (text.startsWith("$ ")) promptLines.push(start + 1 + i);
+        });
+      }
       blocks.push({
-        label, mode, start, end: number, closed, why,
+        label, mode, start, end: number, closed, why, promptLines,
         line: body.length ? start + 1 : start,
         last: closed ? number - 1 : number,
         body: body.join("\n") + "\n",
@@ -106,9 +112,11 @@
   }
 
   function command(block) {
-    if (!block || block.why !== "ready" || !Number.isSafeInteger(block.line) || block.line < 1) return "";
+    if (!block || block.why !== "ready") return "";
+    const line = block.mode === "console" ? block.promptLines?.[0] : block.line;
+    if (!Number.isSafeInteger(line) || line < 1) return "";
     // Only controlled switches and a parsed positive line number enter the command.
-    return "python readme-replay.pyz inspect --repo . --line " + block.line +
+    return "python readme-replay.pyz inspect --repo . --line " + line +
       (block.mode === "python" ? " --python-example" : "") +
       (block.matches === 1 ? " --base HEAD~1" : "");
   }

@@ -10,9 +10,9 @@
   <link rel="canonical" href="https://jsksjosk199-lang.github.io/readme-replay/inspect/">
   <title>Find README code blocks by line · Readme Replay</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2311262a'/%3E%3Cpath d='M9 10l6 6-6 6M17 22h7' fill='none' stroke='%2385ebbb' stroke-width='3'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=3">
-  <script defer src="fences.js?v=3"></script>
-  <script defer src="view.js?v=3"></script>
+  <link rel="stylesheet" href="style.css?v=4">
+  <script defer src="fences.js?v=4"></script>
+  <script defer src="view.js?v=4"></script>
 </head>
 <body>
   <header>
@@ -36,6 +36,7 @@
         <button type="button" data-example="group" data-zh="文档站代码组">Package tabs</button>
         <button type="button" data-example="moved" data-zh="行号变化">Moved example</button>
         <button type="button" data-example="duplicates" data-zh="两处相同">Two matches</button>
+        <button type="button" data-example="console" data-zh="输出像命令">Console prompts</button>
         <button id="reset" type="button" data-zh="清空全部">Clear all</button>
       </div>
       <div class="workspace">
@@ -70,6 +71,7 @@
             <p id="compare" hidden></p>
             <div class="mini-actions">
               <button id="fix" type="button" class="primary" data-zh="试试去掉 {1}">Try removing {1}</button>
+              <button id="next-prompt" type="button" hidden></button>
               <button id="jump" type="button" data-zh="定位原文">Show lines</button>
               <button id="old" type="button" data-zh="查看旧版位置" hidden>Show earlier lines</button>
             </div>

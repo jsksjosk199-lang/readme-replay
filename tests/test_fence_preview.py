@@ -80,6 +80,35 @@ class FencePreviewTests(unittest.TestCase):
                     if b["cmd"]:
                         self.assertEqual("--python-example" in b["cmd"], b["mode"] == "python")
 
+    def test_console_prompts_match_the_commands_map_even_when_output_looks_like_input(self):
+        transcript = block("console", "Session ready\n$ echo '$ echo blue'\n$ echo blue\n$ echo done\ndone")
+        examples = [
+            "# Terminal log\n\n" + transcript,
+            block("shell-session", "demo@host:~$ echo other\n$ echo selected\n  $ echo padded"),
+            "  ~~~console\r\n  Intro\r\n  $ echo hi\r\n   $ echo indented\r\n  ~~~",
+            block("console", "Header\n" + "\n".join("$ echo item" for _ in range(20))),
+        ]
+        rows = preview([[s] for s in examples])
+        for text, row in zip(examples, rows, strict=True):
+            block_info = row["blocks"][0]
+            line = int(block_info["cmd"].split("--line ")[-1])
+            selected = pick(text, line, False)
+            self.assertIsNotNone(selected)
+            self.assertEqual(block_info["promptLines"], list(selected.commands))
+            self.assertEqual(line, min(selected.commands))
+            self.assertEqual(block_info["note"], ["ready", ""])
+            self.assertNotIn("echo", block_info["cmd"])
+        self.assertEqual(rows[0]["blocks"][0]["promptLines"], [5, 6, 7])
+
+    def test_output_block_and_rejected_transcripts_have_no_prompt_navigation(self):
+        cases = [block("text", "$ echo blue"), block("sh", "$ echo blue"),
+                 block("console", "$ echo a\n> b"), block("console", "no prompt"),
+                 block("shell-session", "$ "), block("console", "$ echo a")[:-3]]
+        rows = [r["blocks"][0] for r in preview([[s] for s in cases])]
+        self.assertTrue(all(row["promptLines"] == [] for row in rows))
+        self.assertEqual([r["why"] for r in rows],
+                         ["other", "ready", "continuation", "prompt", "incomplete", "open"])
+
     def test_unique_moved_ambiguous_and_changed(self):
         current = "# Heading\n\n" + block("sh")
         variants = [block("bash"), block("sh") + "\n" + block("bash"),

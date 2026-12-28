@@ -22,6 +22,12 @@ The suggested command assumes the [v0.10.0 single-file CLI](https://github.com/j
 
 The browser compares the runner and the entire block body using the CLI’s indentation and line rules. It treats `bash` and `sh` as the same runner. It recognizes `python` and `py` separately with [the Python option](python-examples.md). For a console transcript, each `$ ` prompt must contain a complete command. A green selection label means the block can be located. It says nothing about the command’s correctness or safety.
 
+### When output looks like a command
+
+In [Console prompts](https://jsksjosk199-lang.github.io/readme-replay/inspect/?case=console), line 5 prints `$ echo blue` on line 6. A reader typed two commands. Replay sees **three** on lines 5, 6 and 7 because each starts with a dollar sign and a space. Use **Show prompt** to visit them one at a time. **Separate output** moves the printed line into a plain text block in the built-in example.
+
+For a selectable `console` or `shell-session` block, the suggested inspection command points to the first prompt. The CLI selects the **entire block**. Read the `commands` map in the inspection before deciding whether to run it. The website does not execute prompts or infer which lines came from a terminal.
+
 ### Keep the formatting
 
 VitePress supports [code groups, line highlighting and line numbers](https://vitepress.dev/guide/markdown). You may want those decorations to stay. For labels such as `sh [pnpm]`, [inventory-only mode](command-audit.md) can still look for direct invocations using the first word of the label. For `sh:line-numbers`, even that first word differs. Inspect the actual source lines in the inventory. A command appearing there does not mean it can be replayed.
@@ -73,10 +79,12 @@ Extract the browser kit and open `Readme-Replay.html`. It includes the preview a
 1. 打开当前版本，点“定位原文”，核对选中的命令。文档站需要保留高亮时，不要为了复跑直接删除展示标记。
 2. 添加旧版本，核对相同代码的旧行号。如果有多处匹配，先查看原文，再用 `--base-line` 指定对照位置。
 3. 下载检查清单。清单不含源文件名、原始标签和代码。分享前仍应自行检查。
+4. 复制的命令默认检查仓库根目录下已提交的 README.md。若文件在别处，请用 `--doc` 指定相对路径。旧版默认假设是 `HEAD~1`，实际提交不同时请修改。
+
+试试[输出像命令](https://jsksjosk199-lang.github.io/readme-replay/inspect/?lang=zh&case=console)。示例里只输入了两条命令，第 5 行打印出的第 6 行也有美元符号和空格，工具就识别出了三行。点“定位提示符”依次核对，再点“分开命令和输出”看结果。复制的检查命令定位到第一处提示符，实际检查整块。执行前请仔细核对 `commands` 列出的每一行。
 
 也可以先在“旧版本”里打开文件。另一栏未编辑的内置示例会自动清除，等你打开“当前版本”再比较。已打开或编辑的另一份文档会保留。
 
 想只说一条结果，可选中代码块，展开“只分享检查结论”。文字由固定短句组成，不含文件名、代码、原始标签、行号和匹配数量。可自行勾选是否参与维护这份文档，修改输入后会重置。核对结论后可手动复制，粘贴到原讨论或公开反馈表，再说一句预期。页面不会代你发布。
-4. 复制的命令默认检查仓库根目录下已提交的 README.md。若文件在别处，请用 `--doc` 指定相对路径。旧版默认假设是 `HEAD~1`，实际提交不同时请修改。
 
 `sh [pnpm]` 这类标签可能出现在命令清单里，却无法直接复跑。带 `--inventory-only` 的命令只列出候选调用。网页选择结果不代表命令执行成功，也不能证明安全。只有在审核过的可信项目中才应复跑。若遇到遗漏，可以[提供虚构的起始标签和预期行号](https://github.com/jsksjosk199-lang/readme-replay/issues/new?template=field-test.yml)。

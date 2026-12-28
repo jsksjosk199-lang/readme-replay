@@ -17,11 +17,13 @@
             "# Quick start\n\n"+fence+"bash\nnpm test\n"+fence],
     duplicates: ["# Check\n\n"+fence+"sh\nnpm test\n"+fence,
                  "# Test\n\n"+fence+"sh\nnpm test\n"+fence+"\n\n## CI\n\n"+fence+"bash\nnpm test\n"+fence],
+    console: ["# Terminal log\n\n"+fence+"console\nSession ready\n$ echo '$ echo blue'\n$ echo blue\n$ echo done\ndone\n"+fence, ""],
   };
   const source = ["",""];
   const practice = [false, false];
   let sample = "", fixed = false, side = 0, chosen = 0, limit = 60, revision = 0;
   let result = {blocks:[]};
+  let promptIndex = 0;
   const messages = {
     size: ["This input exceeds 512 KiB. Try a smaller document.", "内容超过 512 KiB，请换一份较小的文档。"],
     binary: ["Use a UTF-8 text file without null characters.", "请打开不含空字符的 UTF-8 文本文件。"],
@@ -66,12 +68,12 @@
     refreshTabs();
     showGuide();
   }
-  function jump(old) {
+  function jump(old, specificLine) {
     const b = result.blocks[chosen];
     if (!b || (old && b.matches !== 1)) return;
     changeSide(old ? 1 : 0);
-    const first = old ? b.oldLine - 1 : b.start;
-    const last = old ? b.oldLine - 1 + b.end - b.start : b.end;
+    const first = specificLine ?? (old ? b.oldLine - 1 : b.start);
+    const last = specificLine ?? (old ? b.oldLine - 1 + b.end - b.start : b.end);
     const lines = input.value.split("\n");
     const start = first === 1 ? 0 : lines.slice(0,first-1).join("\n").length+1;
     input.focus({preventScroll:true});
@@ -92,6 +94,11 @@
       "These package tabs are valid VitePress markup. Both are skipped by this selector. Only line 16 is selectable. Keep the tab labels, and use inventory mode to locate the other commands.",
       "前两个代码块用了 VitePress 的选项卡写法。选择器会跳过这两处，只有第 16 行能直接选中。可以保留标签，用命令清单核对前两处的位置。");
     if (sample === "duplicates") text = t("The earlier file contains the same command twice. Choose a baseline line after reviewing both.", "旧文件里有两处相同命令。请先查看两处内容，再决定要比对哪一处。");
+    if (sample === "console") text = fixed
+      ? t("Line 9 is now in a text block. Only the two console prompts on lines 5 and 13 remain selectable.",
+          "输出已单独放到第 9 行的 text 代码块里。两个终端代码块只剩第 5 行和第 13 行的命令。")
+      : t("Line 5 prints line 6. Its output also starts with “$ ”, so Replay counts it as a third command. Try separating the output.",
+          "第 5 行会打印出第 6 行。输出也以美元符号和空格开头，Replay 就多算了一条命令。试试把输出分开。");
     if (side) text = t("Editing the earlier version. Results describe the current file, matched against this one.", "正在编辑旧版本。结果仍列出当前版本的代码块，并与这里的内容比对。");
     if (!source[0] && source[1]) text = t(
       "Earlier version loaded. Open Current and add the other document to compare them.",
@@ -159,6 +166,11 @@
       origin, resultText, earlier
     ].filter(Boolean).join(" ");
   }
+  function promptButton(block) {
+    const line = block?.promptLines[promptIndex];
+    $("next-prompt").hidden = !line;
+    $("next-prompt").textContent = line ? t("Show prompt L"+line, "定位提示符 L"+line) : "";
+  }
   function showBlock() {
     const b = result.blocks[chosen];
     const seq = $("blocks").querySelectorAll(".block");
@@ -167,15 +179,22 @@
     $("command").textContent = "";
     $("explain").hidden = !b;
     $("compare").textContent = "";
+    promptIndex = 0;
+    promptButton(b);
     showNote(b);
     if (!b) return;
     $("location").textContent = "L" + b.start + "–" + b.end;
     const ready = b.why === "ready";
     if (ready) {
       const shell = {bash:"Bash",pwsh:"PowerShell",console:"Console → Bash",python:"Python"}[b.mode];
-      $("selected").textContent = shell+" · "+t("line ","第 ")+b.line+t(""," 行");
+      const prompts = b.promptLines;
+      const locations = prompts.slice(0,6).map(n=>"L"+n).join(zh?"、":", ")+(prompts.length>6?"…":"");
+      $("selected").textContent = shell+" · "+(prompts.length
+        ? t(prompts.length+(prompts.length===1?" prompt":" prompts"), prompts.length+" 个提示符")
+        : t("line ","第 ")+b.line+t(""," 行"));
       $("reason").textContent = b.mode === "console"
-        ? t("Only lines starting with “$ ” supply commands. Transcript output is ignored.","只提取以美元符号和空格开头的命令，忽略示例输出。")
+        ? locations+t(". Replay treats every line starting with “$ ” as a command, even printed output. Inspect selects the whole block.",
+          "。行首是美元符号加空格时，即使是输出也会被当成命令。inspect 会选中整块，请逐行核对。")
         : b.mode === "python" ? t("Standalone Python blocks need --python-example. The CLI must inspect them separately from shell examples.","独立 Python 代码块需加 --python-example，与命令行示例分开检查。")
         : t("The CLI can select this block by line. This preview cannot tell whether its commands work.","CLI 可以按行号选中这个代码块。预览无法判断命令是否能运行。");
     } else {
@@ -183,7 +202,8 @@
       $("selected").textContent = t(a,bzh);
       $("reason").textContent = t(c,d);
     }
-    $("fix").hidden = sample !== "labels" || fixed || chosen !== 0;
+    $("fix").hidden = !["labels","console"].includes(sample) || fixed || chosen !== 0;
+    $("fix").textContent = sample==="console" ? t("Separate output", "分开命令和输出") : t("Try removing {1}","试试去掉 {1}");
     $("old").hidden = b.matches !== 1;
     $("compare").hidden = !ready || b.matches === undefined;
     if (!$("compare").hidden) {
@@ -251,7 +271,10 @@
       tag.className="badge";
       tag.textContent=status;
       cell.className="excerpt";
-      preview.textContent=b.body.slice(0,240).trim().split("\n",1)[0].slice(0,90);
+      const excerpt = b.promptLines.length
+        ? b.body.split("\n", b.promptLines[0] - b.line + 1).at(-1)
+        : b.body.slice(0,240).trim().split("\n",1)[0];
+      preview.textContent=excerpt.slice(0,90);
       preview.dir="auto";
       cell.append(label,preview);
       row.append(position,cell,tag);
@@ -297,9 +320,19 @@
   }
   examples.forEach(btn=>btn.addEventListener("click",()=>useSample(btn.dataset.example)));
   $("fix").addEventListener("click",()=>{
-    if (sample!=="labels"||fixed) return;
-    fixed=true;source[0]=demo.labels[0].replace("bash {1}","bash");
+    if (fixed || chosen!==0 || !["labels","console"].includes(sample)) return;
+    fixed=true;
+    source[0]=sample==="console"
+      ? demo.console[0].replace("\n$ echo blue\n", "\n"+fence+"\n\n"+fence+"text\n$ echo blue\n"+fence+"\n\n"+fence+"console\n")
+      : demo.labels[0].replace("bash {1}","bash");
     changeSide(0);analyze();jump(false);
+  });
+  $("next-prompt").addEventListener("click",()=>{
+    const b = result.blocks[chosen];
+    if (!b?.promptLines.length) return;
+    jump(false,b.promptLines[promptIndex]);
+    promptIndex = (promptIndex+1) % b.promptLines.length;
+    promptButton(b);
   });
   $("jump").addEventListener("click",()=>jump(false));
   $("old").addEventListener("click",()=>jump(true));
