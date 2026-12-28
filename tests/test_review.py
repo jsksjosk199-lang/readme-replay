@@ -1,3 +1,4 @@
+import hashlib
 import json
 from pathlib import Path
 import shlex
@@ -28,6 +29,32 @@ class SavedReviewTest(unittest.TestCase):
             [sys.executable, str(RUNNER), action, "--repo", str(self.repo), *args],
             capture_output=True, text=True, timeout=40,
         )
+
+    def test_one_saved_review_with_three_output_checks(self):
+        with tempfile.TemporaryDirectory() as directory:
+            self.repo = Path(directory)
+            self.readme = self.repo / "README.md"
+            self.git("init", "--quiet", "-b", "main")
+            example = '{"version":"0.3.40"}'
+            commit = self.commit(f"printf '%s' '{example}'")
+            review = self.repo / "review.json"
+            result = self.cli("inspect", "--ref", "main", "--save-review", str(review))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            original = review.read_bytes()
+            saved = json.loads(original)
+            self.assertNotIn("expected_stdout_sha256", saved)
+            for text, code in (("0.3.4", 0), ("0.3.5", 1), ("0.3.40", 0)):
+                with self.subTest(text=text):
+                    run = self.cli("run", "--review", str(review), "--expect", text)
+                    self.assertEqual(run.returncode, code, run.stderr)
+                    report = json.loads(run.stdout)
+                    target = report["runs"]["target"]
+                    self.assertEqual(target["commit"], commit)
+                    self.assertEqual(target["digest"], saved["runs"]["target"]["digest"])
+                    self.assertEqual(target["exit_code"], 0)
+                    self.assertEqual(target["expected_stdout_matched"], code == 0)
+                    self.assertEqual(report["expected_stdout_sha256"], hashlib.sha256(text.encode()).hexdigest())
+                    self.assertEqual(review.read_bytes(), original)
 
     def test_pinning_and_pre_execution_review_checks(self):
         with tempfile.TemporaryDirectory(prefix="review-test-") as directory:

@@ -26,13 +26,29 @@ The command only prints YAML. Review it, then add it as a new `.github/workflows
 
 | What changes? | What the check does |
 | --- | --- |
-| The program still produces the expected text | Passes the selected example. |
-| The program fails or produces the wrong output, even though the README did not change | Fails the check and records a report. |
+| The command exits 0 and stdout contains the required text | The literal check passes, even if other fields are wrong. |
+| The command exits nonzero or omits the required text, even though the README did not change | Fails the check and records a report. |
 | A documented command changes, or the selector no longer identifies the reviewed block | Refuses to execute the unapproved block. Inspect again and update the reviewed digest/selector deliberately. |
 
 The expectation is a public literal substring, not an assertion about all of stdout. The digest only covers the reviewed fence; scripts and dependencies it calls can change too. A reviewed branch is not a sandbox. Review changes to the whole project, use no secrets, and never add `pull_request_target` or other privileged/untrusted contribution triggers. Do not publish sensitive expectations. The generated workflow assumes GitHub.com, the ordinary hosted runner tools, and a self-contained example.
 
 See [a real project example and observed results](adoption-example.md), with a complete [generated Table Delta workflow](../examples/table-delta-workflow.yml). The sample is a proposal, not an active workflow in Table Delta.
+
+## One saved review, three expectations
+
+`inspect --save-review` records the selected example and the Git revision. If the branch advances, that review still points to the original commit. To check the new tip locally, inspect it again. Each `run --review` takes its own output check. The single-literal JSON run report records the expected text's digest in `expected_stdout_sha256`.
+
+In this [regression test](../tests/test_review.py) the reviewed command prints the synthetic JSON `{"version":"0.3.40"}`. The command always exits 0. We reuse the same review file and change only the literal passed to `--expect`.
+
+| Expected text | Replay exit | Why |
+| --- | ---: | --- |
+| `0.3.4` | 0 | The shorter string occurs inside the version. |
+| `0.3.5` | 1 | That string is absent. |
+| `0.3.40` | 0 | That string is present. |
+
+For an exact version check, compare the parsed value in the project's own test. For example, if `record` is the parsed object, `record["version"] == expected_version` should be true. Treat a missing field or a different value as a failed test. A text match alone cannot establish which field produced the value.
+
+For a recurring check, keep the public expectation and reviewed block digest together in the workflow. Review changes to both. The generated workflow checks the **new push commit** each time, while a local saved review continues to refer to the **inspected commit**.
 
 ## Check several literals in one run
 

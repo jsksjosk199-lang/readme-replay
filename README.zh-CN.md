@@ -133,6 +133,8 @@ python examples/demo.py
 
 用自己的仓库时，可以用 `inspect --save-review replay-review.json` 保存待执行命令和对应提交，审核后把文件交给 `run --review replay-review.json`。运行前会重新从 Git 核对两份命令。 [完整命令示例](README.md#run-without-an-agent)
 
+**预期输出什么时候确定？** 审核记录固定提交和命令，预期文字在复跑时另传。`--expect 0.3.4` 也会匹配 `0.3.40`。核对发布版本时，应当解析版本字段并比较是否相等。要固定团队的验收条件，可以把公开的期望值随工作流提交审查。[同一份记录的三次对照](docs/github-actions.md#one-saved-review-three-expectations)
+
 需要把结果贴进 PR 时，给 `run` 加 `--format markdown`。指定包含提交的 `--github-repo OWNER/REPO` 后，可以从表格点到对应提交里的 README 原文。 [导出命令](README.md#share-the-result-in-a-pr) · [真实报告示例](docs/field-test.md#a-one-character-documentation-fix)
 
 执行前检查选中的代码块、依赖和副作用。终端示例会列出每一条待执行命令的文档行号。每条 `$ ` 命令需要在单行内写完，多行命令使用 Bash 代码块。每次测试从仓库根目录和临时 Home 开始，仍可访问本机文件和网络。 [命令行用法和报告字段](README.md#run-without-an-agent)

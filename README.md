@@ -143,6 +143,8 @@ python skills/readme-replay/scripts/replay.py run --repo PROJECT --review replay
 
 Replace the uppercase placeholders and use a line in the target fence. The baseline is matched by the same fence text and mode in the same document. If it changed or appears more than once, pass the reviewed baseline line with `--base-line`. For a single commit, omit `--base`. Use `--doc docs/start.md` for another document, or replace `--line` with `--heading "Quick start" --block 2` to select by heading. Review the commands in the JSON before running. The runner reloads the pinned commits and verifies both previews. Keep the review file local when it contains commands you want to keep private.
 
+**What does a saved review pin?** The commit and selected commands. Supply the expected text when you run it. `--expect 0.3.4` also matches `0.3.40`. For an exact version, parse the field and compare it for equality. [See the same review with three different checks](docs/github-actions.md#one-saved-review-three-expectations).
+
 ### Share the result in a PR
 
 ```text
