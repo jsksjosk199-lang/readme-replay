@@ -50,6 +50,8 @@ For an exact version check, compare the parsed value in the project's own test. 
 
 For a recurring check, keep the public expectation and reviewed block digest together in the workflow. Review changes to both. The generated workflow checks the **new push commit** each time, while a local saved review continues to refer to the **inspected commit**.
 
+[Which field was true?](search-results.md) shows a real GitHub CLI query that missed a known workflow, with an offline check for the exact field.
+
 ## Check several literals in one run
 
 If a command retries, the matches may come from different attempts. [Check the final record for one attempt ID](retries.md) when the fields must belong together.

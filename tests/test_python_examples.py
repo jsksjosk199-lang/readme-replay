@@ -72,6 +72,26 @@ class PythonExampleTest(unittest.TestCase):
         self.assertNotIn("expected_stdout_sha256", report)
         self.assertEqual(self.git("status", "--short"), "")
 
+    def test_search_result_checks_one_field_without_using_github(self):
+        doc = RUNNER.parents[3] / "docs" / "search-results.md"
+        (self.repo / "guide.md").write_bytes(doc.read_bytes())
+        self.git("add", "guide.md")
+        self.commit("print('unrelated')")
+        review = self.checked_json("inspect", "--doc", "guide.md", "--python-example",
+                                   "--heading", "Offline check", "--save-review", str(self.review))
+        snippet = review["runs"]["target"]["snippet"]
+        self.assertEqual(snippet, 'import json\n\n'
+                         'page = {"total_count": 0, "incomplete_results": True, "page_hit": False}\n'
+                         'print(json.dumps(page))\n'
+                         'print("page-hit=yes" if page["page_hit"] is True else "page-hit=no")\n')
+        for marker, code in (("true", 0), ("page-hit=yes", 1), ("page-hit=no", 0)):
+            with self.subTest(marker=marker):
+                report = self.checked_json("run", "--review", str(self.review),
+                                           "--expect", marker, code=code)
+                target = report["runs"]["target"]
+                self.assertEqual(target["exit_code"], 0)
+                self.assertEqual(target["status"], "pass" if not code else "missing_expected_stdout")
+
     def test_legacy_ordinals_are_unchanged_and_python_requires_opt_in(self):
         commit = self.commit("print('python')", language="py")
         shell = self.checked_json("inspect")

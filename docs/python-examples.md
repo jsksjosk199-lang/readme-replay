@@ -8,6 +8,8 @@ comparison and source-line reporting without making a second copy of an example.
 
 ## Run a reviewed example
 
+[Try an offline search result](search-results.md#offline-check) to see how checking for `true` can match the wrong JSON field. The exercise uses only the standard library.
+
 Use the Python 3.10+ interpreter and dependencies you trust, and Git 2.31+.
 Replace `TOOL/skills/readme-replay/scripts/replay.py` with the path to `readme-replay.pyz` or the reviewed source script. Replace `PROJECT` with the local Git repository path and `31` with a document line.
 
