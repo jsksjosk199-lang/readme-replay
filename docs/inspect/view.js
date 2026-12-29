@@ -164,7 +164,7 @@
       moved: t("The example moved.", "示例移动过。"),
     }[match];
     $("note").textContent = [
-      t("Readme Replay v0.10.0 browser preview. No commands ran.", "Readme Replay v0.10.0 浏览器预览，未执行命令。"),
+      t("Readme Replay v0.11.0 browser preview. No commands ran.", "Readme Replay v0.11.0 浏览器预览，未执行命令。"),
       origin, resultText, earlier
     ].filter(Boolean).join(" ");
   }
@@ -427,8 +427,8 @@
     if (result.error || !result.blocks.length) return;
     const rows = [
       t("# Readme Replay selection checklist","# Readme Replay 选取清单"), "",
-      t("v0.10.0 line selection preview. No commands were run. Lines include the opening and closing fences.",
-        "按 v0.10.0 的行号规则预览。没有执行命令。范围包含代码块的起止标记。"), "",
+      t("v0.11.0 line selection preview. No commands were run. Lines include the opening and closing fences.",
+        "按 v0.11.0 的行号规则预览。没有执行命令。范围包含代码块的起止标记。"), "",
       t("| Lines | Mode | Selection | Earlier body line |", "| 行号 | 模式 | 选取结果 | 旧版正文行 |"),
       "| --- | --- | --- | --- |"
     ];

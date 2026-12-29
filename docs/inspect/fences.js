@@ -1,4 +1,4 @@
-// Mirror v0.10.0 line selection for a preview. No evaluation or shell parsing.
+// Mirror v0.11.0 line selection for a preview. No evaluation or shell parsing.
 (() => {
   "use strict";
   const modes = new Map([

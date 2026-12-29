@@ -2,7 +2,7 @@
 
 [Open the local preview](https://jsksjosk199-lang.github.io/readme-replay/inspect/) · [Offline browser kit](https://jsksjosk199-lang.github.io/readme-replay/inspect/readme-replay-browser.zip) · [中文说明](#中文说明) · [CLI instructions](../README.md#run-without-an-agent)
 
-A documentation site can display a command that the CLI skips. In the [two-block example](https://jsksjosk199-lang.github.io/readme-replay/inspect/?case=labels), the first command is `npm test` on line 4. Its label is `bash {1}`. Readme Replay v0.10.0 looks for the entire language label, so the first shell block it can select starts with `sh` and contains `npm run docs` on line 8.
+A documentation site can display a command that the CLI skips. In the [two-block example](https://jsksjosk199-lang.github.io/readme-replay/inspect/?case=labels), the first command is `npm test` on line 4. Its label is `bash {1}`. Readme Replay v0.11.0 looks for the entire language label, so the first shell block it can select starts with `sh` and contains `npm run docs` on line 8.
 
 Try removing the highlighting marker in the sample. Both blocks now appear as selectable. The preview never edits your file.
 
@@ -20,7 +20,7 @@ For a short report, select a block and expand **Share the result without your do
 
 ## Inspect locally
 
-The suggested command assumes the [v0.10.0 single-file CLI](https://github.com/jsksjosk199-lang/readme-replay/releases/tag/v0.10.0) is in the repository root. It reads the **committed** README.md at HEAD. Unsaved and uncommitted changes in the browser or working tree can differ. For other files or commits, set `--doc`, `--ref` and, if needed, `--base`. The suggested `HEAD~1` is only appropriate for the first parent of HEAD.
+The suggested command assumes the [v0.11.0 single-file CLI](https://github.com/jsksjosk199-lang/readme-replay/releases/tag/v0.11.0) is in the repository root. It reads the **committed** README.md at HEAD. Unsaved and uncommitted changes in the browser or working tree can differ. For other files or commits, set `--doc`, `--ref` and, if needed, `--base`. The suggested `HEAD~1` is only appropriate for the first parent of HEAD.
 
 The browser compares the runner and the entire block body using the CLI’s indentation and line rules. It treats `bash` and `sh` as the same runner. It recognizes `python` and `py` separately with [the Python option](python-examples.md). For a console transcript, each `$ ` prompt must contain a complete command. A green selection label means the block can be located. It says nothing about the command’s correctness or safety.
 
@@ -68,7 +68,7 @@ Extract the browser kit and open `Readme-Replay.html`. It includes the preview a
 ## Boundaries
 
 - The page reads UTF-8 Markdown up to 512 KiB and 30,000 lines per version. Use LF or CRLF. Pasted text follows the browser’s newline handling.
-- It mirrors v0.10.0 line selection for backtick and tilde fences. It does not render a documentation site, expand includes, resolve dependencies, interpret a shell or inspect your Git history.
+- It mirrors v0.11.0 line selection for backtick and tilde fences. It does not render a documentation site, expand includes, resolve dependencies, interpret a shell or inspect your Git history.
 - Only the local CLI can inspect a real commit. **Running** an example executes project code with access to the host and network. Review the entire project and its dependencies first.
 - [Tell us about a missed block](https://github.com/jsksjosk199-lang/readme-replay/issues/new?template=field-test.yml) with a made-up label and expected line number. GitHub issues are public.
 

@@ -71,7 +71,7 @@ python examples/check_install.py skills/readme-replay
 
 ## Verified installations
 
-We tested the 0.10.0 runner on Windows with a local checkout and temporary client settings. In each row the check ran the **installed** scripts and verified both the fix and the regression. These installation checks did not call a model.
+We tested the 0.11.0 runner on Windows with a local checkout and temporary client settings. In each row the check ran the **installed** scripts and verified both the fix and the regression. The two-prompt transcript also passed in each installed copy. These installation checks did not call a model.
 
 | Client | Local installation checked | Fix / regression exit codes |
 | --- | --- | --- |
@@ -80,7 +80,7 @@ We tested the 0.10.0 runner on Windows with a local checkout and temporary clien
 | Codex CLI 0.155.1 | Local marketplace plugin | 0 / 1 |
 | Claude Code 2.1.261 | Local marketplace plugin | 0 / 1 |
 
-The standard manifest and installation check are newer than the v0.10.0 tag. Use a checkout containing both files. Copilot CLI 1.0.129 warns that direct plugin installs are deprecated, so the instructions above use temporary discovery or a project skill.
+The v0.11.0 tag includes the standard manifest and installation check. Copilot CLI 1.0.129 warns that direct plugin installs are deprecated, so the instructions above use temporary discovery or a project skill.
 
 ### Earlier public release check
 

@@ -1,6 +1,6 @@
 # Preview: replay one Python README example
 
-The [v0.10.0 single-file CLI](https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.10.0/readme-replay.pyz) and the source CLI both support standalone fenced Python examples.
+The [v0.11.0 single-file CLI](https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.11.0/readme-replay.pyz) and the source CLI both support standalone fenced Python examples.
 Use it when a library's API can change independently of its published examples.
 For a project's ordinary native unit tests, pytest or unittest may be sufficient.
 Readme Replay adds reviewable code selection, pinned Git revisions, before/after
@@ -52,7 +52,7 @@ trusted snippet and project code can still access host files and network.
 Run with `--format markdown --github-repo OWNER/REPO` for a pinned-source
 summary, using the repository containing the actual revisions. This checks
 one standalone `python`/`py` fence. For interactive `>>>` prompts with expected
-results, use the [source preview for Python transcripts](python-prompts.md).
+results, use the [Python transcript check](python-prompts.md).
 Notebook sessions and examples that depend on earlier fences need their own
 test setup.
 

@@ -4,8 +4,8 @@ A reader sees two prompts and a result. Python's file-based doctest can treat
 the closing Markdown fence as part of that result. Readme Replay selects the
 inside of a single fence first, then checks the prompts together.
 
-**Source preview.** Use the source script on this branch with Python 3.10+
-and Git 2.31+. The v0.10.0 download predates `--min-doctests`.
+Use Python 3.10+, Git 2.31+ and the source script or the
+[v0.11.0 CLI](https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.11.0/readme-replay.pyz).
 
 [中文试跑](#中文试跑) · [Where this came up](#a-real-readme)
 
@@ -20,7 +20,8 @@ and Git 2.31+. The v0.10.0 download predates `--min-doctests`.
 ## Try it locally
 
 From the root of the Readme Replay checkout, inspect the committed example.
-Choose a new review filename for each inspection.
+Choose a new review filename for each inspection. For the single-file CLI,
+replace `skills/readme-replay/scripts/replay.py` with the path to `readme-replay.pyz`.
 
 ```sh
 python skills/readme-replay/scripts/replay.py inspect --repo . --doc docs/python-prompts.md --heading "Two prompts" --python-example --save-review prompts.json
@@ -87,4 +88,4 @@ data, access tokens, private filenames and internal code.
 改用 `--min-doctests 3`，同一份记录会因为只执行了两条而失败。
 输出不一致时，报告指向出错的提示符所在行。含有 `+SKIP` 的示例会在执行前被拒绝。
 
-本功能先在源码版提供。v0.10.0 单文件包可以检查普通 Python 脚本，尚不支持这个选项。
+v0.11.0 源码和单文件包均支持交互示例。使用单文件包时，把命令中的脚本路径换为该包的实际路径。
