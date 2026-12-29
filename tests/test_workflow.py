@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from zipfile import ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -204,6 +205,8 @@ class RecurringWorkflowTest(unittest.TestCase):
             [sys.executable, str(ROOT / "examples/build-demo-bundle.py"), "HEAD", str(self.runner)],
             cwd=self.root, check=True, timeout=30, stdout=subprocess.PIPE,
         )
+        with ZipFile(self.runner) as archive:
+            self.assertEqual({entry.create_system for entry in archive.infolist()}, {3})
         self.check_node_workflow()
 
     def check_node_workflow(self):

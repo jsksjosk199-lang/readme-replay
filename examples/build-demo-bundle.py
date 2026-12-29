@@ -67,7 +67,10 @@ def main():
         payload[AUDIT] = optional.stdout
     with ZipFile(args.output, "x") as archive:
         for name, data in {"__main__.py": LAUNCHER.encode(), **payload}.items():
-            archive.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED, compresslevel=9)
+            entry = ZipInfo(name)
+            # ZipInfo otherwise records a different creator OS on Windows.
+            entry.create_system = 3
+            archive.writestr(entry, data, compress_type=ZIP_DEFLATED, compresslevel=9)
     print(f"Packaged {commit} in {args.output}")
 
 
