@@ -51,8 +51,30 @@ trusted snippet and project code can still access host files and network.
 
 Run with `--format markdown --github-repo OWNER/REPO` for a pinned-source
 summary, using the repository containing the actual revisions. This checks
-one standalone `python`/`py` fence, not doctest prompts, notebook sessions,
-dependent multi-fence tutorials, or an entire package.
+one standalone `python`/`py` fence. For interactive `>>>` prompts with expected
+results, use the [source preview for Python transcripts](python-prompts.md).
+Notebook sessions and examples that depend on earlier fences need their own
+test setup.
+
+## The same example before and after a fix
+
+A fresh checkout of [tulip](https://github.com/Canon-Regularis/tulip/issues/114)
+lacked a corpus used by the Python example. We tested the original and our
+[proposed fix](https://github.com/Canon-Regularis/tulip/pull/186) with
+Python 3.12.14 on Ubuntu 26.04 under WSL 2. The check required the output
+to include `TokenAttribution(` so a run that printed just a prediction
+would fail.
+
+| Revision | README source | Result |
+| --- | --- | --- |
+| Original `d398db5` | [Lines 110–124](https://github.com/Canon-Regularis/tulip/blob/d398db5065e054cc118934d8c3bb2bdaf7f0d44e/README.md#L110-L124) | Exit 1 at line 115. The Dialektarium manifest was missing. |
+| Proposed `0db6a47` | [Lines 111–129](https://github.com/jsksjosk199-lang/tulip/blob/0db6a474574ff1f31527c42dc428b341e891b8c5/README.md#L111-L129) | Exit 0. The example generated its own samples and printed the explanation. |
+
+We used `--python-example --line 111 --base-line 110` during inspection and
+`--expect "TokenAttribution("` during replay. These are local results from
+the Readme Replay project. The example exercises the prediction pipeline
+on synthetic inputs. It makes no claim about dialect accuracy or upstream
+adoption.
 
 ## Checking an installed release instead of source
 

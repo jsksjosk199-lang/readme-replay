@@ -47,6 +47,8 @@ gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.10.0 --agent co
 
 **外部测试记录** · 测试者在 Ubuntu 24.04（WSL2）的 Codex CLI 中安装插件，复跑了 Bash Handbook 两个版本的同一段示例，输出均为预期的 `9`。[测试报告](https://github.com/jsksjosk199-lang/readme-replay/issues/1#issuecomment-7475410220) · [测试者在 Medium 上的分享（英文）](https://medium.com/@loga2480.g/exploring-readme-replay-through-interactive-testing-a8b5b8f0a87d)
 
+**真实项目对照** · 我们用 Readme Replay 复验了 [tulip 的 Python 示例](docs/python-examples.md#the-same-example-before-and-after-a-fix)。原版在 README 第 115 行找不到语料，补丁版用自带的合成数据成功输出了预测解释。
+
 **自己试用** · 工具按 [MIT 许可](LICENSE)免费使用。[分享真实示例或试用反馈](https://github.com/jsksjosk199-lang/readme-replay/issues/2)。
 
 **需要协助接入？** [查看验收样例](docs/quickstart-ci-pilot.md#中文说明)，或[咨询一条 README 命令的付费接入服务](https://github.com/jsksjosk199-lang/jsksjosk199-lang/issues/new?template=collaboration.yml)。表单公开，请只用公开链接或模拟数据。
@@ -94,6 +96,8 @@ v0.10.0 提供可选的 `--python-example` 模式。先审核一段独立的
 环境中的旧版也可能让示例通过。可先[核对导入来源](docs/python-examples.md#核对导入来源)。
 有输出时检查预期文字。没有输出时可选 `--exit-only`，只检查是否正常退出。
 示例内的断言会执行，写在注释里的预期值不会自动参与检查。
+
+**doctest 把代码块末尾的反引号当成输出了？** [试跑两条 `>>>` 提示符](docs/python-prompts.md#中文试跑)。新增的 `--min-doctests` 需要源码版，v0.10.0 下载包还没有这个选项。
 
 [Python 示例接入指南（英文）](docs/python-examples.md) ·
 [针对 labalias #6 公开需求准备的接入方案（英文）](examples/labalias-6/README.md)。

@@ -47,6 +47,8 @@ Using GitHub Copilot CLI, Codex or Claude Code? [Load the skill and check your c
 
 **Independent test.** A tester installed the plugin in Codex CLI on Ubuntu 24.04 (WSL2) and replayed a Bash Handbook example at two commits. Both runs printed the expected `9`. [Test report](https://github.com/jsksjosk199-lang/readme-replay/issues/1#issuecomment-7475410220) · [Firsthand walkthrough on Medium](https://medium.com/@loga2480.g/exploring-readme-replay-through-interactive-testing-a8b5b8f0a87d)
 
+**A failing Python quickstart.** In our [tulip comparison](docs/python-examples.md#the-same-example-before-and-after-a-fix), the first run stopped at README line 115. The proposed fix printed a model explanation using synthetic data.
+
 **Trying it yourself?** [Share a real example or feedback](https://github.com/jsksjosk199-lang/readme-replay/issues/2). The tool is free under [MIT](LICENSE).
 
 **Want help setting it up?** [See a sample check](docs/quickstart-ci-pilot.md) or [discuss a paid setup for one README command](https://github.com/jsksjosk199-lang/jsksjosk199-lang/issues/new?template=collaboration.yml). The form is public. Use a public link or a synthetic example.
@@ -95,6 +97,8 @@ the v0.10.0 CLI offers `--python-example`. Review one example and run it
 in a fresh checkout. An installed copy can hide a missing source file.
 [Check where the import comes from](docs/python-examples.md#which-copy-did-python-find).
 Require a literal stdout substring or use `--exit-only` for a silent example.
+
+**Seeing a closing fence in your doctest failure?** [Check two `>>>` prompts in one session](docs/python-prompts.md). The new `--min-doctests` option requires the source CLI. The v0.10.0 download predates this option.
 
 [Python example setup](docs/python-examples.md) ·
 [Public labalias #6 requirement and proposed CI integration](examples/labalias-6/README.md).

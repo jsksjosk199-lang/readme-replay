@@ -89,6 +89,51 @@ except BaseException as error:
 """
 
 
+# Keep doctest in the same isolated child as script mode. The parent receives
+# counts and a line number, never an expected/actual diff from the example.
+DOCTEST_WRAPPER = """
+import doctest
+import pathlib
+import sys
+
+source, failure, summary = map(pathlib.Path, sys.argv[1:4])
+root = pathlib.Path.cwd()
+sys.path[:0] = [str(root / "src"), str(root)]
+sys.argv = [str(source)]
+
+
+def mark(example):
+    if not failure.exists():
+        failure.write_text(str(example.lineno + 1), encoding="ascii")
+
+
+class Runner(doctest.DocTestRunner):
+    def report_failure(self, out, test, example, got):
+        mark(example)
+
+    def report_unexpected_exception(self, out, test, example, exc_info):
+        mark(example)
+
+
+parser = doctest.DocTestParser()
+text = source.read_text(encoding="utf-8")
+parts = parser.parse(text)
+if any(isinstance(part, str) and part.strip() for part in parts):
+    raise ValueError("Expected only doctest prompts and their output")
+examples = [part for part in parts if isinstance(part, doctest.Example)]
+skips = [example for example in examples if example.options.get(doctest.SKIP)]
+if skips:
+    mark(skips[0])
+    summary.write_text(f"0 0 {len(skips)}", encoding="ascii")
+    raise SystemExit(1)
+
+test = doctest.DocTest(examples, {"__name__": "__main__"}, "README", str(source), 0, text)
+result = Runner(verbose=False, optionflags=doctest.DONT_ACCEPT_TRUE_FOR_1).run(test)
+summary.write_text(f"{result.attempted} {result.failed} 0", encoding="ascii")
+raise SystemExit(int(result.failed != 0))
+"""
+
+
 class ReplayError(Exception):
     pass
 
@@ -437,7 +482,21 @@ def missing_literals(stdout, literals):
     return list(pending)
 
 
-def execute(repo, snippet, executable, expected, timeout, *, min_node_passes=None):
+def doctest_summary(path):
+    try:
+        with path.open("rb") as stream:
+            raw = stream.read(32)
+    except OSError:
+        return None
+    if not re.fullmatch(rb"[0-9]{1,9} [0-9]{1,9} [0-9]{1,9}", raw):
+        return None
+    attempted, failed, skipped = map(int, raw.split())
+    if failed > attempted or (skipped and attempted):
+        return None
+    return {"attempted": attempted, "failed": failed, "skipped": skipped}
+
+
+def execute(repo, snippet, executable, expected, timeout, *, min_node_passes=None, min_doctests=None):
     with tempfile.TemporaryDirectory(prefix="readme-replay-") as directory:
         temp = Path(directory)
         home = temp / "home"
@@ -465,9 +524,11 @@ def execute(repo, snippet, executable, expected, timeout, *, min_node_passes=Non
         else:
             source = temp / "snippet.py"
             preamble = ""
-            invocation = [
-                executable, "-I", "-B", "-X", "utf8", "-c", PYTHON_WRAPPER, str(source), str(failure),
-            ]
+            wrapper = DOCTEST_WRAPPER if min_doctests is not None else PYTHON_WRAPPER
+            invocation = [executable, "-I", "-B", "-X", "utf8", "-c", wrapper, str(source), str(failure)]
+            if min_doctests is not None:
+                summary_path = temp / "doctest-counts"
+                invocation.append(str(summary_path))
         source.write_text(preamble + snippet.script, encoding="utf-8", newline="\n")
 
         timed_out = False
@@ -500,10 +561,19 @@ def execute(repo, snippet, executable, expected, timeout, *, min_node_passes=Non
                 source_line = snippet.first_line + int(line) - preamble.count("\n") - 1
                 if snippet.first_line <= source_line <= snippet.last_line:
                     failure_line = source_line
+        prompts = doctest_summary(summary_path) if min_doctests is not None else None
         if timed_out:
             status = "timeout"
+        elif min_doctests is not None and prompts is None:
+            status = "invalid_doctest_result"
+        elif prompts and prompts["skipped"]:
+            status = "doctest_skip"
+        elif prompts and prompts["failed"]:
+            status = "doctest_failed"
         elif exit_code:
             status = "nonzero_exit"
+        elif prompts and prompts["attempted"] < min_doctests:
+            status = "too_few_doctests"
         elif min_node_passes is not None and not matched:
             status = "invalid_node_summary" if counts is None else "node_check_failed"
         else:
@@ -513,7 +583,9 @@ def execute(repo, snippet, executable, expected, timeout, *, min_node_passes=Non
             "expected_stdout_matched": matched, "failure_line": failure_line,
             "stdout_bytes": stdout_size, "stderr_bytes": stderr_size,
         }
-        if min_node_passes is not None:
+        if min_doctests is not None:
+            result["doctests"] = prompts
+        elif min_node_passes is not None:
             result["node_tests"] = counts
         elif expected and len(expected) > 1:
             result["missing_expectation_indices"] = missing
@@ -525,6 +597,9 @@ def markdown_report(data, github_repo):
         "pass": "Pass", "missing_expected_stdout": "Expected output missing",
         "invalid_node_summary": "Missing or invalid Node summary",
         "node_check_failed": "Node test requirement failed",
+        "invalid_doctest_result": "Missing or invalid doctest result",
+        "doctest_skip": "Skip directive found", "doctest_failed": "Doctest failed",
+        "too_few_doctests": "Too few prompts",
         "nonzero_exit": "Command failed", "timeout": "Timed out",
     }
     document = data["document"]
@@ -539,7 +614,11 @@ def markdown_report(data, github_repo):
     if "same_fence" in data:
         lines.extend(["", "The code block is identical at both commits." if data["same_fence"]
                       else "The code block changed between commits."])
-    lines.extend(["", "| Revision | Source lines | Result | Exit | Stdout matched | Failure line |",
+    check_label = "Stdout matched"
+    if "min_doctests" in data:
+        check_label = "Doctest prompts"
+        lines.extend(["", f"**Python** At least {data['min_doctests']} prompts, all must pass."])
+    lines.extend(["", f"| Revision | Source lines | Result | Exit | {check_label} | Failure line |",
                   "| --- | --- | --- | ---: | --- | ---: |"])
     for role, result in data["runs"].items():
         commit = result["commit"]
@@ -552,6 +631,11 @@ def markdown_report(data, github_repo):
         exit_code = result["exit_code"] if result["exit_code"] is not None else "n/a"
         checked = result["expected_stdout_matched"]
         matched = "Not checked" if checked is None else ("Yes" if checked else "No")
+        if "doctests" in result:
+            prompts = result["doctests"]
+            matched = "n/a" if prompts is None else (
+                f"{prompts['attempted']} run, {prompts['failed']} failed, {prompts['skipped']} marked skip"
+            )
         if counts := result.get("node_tests"):
             matched += f" ({counts['pass']} passed, {counts['fail']} failed, {counts['cancelled']} cancelled)"
         if "missing_expectation_indices" in result:
@@ -708,6 +792,8 @@ def parser_for_cli():
                        help="require all 2 to 32 literal strings in a JSON array in the same stdout, in any order")
     check.add_argument("--min-node-passes", action=StoreCheckOnce, type=int, metavar="N",
                        help="require a final Node test summary with at least N passes and no failures or cancellations")
+    check.add_argument("--min-doctests", action=StoreCheckOnce, type=int, metavar="N",
+                       help="Python run only: check at least N interactive prompts, no failures or skips")
     check.add_argument("--exit-only", action="store_true",
                        help="Python run only: require exit 0 without asserting stdout")
     parser.add_argument("--timeout", type=int, default=60, help="per-fence timeout in seconds")
@@ -791,6 +877,9 @@ def main():
         parser.error("--review is for run or workflow and supplies the document selector, commits, and digests")
     if args.save_review and args.action != "inspect":
         parser.error("--save-review is for inspect")
+    if args.min_doctests is not None:
+        if args.action != "run" or not 1 <= args.min_doctests <= 999_999_999:
+            parser.error("--min-doctests requires run and a positive count up to 999999999")
     if args.exit_only and args.action != "run":
         parser.error("--exit-only is for Python run")
     if args.expect_all and args.action == "inspect":
@@ -817,6 +906,8 @@ def main():
             parser.error("--github-repo requires a GitHub OWNER/REPO")
     try:
         reviewed = read_review(args.review, args) if args.review else None
+        if args.min_doctests is not None and not args.python_example:
+            parser.error("--min-doctests is only supported for a reviewed Python example")
         if args.exit_only and not args.python_example:
             parser.error("--exit-only is only supported for a reviewed Python example")
         if args.python_example and args.min_node_passes is not None:
@@ -838,7 +929,8 @@ def main():
         if any(value is not None and value < 1 for value in (args.block, args.line, args.base_line, args.timeout)):
             parser.error("--block, --line, --base-line and --timeout must be positive")
         if args.action in ("run", "workflow"):
-            if not args.digest or not (args.expect or args.expect_all or args.exit_only or args.min_node_passes) or bool(args.base) != bool(args.base_digest):
+            has_check = args.expect or args.expect_all or args.exit_only or args.min_node_passes or args.min_doctests
+            if not args.digest or not has_check or bool(args.base) != bool(args.base_digest):
                 parser.error("provide one output check and either --review or pinned commits with digests")
             pinned = [args.ref] + ([args.base] if args.base else [])
             if any(not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", revision) for revision in pinned):
@@ -892,7 +984,10 @@ def main():
                 check_console_commands(repo, snippet, executables[snippet.shell])
             data["host"] = {"platform": platform.system(), "python": platform.python_version()}
             expected = args.expect_all or ([args.expect] if args.expect else [])
-            if args.exit_only:
+            if args.min_doctests is not None:
+                data["check"] = "doctest"
+                data["min_doctests"] = args.min_doctests
+            elif args.exit_only:
                 data["check"] = "exit-only"
             elif args.min_node_passes is not None:
                 data["check"] = "node-tests"
@@ -904,7 +999,7 @@ def main():
                 data["expected_stdout_sha256"] = hashlib.sha256(args.expect.encode()).hexdigest()
             data["runs"] = {
                 role: execute(repo, snippet, executables[snippet.shell], expected, args.timeout,
-                              min_node_passes=args.min_node_passes)
+                              min_node_passes=args.min_node_passes, min_doctests=args.min_doctests)
                 for role, snippet in snippets.items()
             }
             code = 0 if data["runs"]["target"]["status"] == "pass" else 1

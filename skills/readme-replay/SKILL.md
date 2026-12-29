@@ -1,6 +1,6 @@
 ---
 name: readme-replay
-description: Verify a README or docs quickstart by replaying a Bash, PowerShell, or console code fence in clean local checkouts at pinned Git commits. Also inventory direct POSIX CLI invocations across committed Markdown and validate them with a maintainer-approved parser without running the examples. Use for broken install examples, README line links, outdated commands/flags, and release or PR evidence.
+description: Verify a README or docs quickstart by replaying a Bash, PowerShell, console, or Python code fence in clean local checkouts at pinned Git commits. Also inventory direct POSIX CLI invocations across committed Markdown and validate them with a maintainer-approved parser without running the examples. Use for broken install examples, README line links, outdated commands/flags, and release or PR evidence.
 license: MIT
 ---
 
@@ -10,7 +10,9 @@ Run one reviewed code fence against committed files. Use two revisions when the 
 
 For several required stdout substrings, replace `--expect` with one `--expect-all '["ready","finished"]'` argument in `run` or a shell `workflow`. Use 2–32 distinct nonblank UTF-8 strings in a JSON array. Each commit runs once. Check `missing_expectation_indices` against the one-based order you supplied. For a single Node test summary, use `--min-node-passes 1` to require at least one pass and no failures or cancellations. Never repeat or combine output check flags. Use only public expectations in generated workflows.
 
-Requires Git 2.31+, Python 3.10+, and Bash or PowerShell 7.4+. On Windows, use Git Bash for Bash fences.
+For a standalone `python` or `py` fence, inspect with `--python-example` and save a review. Read the entire example, project and dependencies before execution. Only run trusted code with permission. For a reviewed interactive session containing `>>>` prompts, use `run --review FILE --min-doctests N` with the expected minimum number of prompts, including imports. A skip directive rejects the block. For an ordinary Python script use `--expect` or, if a successful exit is sufficient, `--exit-only`. Python examples have no workflow generator. A saved review supplies the mode. Do not repeat selection options with `--review`.
+
+Requires Git 2.31+ and Python 3.10+. Shell examples also need Bash or PowerShell 7.4+. On Windows, use Git Bash for Bash fences.
 
 1. Identify the local repo, documentation path, target ref, and an observable success message. For a GitHub `/blob/` link with a line anchor, resolve the ref and repo-relative path against the local repo and pass its line with `--line`. If a range covers multiple fences, confirm which one to run. Given a heading, use its exact ATX text and the one-based fence ordinal. Choose the baseline from the user's reference or explain its provenance.
 2. Inspect before execution. Inspect prints the source, line span, commit ID, and digest for each revision. For `console` and `shell-session`, inspect lists the commands taken from lines beginning with `$ `. Those commands must be complete on one line. Confirm the selected commands, working directory, prerequisites, and effects. Execute trusted examples within the user's requested scope. Flag examples needing a secret, persistent service, privileged operation, or publication and explain what evidence is available locally.

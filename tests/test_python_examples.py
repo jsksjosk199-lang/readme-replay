@@ -161,6 +161,90 @@ class PythonExampleTest(unittest.TestCase):
         self.assertEqual(result["runs"]["target"]["status"], "missing_expected_stdout")
         self.assertEqual(result["runs"]["target"]["exit_code"], 0)
 
+    def test_doctest_compares_a_transcript_with_shared_state_at_two_pinned_commits(self):
+        example = (
+            ">>> from replay_pilot_example import word\n"
+            ">>> for item in [word()]:\n"
+            "...     print(item)\n"
+            "শব্দ\n"
+            ">>> len([word()])\n"
+            "1"
+        )
+        base = self.commit(example, "def word():\n    return 'private-value'\n", language="py")
+        head = self.commit(example, "def word():\n    return 'শব্দ'\n", language="py", extra="Intro\n")
+        self.checked_json("inspect", "--python-example", "--base", base, "--line", "8",
+                          "--save-review", str(self.review))
+        self.commit(example, "raise RuntimeError('unreviewed checkout')\n")
+        args = ("run", "--review", str(self.review), "--min-doctests", "3")
+        report = self.checked_json(*args)
+        self.assertEqual(report["check"], "doctest")
+        self.assertEqual(report["min_doctests"], 3)
+        before, after = report["runs"]["base"], report["runs"]["target"]
+        self.assertEqual(before["status"], "doctest_failed")
+        self.assertEqual(before["failure_line"], 7)
+        self.assertEqual(before["doctests"], {"attempted": 3, "failed": 1, "skipped": 0})
+        self.assertEqual(after["commit"], head)
+        self.assertEqual(after["status"], "pass")
+        self.assertEqual(after["doctests"], {"attempted": 3, "failed": 0, "skipped": 0})
+        self.assertIsNone(after["expected_stdout_matched"])
+        self.assertNotIn("private-value", json.dumps(report))
+        table = self.cli(*args, "--format", "markdown", "--github-repo", "sample/demo")
+        self.assertEqual(table.returncode, 0, table.stderr)
+        self.assertIn("Doctest prompts", table.stdout)
+        self.assertIn("3 run, 1 failed", table.stdout)
+        self.assertIn("#L6-L11", table.stdout)
+        self.assertNotIn("private-value", table.stdout)
+
+    def test_doctest_catches_wrong_values_and_the_first_unexpected_exception(self):
+        self.commit(">>> 2 + 2\n5\n>>> raise RuntimeError('unshared detail')\n")
+        self.checked_json("inspect", "--python-example", "--save-review", str(self.review))
+        args = ("run", "--review", str(self.review))
+        failed = self.checked_json(*args, "--min-doctests", "1", code=1)["runs"]["target"]
+        self.assertEqual(failed["failure_line"], 6)
+        self.assertEqual(failed["doctests"]["failed"], 2)
+        self.assertEqual(failed["status"], "doctest_failed")
+        self.assertNotIn("unshared detail", json.dumps(failed))
+        # Interactive mode must never be inferred from a saved script inspection.
+        ordinary = self.checked_json(*args, "--exit-only", code=1)["runs"]["target"]
+        self.assertEqual(ordinary["status"], "nonzero_exit")
+        self.assertNotIn("doctests", ordinary)
+
+    def test_doctest_rejects_partial_or_unverified_runs(self):
+        for text, count, expected, line in [
+            (">>> print(9)\n9", "2", "too_few_doctests", None),
+            (">>> True\n1", "1", "doctest_failed", 6),
+            (">>> 1\n1\n>>> 2  # doctest: +SKIP\n2", "1", "doctest_skip", 8),
+            (">>> raise LookupError('secret')", "1", "doctest_failed", 6),
+            (">>> import os; os._exit(0)", "1", "invalid_doctest_result", None),
+            ("print(1)\n>>> 1\n1", "1", "invalid_doctest_result", None),
+            (">>>1+1\n2", "1", "invalid_doctest_result", None),
+        ]:
+            with self.subTest(text=text):
+                ref = self.commit(text)
+                inspected = self.checked_json("inspect", "--python-example")
+                digest = inspected["runs"]["target"]["digest"]
+                target = self.checked_json("run", "--python-example", "--ref", ref, "--digest",
+                                           digest, "--min-doctests", count, code=1)["runs"]["target"]
+                self.assertEqual(target["status"], expected)
+                self.assertEqual(target["failure_line"], line)
+
+    def test_min_doctests_requires_reviewed_python_and_one_positive_count(self):
+        self.commit(">>> 1 + 1\n2")
+        self.checked_json("inspect", "--save-review", str(self.review))
+        self.assertEqual(self.cli("run", "--review", str(self.review),
+                                  "--min-doctests", "1").returncode, 2)
+        review = self.root / "python.json"
+        self.checked_json("inspect", "--python-example", "--save-review", str(review))
+        for invalid in [
+            ("inspect", "--python-example", "--min-doctests", "1"),
+            ("workflow", "--review", str(review), "--min-doctests", "1"),
+            ("run", "--review", str(review), "--min-doctests", "0"),
+            ("run", "--review", str(review), "--min-doctests", "1", "--exit-only"),
+            ("run", "--review", str(review), "--min-doctests", "1", "--min-doctests", "2"),
+        ]:
+            with self.subTest(args=invalid):
+                self.assertEqual(self.cli(*invalid).returncode, 2)
+
 
 if __name__ == "__main__":
     unittest.main()
