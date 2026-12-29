@@ -93,17 +93,3 @@ jobs:
               summary.write("| Intentional missing-stdout check | Action failed as expected and returned JSON |\n")
               summary.write("| Single-file demo | Bundled and replayed the example |\n")
           PY
-
-  review:
-    name: RepoReady advisory for this PR only
-    if: github.event_name == 'pull_request' && github.event.action == 'opened' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'fix/explain-inline-commands'
-    permissions:
-      contents: read
-    runs-on: ubuntu-latest
-    timeout-minutes: 3
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: ozgungul09/RepoReady@fe8f360b5c61267177394a05d17dfd3230b7413c
-        id: readiness
