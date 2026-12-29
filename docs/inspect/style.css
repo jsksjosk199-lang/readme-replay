@@ -83,6 +83,13 @@ h2 { line-height:1.25; font-size:1.18rem; font-weight:680; letter-spacing:-.02em
 #command span { white-space:nowrap }
 #copied { color:var(--green); font-weight:600 }
 #blocks p { margin:1.25rem .65rem; color:var(--muted) }
+#inline-tip { padding:0 1.32rem 1.25rem; display:grid; gap:.85rem }
+#inline-tip strong { font-size:.84rem; color:var(--muted) }
+#inline-tip code { display:block; white-space:pre-wrap; font:.95rem/1.55 var(--mono); border-radius:.55rem;
+  padding:.68rem .85rem; margin-top:.28rem; background:var(--hint); user-select:all }
+#inline-tip #inline-after { background:var(--well); color:#d6fcec }
+#inline-tip p { font-size:.86rem; color:var(--muted) }
+#wrap-sample { justify-self:start }
 #more { margin:.3rem auto }
 #guide:not(:empty) { padding:1rem 1.25rem; background:var(--mint); border-radius:.65rem; margin-top:.85rem; color:var(--green); font-size:.95rem }
 details { margin:1.6rem 0; max-width:57rem }

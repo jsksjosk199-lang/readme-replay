@@ -9,7 +9,9 @@
   let zh = params.get("lang") === "zh";
   const t = (en,cn) => zh ? cn : en;
   const fence = "\x60\x60\x60";
+  const inlineHeading = "## Run locally\n\n";
   const demo = {
+    inline: [inlineHeading + $("inline-before").textContent, ""],
     labels: ["# Quick start\n\n"+fence+"bash {1}\nnpm test\n"+fence+"\n\n"+fence+"sh\nnpm run docs\n"+fence, ""],
     group: ["# Check the demo\n\n::: code-group\n\n"+fence+"sh [npm]\n$ npm test\n"+fence+
             "\n\n"+fence+"sh [pnpm]\n$ pnpm test\n"+fence+"\n\n:::\n\n"+fence+"sh\nnpm run docs\n"+fence, ""],
@@ -88,6 +90,15 @@
   }
   function showGuide() {
     let text = "";
+    // This is fixed guidance. Never infer a command from pasted prose.
+    const empty = !side && !result.error && !result.blocks.length && !!source[0].trim();
+    $("inline-tip").hidden = !empty;
+    const canTry = empty && sample === "inline" && !fixed && practice[0] && source[0] === demo.inline[0];
+    $("wrap-sample").hidden = !canTry;
+    $("inline-note").hidden = canTry;
+    if (sample === "inline" && fixed) text = t(
+      "The sample command on line 4 is now selectable. Nothing ran.",
+      "示例第 4 行已可选中。没有执行任何命令。");
     if (sample === "labels") text = fixed
       ? t("With a plain label both commands are selectable. This only changes the sample.", "换成纯语言标签后，两条命令都能选中。这里仅修改了示例文本。")
       : t("The first selectable command is on line 8. Remove {1} in the example to bring line 4 into view.", "现在第一条能选中的命令在第 8 行。试着去掉示例中的 {1}，看看第 4 行会怎样。");
@@ -254,7 +265,7 @@
       const hint = document.createElement("p");
       hint.textContent = result.error ? t("Resolve the input error to see the results.","修正输入后可查看结果。") :
         !source[0] ? t("Open a current file or paste its Markdown to start.","先打开当前版本，或粘贴 Markdown。")
-        : t("No fenced blocks found. Start a block with three backticks or tildes, plus its language.","未找到围栏代码块。请用三个反引号或波浪线开头，并注明语言。");
+        : t("No fenced blocks found. Give a command its own block to select it.","未找到围栏代码块。把一条命令单独放进代码块，就能选中它。");
       el.append(hint);
     }
     for (const [index,b] of items.slice(0,limit).entries()) {
@@ -394,6 +405,13 @@
     undoPaste();
   });
   examples.forEach(btn=>btn.addEventListener("click",()=>useSample(btn.dataset.example)));
+  $("wrap-sample").addEventListener("click",()=>{
+    if (side || fixed || sample !== "inline" || !practice[0] || source[0] !== demo.inline[0]) return;
+    pasteHistory=null;
+    fixed=true;
+    source[0]=inlineHeading + $("inline-after").textContent;
+    changeSide(0);analyze();jump(false);
+  });
   $("fix").addEventListener("click",()=>{
     if (fixed || chosen!==0 || !["labels","console"].includes(sample)) return;
     pasteHistory=null;

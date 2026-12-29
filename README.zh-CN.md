@@ -49,7 +49,7 @@ gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.11.0 --agent co
 
 **真实项目对照** · 我们用 Readme Replay 复验了 [tulip 的 Python 示例](docs/python-examples.md#the-same-example-before-and-after-a-fix)。原版在 README 第 115 行找不到语料，补丁版用自带的合成数据成功输出了预测解释。
 
-**自己试用** · 工具按 [MIT 许可](LICENSE)免费使用。[分享真实示例或试用反馈](https://github.com/jsksjosk199-lang/readme-replay/issues/2)。
+**自己试用** · 工具按 [MIT 许可](LICENSE)免费使用。[分享真实示例或试用反馈](https://github.com/jsksjosk199-lang/readme-replay/issues/2)。[贡献与本地测试指南](CONTRIBUTING.md)。
 
 **需要协助接入？** [查看验收样例](docs/quickstart-ci-pilot.md#中文说明)，或[咨询一条 README 命令的付费接入服务](https://github.com/jsksjosk199-lang/jsksjosk199-lang/issues/new?template=collaboration.yml)。表单公开，请只用公开链接或模拟数据。
 
