@@ -18,6 +18,15 @@ For a long README, drop a file or paste a whole document. When the editor handle
 
 For a short report, select a block and expand **Share the result without your document**. The note uses fixed phrases. It omits the file, text, original label, line numbers and match counts. If you maintain the documentation, you can say so with the optional checkbox. It resets after any edit. Review and copy the note, then choose whether to paste it into the [public feedback form](https://github.com/jsksjosk199-lang/readme-replay/issues/new?template=field-test.yml) or a discussion. Add what you expected. A browser result only describes selection.
 
+## When the preview finds no blocks
+
+[Try an inline command](https://jsksjosk199-lang.github.io/readme-replay/inspect/?case=inline).
+A single pair of backticks marks a piece of text inside a sentence. Give a
+standalone command its own fenced block with an explicit language such as
+`sh`. The preview shows a fixed before-and-after example when a nonblank
+document has no fences. Only the built-in sample has a conversion button.
+Your own Markdown stays unchanged. Selection checks formatting only.
+
 ## Inspect locally
 
 The suggested command assumes the [v0.11.0 single-file CLI](https://github.com/jsksjosk199-lang/readme-replay/releases/tag/v0.11.0) is in the repository root. It reads the **committed** README.md at HEAD. Unsaved and uncommitted changes in the browser or working tree can differ. For other files or commits, set `--doc`, `--ref` and, if needed, `--base`. The suggested `HEAD~1` is only appropriate for the first parent of HEAD.
@@ -73,6 +82,8 @@ Extract the browser kit and open `Readme-Replay.html`. It includes the preview a
 - [Tell us about a missed block](https://github.com/jsksjosk199-lang/readme-replay/issues/new?template=field-test.yml) with a made-up label and expected line number. GitHub issues are public.
 
 ## 中文说明
+
+[试试行内命令](https://jsksjosk199-lang.github.io/readme-replay/inspect/?lang=zh&case=inline)。文档有文字却没有围栏时，页面会展示固定的改写前后示例。按钮仅修改内置示例，不会把你的正文当作命令执行或改写。
 
 [打开中文版](https://jsksjosk199-lang.github.io/readme-replay/inspect/?lang=zh)。示例里的第 4 行是 `npm test`，但它上面的标签写成了 `bash {1}`。复跑工具按完整标签选取，第一条能选中的命令就成了第 8 行的 `npm run docs`。点“试试去掉 {1}”可以看到两条命令都被识别。示例只在网页中变化，原文件保持不变。
 

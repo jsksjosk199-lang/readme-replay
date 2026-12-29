@@ -10,9 +10,9 @@
   <link rel="canonical" href="https://jsksjosk199-lang.github.io/readme-replay/inspect/">
   <title>Find README code blocks by line · Readme Replay</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2311262a'/%3E%3Cpath d='M9 10l6 6-6 6M17 22h7' fill='none' stroke='%2385ebbb' stroke-width='3'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
   <script defer src="fences.js?v=6"></script>
-  <script defer src="view.js?v=6"></script>
+  <script defer src="view.js?v=7"></script>
 </head>
 <body>
   <header>
@@ -33,6 +33,7 @@
       <div class="presets">
         <span data-zh="试试示例">Examples</span>
         <button type="button" data-example="labels" data-zh="被跳过的命令">Skipped command</button>
+        <button type="button" data-example="inline" data-zh="行内命令">Inline command</button>
         <button type="button" data-example="group" data-zh="文档站代码组">Package tabs</button>
         <button type="button" data-example="moved" data-zh="行号变化">Moved example</button>
         <button type="button" data-example="duplicates" data-zh="两处相同">Two matches</button>
@@ -66,6 +67,16 @@
         <section class="results" aria-labelledby="review">
           <div class="bar"><h2 id="review" data-zh="代码块">Code blocks</h2><span id="count" role="status"></span></div>
           <div id="blocks"></div>
+          <aside id="inline-tip" hidden>
+            <div><strong data-zh="改写前 · 行内文字">Before · inline text</strong>
+              <code id="inline-before" translate="no">Run `node --test`.</code></div>
+            <div><strong data-zh="改写后 · 代码块">After · fenced block</strong>
+              <code id="inline-after" translate="no">```sh
+node --test
+```</code></div>
+            <button type="button" class="primary" id="wrap-sample" data-zh="在示例中试试">Try it on the sample</button>
+            <p id="inline-note" data-zh="这是固定示例，你的原文保持不变。">This is a fixed example. Your text stays unchanged.</p>
+          </aside>
           <div id="explain" hidden>
             <div class="detail-title"><strong id="selected"></strong><span id="location"></span></div>
             <p id="reason"></p>

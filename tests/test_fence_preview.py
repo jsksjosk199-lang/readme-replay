@@ -1,5 +1,6 @@
 """Check the browser's line picker against the CLI, without running snippets."""
 import json
+import re
 from pathlib import Path
 import runpy
 import shutil
@@ -51,6 +52,24 @@ def preview(inputs):
 
 @unittest.skipUnless(shutil.which("node"), "preview tests require Node.js")
 class FencePreviewTests(unittest.TestCase):
+    def test_inline_example_only_becomes_selectable_after_fencing(self):
+        page = (JS.parent / "index.html").read_text(encoding="utf-8")
+
+        def example(key):
+            match = re.search(r'<code id="inline-' + key + r'"[^>]*>(.*?)</code>', page, re.S)
+            self.assertIsNotNone(match)
+            return "## Run locally\n\n" + match.group(1)
+
+        before, after = example("before"), example("after")
+        self.assertIn(chr(96) + "node --test" + chr(96), before)
+        prose, fenced = preview([[before, None], [after, None]])
+        self.assertEqual(prose["blocks"], [])
+        self.assertIsNone(pick(before, 3, False))
+        self.assertEqual(len(fenced["blocks"]), 1)
+        self.assertEqual(fenced["blocks"][0]["line"], 4)
+        self.assertEqual(fenced["blocks"][0]["why"], "ready")
+        self.assertEqual(pick(after, 4, False).script.strip(), "node --test")
+
     def test_selection_matches_runner(self):
         examples = [block(label) for label in (
             "sh", "bash", "  SHELL ", "PoWeRsHell", "pwsh", "py", "python", "python3",
