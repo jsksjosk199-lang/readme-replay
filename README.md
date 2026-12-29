@@ -49,7 +49,7 @@ Using GitHub Copilot CLI, Codex or Claude Code? [Load the skill and check your c
 
 **A failing Python quickstart.** In our [tulip comparison](docs/python-examples.md#the-same-example-before-and-after-a-fix), the first run stopped at README line 115. The proposed fix printed a model explanation using synthetic data.
 
-**Trying it yourself?** [Share a real example or feedback](https://github.com/jsksjosk199-lang/readme-replay/issues/2). The tool is free under [MIT](LICENSE).
+**Trying it yourself?** [Share a real example or feedback](https://github.com/jsksjosk199-lang/readme-replay/issues/2). [Contributing and local tests](CONTRIBUTING.md). The tool is free under [MIT](LICENSE).
 
 **Want help setting it up?** [See a sample check](docs/quickstart-ci-pilot.md) or [discuss a paid setup for one README command](https://github.com/jsksjosk199-lang/jsksjosk199-lang/issues/new?template=collaboration.yml). The form is public. Use a public link or a synthetic example.
 
