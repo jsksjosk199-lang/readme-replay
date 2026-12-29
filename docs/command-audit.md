@@ -72,11 +72,11 @@ Use either:
   parses all returned argument arrays and fails on any rejection.
 
 The second approach is useful in Rust projects where the parser is private to
-the application binary. See the [whyshelf issue #293 integration](../examples/whyshelf-293/README.md):
-it includes a proposed test against the existing `args::parse` function and
-a change to include documentation-only PRs in the required check. The
-real-document inventory and patch applicability have been verified; the
-Rust test itself has not been built or run here.
+the application binary. In our local [whyshelf #293 trial](../examples/whyshelf-293/README.md),
+the project's own `args::parse` accepted all 26 documented calls. The test then
+rejected an unknown flag on README line 24 and a removed command on a site page.
+The proposed patch also puts README-only changes through the existing check.
+Upstream adoption has not been confirmed.
 
 ### Adapter contract
 

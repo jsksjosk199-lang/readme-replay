@@ -1,93 +1,106 @@
-# Real issue: whyshelf's documentation commands
+# Check a CLI's documentation with its own parser
 
-[whyshelf issue #293](https://github.com/ynishi/whyshelf/issues/293) requests a
-check of every direct `whyshelf` command shown in shell blocks in the README
-and website, using the CLI's own argument parser (without running the example).
-The check should prevent a renamed/removed command or flag from reaching a
-merge, including a documentation-only change.
+[whyshelf #293](https://github.com/ynishi/whyshelf/issues/293) · [Single patch](integration.patch) · [Inventory](inventory.json) · [Local results](verification.json) · [中文说明](#中文说明)
 
-This is an **independently prepared integration proposal**, not a contribution
-merged by whyshelf or an endorsement by its maintainers.
+The question in #293 is whether a renamed command or flag can reach a reader
+through a documentation-only change. This proposal places a test beside
+[whyshelf's argument parser](https://github.com/ynishi/whyshelf/blob/07513084f11324b49cb64f01625100d2dfd84811/crates/whyshelf/src/args.rs#L354).
+In our local check the parser accepted all 26 documented calls. We then
+changed a flag in the README. The test failed at `README.md:24` with the
+unknown flag. Restoring the original documents made the check pass again.
 
-## Observed inventory
+**Verified locally on December 29, 2026.** The patch targets
+[`0751308`](https://github.com/ynishi/whyshelf/tree/07513084f11324b49cb64f01625100d2dfd84811).
+This is an independent integration proposal. The upstream project has its
+own review, approval and CI process. No upstream change or adoption is claimed.
 
-At public commit
-[`fa4a04c`](https://github.com/ynishi/whyshelf/tree/fa4a04cc667a3d77cf7e1325faf9aa8bcfa7b5ed),
-we read the exact tracked README and nine Markdown website pages under
-`site/content/`. Their local snapshot's blobs were checked against the
-public commit. The current Readme Replay scanner found 25 direct calls in
-six of ten files, with no inventory diagnostics.
+## What the test checks
 
-| Document | Calls |
-| --- | ---: |
-| README.md | 7 |
-| site/content/_index.md | 6 |
-| site/content/docs/adopt.md | 1 |
-| site/content/docs/getting-started/install.md | 1 |
-| site/content/docs/getting-started/quickstart.md | 6 |
-| site/content/docs/upgrading.md | 4 |
-| Four other site pages | 0 |
-| Total | 25 |
+1. The [standalone scanner](../../skills/readme-replay/scripts/audit.py)
+   reads the committed README and all ten Markdown pages under `site/content`.
+   It extracts the argument lists of direct `whyshelf` calls in supported shell
+   fences. It requires a complete inventory and at least one call in each scope.
+2. The test calls the same `args::parse` as the binary, stopping before
+   dispatch. Parser requests to display help or the version are accepted.
+   Rejected arguments are reported with the source file and line.
+3. The patch removes `README.md` from the code-check skip list.
+   At this revision, [site changes already trigger both checks](https://github.com/ynishi/whyshelf/blob/07513084f11324b49cb64f01625100d2dfd84811/Justfile#L268-L293).
+   No additional workflow or permissions are needed.
 
-Two calls have a quoted command substitution for a Git revision. The proposed
-test feeds the literal representative revision `HEAD` to the parser instead
-of evaluating the substitution. Two calls have a pipeline; only whyshelf's
-arguments are checked, not the pipeline tail.
+| Local fixture | Code check selected | Site check selected | Parser test run separately |
+| --- | --- | --- | --- |
+| Unchanged public documents | — | — | Passed, 26 calls |
+| Unknown README flag | Yes | No | Rejected, line 24 |
+| Unknown command in the quickstart | Yes | Yes | Rejected, line 31 |
+| Bad option on a new site page | Yes | Yes | Rejected, line 4 |
+| Removed option on a continuation line | Yes | Yes | Rejected, command starts on line 31 |
+| Unreviewed dynamic argument | Yes | No | Inventory stopped before parsing |
+| Valid README edit | Yes | No | Passed |
+| Unrelated note under `docs/` | No | No | Passed |
+| Restored documents | — | — | Passed, 26 calls |
 
-[Machine-readable inventory with source line numbers and blob IDs](inventory.json).
-No whyshelf code or documented command was executed to collect it. Native
-parser acceptance is not yet established.
+The middle columns report the actual output of `just changes`. They tell
+which jobs the existing workflow would select. The last column comes from
+running the test locally for each case, including the unrelated note.
 
-## Proposed integration for the maintainer
+## Reproduce from a reviewed checkout
 
-The existing whyshelf binary parses arguments with `args::parse` before
-dispatching to `books::run`. The patch adds a Rust unit test that obtains the
-committed Markdown inventory from Readme Replay and feeds each argument array
-to that exact parser. A rejected case fails with the Markdown file and line.
-Normal help/version parser exits are accepted; no CLI command is dispatched.
+Use a disposable checkout at the pinned commit. Review the patch, Rust
+sources, dependencies and Justfile before testing. The patch contains the
+test, the path filter change, a prerequisites note and the scanner with its
+MIT license and origin. The [earlier proposal](https://github.com/jsksjosk199-lang/readme-replay/tree/85165b0d17b16c2ef22cff21c8817bfcb5fc35cc/examples/whyshelf-293)
+targeted a different crate layout.
 
-[Integration patch](integration.patch) also changes two lines in the existing
-`changes` recipe to enable the required existing `check` when README.md or
-a file under `site/content/` changes. It preserves the site check, and avoids
-introducing a separate required workflow or a shadow list of valid flags.
-The tradeoff is that documentation-only changes now run the existing code
-gate (including the Rust tests).
-
-On a **trusted whyshelf development checkout**, review the proposal in a
-branch based on the pinned commit (or review and adapt it for a newer
-revision). Python 3.10+ with the `python3` launcher and Git are required
-in addition to whyshelf's existing Rust toolchain. Set REPLAY to the absolute
-path of a reviewed Readme Replay source checkout.
+We used Linux under WSL2, Rust 1.95.0 with rustfmt and Clippy, Git 2.53.0,
+Python 3.14.4 and just 1.59.0. The scanner needs Python 3.10+ as `python3`
+and Git. Use the project's locked dependencies. With those dependencies
+already cached, the following commands run offline. Set `CASE` to the
+absolute path of this example directory. Run from the whyshelf root.
 
 ```sh
-REPLAY=/absolute/path/to/readme-replay
-mkdir -p tools
-cp "$REPLAY/skills/readme-replay/scripts/audit.py" tools/readme_replay_audit.py
-git apply --check "$REPLAY/examples/whyshelf-293/integration.patch"
-git apply "$REPLAY/examples/whyshelf-293/integration.patch"
-cargo test --locked -p whyshelf-cli --bin whyshelf args::readme_replay_docs::documented_commands_parse -- --exact --nocapture
+git apply --check "$CASE/integration.patch"
+git apply "$CASE/integration.patch"
+cargo test --frozen -p whyshelf --bin whyshelf args::documented::documented_commands_parse -- --exact --nocapture
 ```
 
-Preserve the scanner's MIT license notice with the vendored source (copy the Readme Replay LICENSE alongside it). The patch
-touches existing whyshelf files; whyshelf's normal contribution, formatting,
-project gate and review requirements still apply; format the new Rust test with the project's toolchain before running its full check. The scanner reads committed
-docs, so a documentation regression must be committed to a disposable local
-test branch to exercise it. After the baseline passes, add an intentionally
-unknown option such as `--readme-replay-invalid-flag` to a single direct
-`whyshelf check` example in a site page and commit it locally. Re-run the test:
-it should reject that exact line. Restore the test branch after the negative
-check; never publish the intentional regression.
+Require **one passing test** and the line `Parser accepted 26 documented calls`.
+An empty test filter can report success without exercising anything.
+The scanner reads HEAD, so commit document edits on a disposable local
+branch to test them. Use a separate Cargo target directory for each checkout.
 
-## Verification status
+To exercise all seven changes automatically, run the following from a trusted
+whyshelf checkout containing the pinned commit. It uses disposable local Git
+commits and a separate build directory. It does not push, alter your checkout
+or run any of the documented commands. Building the Rust project runs its
+normal build tools and dependencies.
 
-- Actual pinned Markdown inventory: **25 calls, 0 diagnostics** in the stated scope.
-- Patch context applicability on the two exact pinned source blobs: **passed**
-  (`git apply --check`).
-- Path-gate behavior in a controlled Git fixture: README-only and site-page-only commits enable the code gate; unrelated docs still skip it.
-- Readme Replay's generic parser integration regression tests cover accepted
-  inputs, stale flags, pinned revisions, and unsupported syntax.
-- Native Rust compile and parser run: **not run here**. The patch is ready for
-  maintainer review and testing, not a claim that whyshelf's CI already passes.
-- No external repo changed; no maintainer adoption or paid commitment claimed.
+```sh
+python3 "$CASE/verify.py" .
+```
 
-For a different CLI, see the [parser-only audit guide](../../docs/command-audit.md).
+The runner checks the patch digest, target revision, changed paths, selected
+jobs, parser verdicts, failure locations and restored state. It rejects a
+zero-test run. For a cold cache, fetch the locked dependencies separately
+with `cargo fetch --locked` after reviewing the project.
+
+## Limits
+
+Two quoted Git substitutions use the representative literal `HEAD`.
+Three pipeline tails are outside the check. The scanner never evaluates
+substitutions or pipes. The [supported syntax](../../docs/command-audit.md#what-is-and-is-not-checked)
+covers direct invocations, including supported indented option continuations.
+The check cannot establish runtime behavior, file contents or command output.
+We verified the parser tests, formatting, Clippy and Rust documentation
+locally. We did not run the upstream full project gate, publish to its
+branches or approve its project records.
+
+## 中文说明
+
+这份补丁针对 whyshelf 的 [#293](https://github.com/ynishi/whyshelf/issues/293)。
+README 单独改动时，原来的筛选规则会跳过代码检查。补丁把它纳入检查，
+并把文档里的参数交给 whyshelf 自己的 Rust 解析器。网站页面在这个版本里本来就会触发检查。
+
+本机验证了 11 份文档的 26 条调用。只在临时副本里加入错误，确认无效参数、
+错误子命令、新页面和续行参数都能被拦住。还原文档后再次通过。
+[验证脚本](verify.py)会在独立的临时目录运行，不执行文档里的命令。
+目前没有上游合并或启用的记录。

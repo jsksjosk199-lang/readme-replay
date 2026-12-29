@@ -1,0 +1,125 @@
+{
+  "source": "07513084f11324b49cb64f01625100d2dfd84811",
+  "patchHash": "5b0b67a555fb96c2429923d55e90b70b79ebdcaed77bba726aa8eb0e0d8c0c5c",
+  "versions": [
+    "rustc 1.95.0 (59807616e 2026-04-14)",
+    "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
+    "just 1.59.0",
+    "Python 3.14.4",
+    "git version 2.53.0"
+  ],
+  "formatChecked": true,
+  "patchApplies": true,
+  "clean": {
+    "cargoExit": 0,
+    "tests": 1,
+    "expected": "pass",
+    "marker": null,
+    "matched": true
+  },
+  "changes": [
+    {
+      "case": "readme-option",
+      "path": "README.md",
+      "gate": [
+        "code=true",
+        "site=false"
+      ],
+      "cargoExit": 101,
+      "tests": 1,
+      "expected": "README.md:24",
+      "marker": "--rr-unknown",
+      "matched": true
+    },
+    {
+      "case": "site-command",
+      "path": "site/content/docs/getting-started/quickstart.md",
+      "gate": [
+        "code=true",
+        "site=true"
+      ],
+      "cargoExit": 101,
+      "tests": 1,
+      "expected": "site/content/docs/getting-started/quickstart.md:31",
+      "marker": "imaginary-command",
+      "matched": true
+    },
+    {
+      "case": "new-page-option",
+      "path": "site/content/docs/extra-sample.md",
+      "gate": [
+        "code=true",
+        "site=true"
+      ],
+      "cargoExit": 101,
+      "tests": 1,
+      "expected": "site/content/docs/extra-sample.md:4",
+      "marker": "--missing-option",
+      "matched": true
+    },
+    {
+      "case": "site-continued-option",
+      "path": "site/content/docs/getting-started/quickstart.md",
+      "gate": [
+        "code=true",
+        "site=true"
+      ],
+      "cargoExit": 101,
+      "tests": 1,
+      "expected": "site/content/docs/getting-started/quickstart.md:31",
+      "marker": "--removed-option",
+      "matched": true
+    },
+    {
+      "case": "readme-extraction-failure",
+      "path": "README.md",
+      "gate": [
+        "code=true",
+        "site=false"
+      ],
+      "cargoExit": 101,
+      "tests": 1,
+      "expected": "incomplete command inventory",
+      "marker": "README.md",
+      "matched": true
+    },
+    {
+      "case": "valid-readme-only",
+      "path": "README.md",
+      "gate": [
+        "code=true",
+        "site=false"
+      ],
+      "cargoExit": 0,
+      "tests": 1,
+      "expected": "pass",
+      "marker": null,
+      "matched": true
+    },
+    {
+      "case": "unrelated-doc-only",
+      "path": "docs/unrelated-sample.md",
+      "gate": [
+        "code=false",
+        "site=false"
+      ],
+      "cargoExit": 0,
+      "tests": 1,
+      "expected": "pass",
+      "marker": null,
+      "matched": true
+    }
+  ],
+  "restored": {
+    "cargoExit": 0,
+    "tests": 1,
+    "expected": "pass",
+    "marker": null,
+    "matched": true
+  },
+  "calls": 26,
+  "parserOnly": true,
+  "isolatedTarget": true,
+  "githubActionsRun": false,
+  "upstreamChanged": false
+}

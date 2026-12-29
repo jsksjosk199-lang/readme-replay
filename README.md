@@ -84,7 +84,7 @@ For unprompted shell examples that wrap options onto indented lines, use
 the full line range. It also flags an unquoted `&` that would split a URL.
 
 [Parser-only setup and adapter contract](docs/command-audit.md) ·
-[Real whyshelf #293 requirement: 25 documented calls inventoried and a proposed native-parser integration](examples/whyshelf-293/README.md)
+[whyshelf #293: 26 calls accepted by the actual Rust parser, with failing controls](examples/whyshelf-293/README.md)
 
 Use the inventory to see which arguments the scanner found. A parser checks whether the CLI accepts those arguments. Use `run` to check actual output.
 
@@ -117,6 +117,8 @@ Use `python3` if needed. The [v0.10.0 release](https://github.com/jsksjosk199-la
 SHA-256 for the v0.10.0 download is `d788fa5a57e758d0c8783d1a577932ae11be699dee1a16f74c6f1b8bec7f7765`.
 
 **Need two pieces of evidence from the same run?** With v0.10.0, use `--expect-all '["ready","total=3"]'` in place of `--expect`. A command that prints only `ready` fails even if it exits 0. The report identifies missing check #2. [CLI and GitHub Actions example](docs/github-actions.md#check-several-literals-in-one-run)
+
+[Compare three link reports](https://jsksjosk199-lang.github.io/readme-replay/?case=links#try-output). All three exited 0. Check both the expected section move and the absence of new problems.
 
 Choose one output check. Repeating `--expect`, `--expect-all` or `--min-node-passes` stops with exit 2 before execution or YAML generation.
 

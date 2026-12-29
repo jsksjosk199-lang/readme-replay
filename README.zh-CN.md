@@ -83,7 +83,7 @@ python examples/compare_readmes.py --command gh
 网址里遗漏引号、导致 `&` 拆开命令时，也会提示给整个网址加引号。
 
 [使用方式与参数解析器接入规范（英文）](docs/command-audit.md) ·
-[真实需求 whyshelf #293：已提取 25 条命令并提供专用接入补丁（英文）](examples/whyshelf-293/README.md)
+[whyshelf #293 的本机实测与补丁](examples/whyshelf-293/README.md#中文说明)。原生 Rust 解析器接受了 26 条命令，也拦住了故意写错的参数。
 
 清单会列出工具识别到的参数。要判断参数是否有效，需接入解析器。要检查实际输出，请先审核示例，再用 `run` 复跑。
 
@@ -114,6 +114,8 @@ python readme-replay.pyz demo
 v0.10.0 下载文件的 SHA-256 为 `d788fa5a57e758d0c8783d1a577932ae11be699dee1a16f74c6f1b8bec7f7765`。
 
 **一次运行想查两段输出？** 用 `--expect-all '["ready","total=3"]'` 替换原来的 `--expect`。如果命令只打印了 `ready`，即便退出码为 0，报告也会指出缺少第 2 项。两段文字出现的先后顺序不限。[命令行和 GitHub Actions 示例](docs/github-actions.md#check-several-literals-in-one-run)
+
+[切换三份链接检查报告](https://jsksjosk199-lang.github.io/readme-replay/?lang=zh&case=links#try-output)。三次都正常退出。只看跳转变化会漏掉新增断链，同时核对“没有新增问题”就能发现它。
 
 每次只选一种检查方式。重复传入 `--expect`、`--expect-all` 或 `--min-node-passes`，工具会在运行命令或生成 YAML 前报错，退出码为 2。
 
