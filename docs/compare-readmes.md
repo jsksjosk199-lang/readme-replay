@@ -6,7 +6,7 @@ A translation can have the right number of examples and still install a skill in
 
 ## Try one check
 
-Use Git and Python 3.10+ in a trusted checkout of Readme Replay containing the example script. The comparison is an example that calls the bundled [static scanner](../skills/readme-replay/scripts/audit.py). It was added after the v0.10.0 single-file release.
+Use Git and Python 3.10+ in a trusted checkout of Readme Replay’s current main branch. The example uses the bundled [static scanner](../skills/readme-replay/scripts/audit.py). The v0.11.0 single-file download does not include this script.
 
 ```sh
 python examples/compare_readmes.py --command gh
@@ -28,9 +28,34 @@ Use `--ref REVISION` for a particular commit. The default is `HEAD`. Uncommitted
 | 1 | DIFFER | Compare the unmatched lines. A difference can be intentional, such as a region-specific package mirror. |
 | 2 | INCOMPLETE | Check paths, missing direct calls, ambiguous syntax and pipelines before relying on the result. |
 
-The script counts duplicates and ignores the order of separate invocations. The order **within** each argument list matters. When one unmatched call remains on each side, the report locates the first differing token, counting the executable as token 1. It omits argument values. Identical inventories can both be wrong. This check cannot confirm the install target, dependencies, runtime output or the order of a multi-step tutorial.
+The `--command` check counts duplicates and ignores the order of separate invocations. The order **within** each argument list matters. When one unmatched call remains on each side, the report locates the first differing token, counting the executable as token 1. It omits argument values. Identical inventories can both be wrong. This check cannot confirm the install target, dependencies, runtime output or the order of a multi-step tutorial.
 
 Scope follows [the inventory reader](command-audit.md#what-is-and-is-not-checked). Unsupported or indirect calls can be absent from both inventories. A partial pipeline, a dynamic value requiring replacement or a missing side produces an incomplete result. For supported option continuations, opt in with `--join-options`. Review the original lines locally.
+
+## Compare steps in order
+
+A translation can say “apply” before “preview” and still contain every command. Use `--steps` with the exact heading texts to compare an ordered sequence. In a checkout of Readme Replay’s main branch, try this one-step pair first.
+
+```sh
+python examples/compare_readmes.py --steps "Try it" "安装"
+```
+
+For a longer example, put a local Stashpad checkout next to Readme Replay. From Readme Replay, choose a commit available in the other checkout.
+
+```sh
+python examples/compare_readmes.py --repo ../Stashpad --translation docs/README.zh-CN.md --steps Quickstart 快速上手
+```
+
+A local, Codex-assisted check of the translation covered two historical revisions. At `f6ab4e3`, the [English guide](https://github.com/laaielichter/Stashpad/blob/f6ab4e37d36da51ba65ea10fa4bb53cfab8861f0/README.md#L23-L25) and the [Chinese guide](https://github.com/laaielichter/Stashpad/blob/f6ab4e37d36da51ba65ea10fa4bb53cfab8861f0/docs/README.zh-CN.md#L16-L18) both had three steps. The English guide previewed a change in step 2. The Chinese guide printed setup instructions. The report located the first difference without echoing the arguments.
+
+```text
+DIFFER. First differing step: 2 (Source L24, Translation L17). No commands ran.
+First differing token: 2 (the program is token 1).
+```
+
+The [revised block](https://github.com/laaielichter/Stashpad/blob/923820b420fd135792bafe3261d0e3403923e405/docs/README.zh-CN.md#L18-L20) at `923820b` matched all three steps. This checks the wording of commands. It leaves runtime behavior and the project's CI untested.
+
+**Check the printed line ranges.** Each heading must be unique. As with `inspect`, the selector takes the first supported shell block under that heading. It can skip other languages and fences with extra metadata. This mode accepts `sh`, `bash` or `shell` with one simple, literal invocation per line. It ignores blank lines and shell comments. Quoted `#` characters remain part of an argument. Pipelines, variables, multiline commands, console prompts and unsupported syntax return 2. Use `--join-options` only with `--command`. Both modes read committed files and leave the examples unexecuted.
 
 ## Two checks on public history
 
@@ -45,7 +70,7 @@ These are our own read-only checks of historical Markdown. We compared the origi
 
 同一个安装示例，英文写 `--scope project`，中文却写 `--scope user`。两边都是一条命令，安装范围却从当前项目变成了用户级别。可以对照实际参数，先找出需要复查的位置。
 
-在含有[比对脚本](../examples/compare_readmes.py)的 Readme Replay 仓库根目录运行。只需 Git 和 Python 3.10+，不执行安装命令。这个示例比 v0.10.0 单文件发布包新，需要源码目录。
+在含有[比对脚本](../examples/compare_readmes.py)的 Readme Replay 仓库根目录运行。只需 Git 和 Python 3.10+，不执行安装命令。请用最新主分支的源码，v0.11.0 单文件下载包不包含这个脚本。
 
 ```sh
 python examples/compare_readmes.py --command gh
@@ -61,7 +86,25 @@ python examples/compare_readmes.py --repo ../my-project --command npm --source R
 - **1 表示发现差异。** 先看报告里的行号。若两边各剩一条未匹配的调用，还会显示首个不同参数的位置，程序名算第 1 项。参数原文不会出现在摘要里。区域镜像不同等情况可能是有意安排。
 - **2 表示信息不够。** 文件缺失、某一侧没有直接调用、命令含动态值或只看到了管道前半段时，先回到原文检查。
 
-默认读取 `HEAD`，未提交的修改不会参与。可用 `--ref` 指定版本。比较保留重复次数，忽略不同命令之间的排列顺序，保留单条命令内部的参数顺序。某些间接调用、其他语言或不支持的代码块可能在两侧都被漏掉。带缩进的跨行选项可按[扫描规则](command-audit.md)尝试 `--join-options`。
+默认读取 `HEAD`，未提交的修改不会参与。可用 `--ref` 指定版本。`--command` 保留重复次数，忽略不同命令之间的排列顺序，保留单条命令内部的参数顺序。某些间接调用、其他语言或不支持的代码块可能在两侧都被漏掉。带缩进的跨行选项可按[扫描规则](command-audit.md)尝试 `--join-options`。
+
+### 按顺序核对快速入门
+
+“先预览再确认”被翻成“先确认再预览”，两边可能一条命令都没少。要查步骤的先后顺序，在主分支源码目录用两个标题运行 `--steps`。先用本仓库的单步示例试一下。
+
+```sh
+python examples/compare_readmes.py --steps "Try it" "安装"
+```
+
+如果旁边有一份 Stashpad 的本地 Git 仓库，可以直接对照它的中英文快速入门。
+
+```sh
+python examples/compare_readmes.py --repo ../Stashpad --translation docs/README.zh-CN.md --steps Quickstart 快速上手
+```
+
+更新译文时，用 Codex 辅助在本机核对了两个提交。在 `f6ab4e3`，[英文](https://github.com/laaielichter/Stashpad/blob/f6ab4e37d36da51ba65ea10fa4bb53cfab8861f0/README.md#L23-L25)与[中文](https://github.com/laaielichter/Stashpad/blob/f6ab4e37d36da51ba65ea10fa4bb53cfab8861f0/docs/README.zh-CN.md#L16-L18)各有三步。第 2 步英文预览改动，中文打印配置说明，报告指向英文第 24 行和中文第 17 行。[修订版](https://github.com/laaielichter/Stashpad/blob/923820b420fd135792bafe3261d0e3403923e405/docs/README.zh-CN.md#L18-L20)在 `923820b` 的三步顺序和参数均一致。这个对照只说明文档变化。
+
+**先看报告给出的行号范围。** 标题必须唯一。它和 `inspect` 一样，选取标题下第一个能识别的 Shell 代码块，可能跳过其他语言或带额外标记的代码块。顺序检查支持 `sh`、`bash`、`shell`，每行一条简单命令。忽略空行和注释，保留引号里的 `#`。管道、动态变量、跨行命令、终端提示符或无法解析的语句返回 2。`--join-options` 只适用于 `--command`。这两种检查均不执行示例。
 
 [两组历史对照](#two-checks-on-public-history)中，一组是译文漏了一条命令，另一组两边数量相同却有参数差异。均为我们对公开历史文档的核对，未执行第三方安装命令。
 

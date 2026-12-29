@@ -79,7 +79,7 @@ The generator prints YAML for review. You decide whether to install the workflow
 python examples/compare_readmes.py --command gh
 ```
 
-The check compares the argument lists and their counts. It prints line numbers for differences without printing the arguments themselves. [Check your own translations and see two historical examples](docs/compare-readmes.md).
+This compares arguments and counts. To catch a translation that swaps preview and confirmation, [check the steps in order](docs/compare-readmes.md#compare-steps-in-order) with `--steps`. Both checks report line numbers and omit the argument values.
 
 Maintaining a CLI with many README and website examples? The `audit` command
 extracts direct CLI argument lists from selected Markdown
