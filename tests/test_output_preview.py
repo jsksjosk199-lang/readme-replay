@@ -89,6 +89,20 @@ class OutputPreviewTests(unittest.TestCase):
         response = self.preview([("a" * 262145, "a\nb")])
         self.assertEqual(response, [{"error": "sample"}])
 
+    def test_link_report_needs_both_results_from_the_reviewed_fixture(self):
+        script = "process.stdout.write(JSON.stringify(require(process.argv[1]).linkCases))"
+        samples = json.loads(subprocess.check_output(
+            ["node", "-e", script, str(PREVIEW)], timeout=15))
+        self.assertEqual([s["key"] for s in samples], ["original", "restored", "broken"])
+        reports = self.preview([(s["stdout"], s["required"]) for s in samples])
+        self.assertEqual([r["missing"] for r in reports], [[], [2], [1]])
+        for sample, result in zip(samples, reports, strict=True):
+            parts = RUNNER["parse_expect_all"](result["json"])
+            self.assertEqual(parts, ["New problems: 0.", "Possible retargets: 1."])
+            self.assertEqual(result["missing"], RUNNER["missing_literals"](
+                BytesIO(sample["stdout"].encode()), parts))
+        self.assertIn("Possible retargets: 1.", samples[2]["stdout"])
+
 
 if __name__ == "__main__":
     unittest.main()

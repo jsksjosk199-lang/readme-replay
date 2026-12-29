@@ -91,6 +91,12 @@ a{color:var(--blue)}
 #try-output[data-example="near-miss"] textarea:not([readonly]){height:5.6rem}
 #try-output[data-example="near-miss"] #check-miss{border-color:var(--blue)}
 #try-output[data-example="attempts"] #check-attempts{border-color:var(--blue)}
+#try-output[data-example="links"] #check-links{border-color:var(--blue)}
+#link-demo{margin-top:1rem;padding:.9rem 1rem;background:var(--panel);border:1px solid var(--line);border-radius:9px}
+#link-demo .try-presets{margin:0 0 .6rem}
+#link-demo button[aria-pressed="true"]{background:var(--blue);color:var(--bg);border-color:var(--blue)}
+#link-verdict{color:var(--text);font-weight:600;margin:.4rem 0}
+#try-output[data-example="links"] #check-stdout{min-height:7.7rem}
 #attempt-demo{padding:1rem;border:1px solid var(--line);border-radius:9px;background:var(--panel)}
 #attempt-demo .try-presets{margin:.8rem 0;gap:.5rem}
 #attempt-demo button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:var(--bg)}
@@ -99,6 +105,10 @@ a{color:var(--blue)}
 #try-output[data-example="attempts"] #check-result{color:var(--blue)}
 @media(max-width:680px){
   #try-output > .try-presets,#attempt-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
+  #try-output #check-links{grid-column:1/-1}
+  #link-demo{padding:.72rem}
+  #link-demo #link-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}
+  #link-demo #link-options button{padding:.4rem .2rem;font-size:.87rem;overflow-wrap:anywhere}
   #try-output[data-example="attempts"] .try-inputs{margin-top:.8rem;gap:.55rem}
   #try-output[data-example="attempts"] textarea:not([readonly]){height:5.4rem;padding:.55rem;font-size:.88rem}
   #try-output[data-example="attempts"] .try-presets{gap:.35rem}
@@ -114,6 +124,7 @@ a{color:var(--blue)}
 @media(max-width:680px){
   .try-inputs{grid-template-columns:1fr}
   #try-output button{padding:.45rem .7rem;font-size:.95rem}
+  #try-output #check-json{min-height:6.2rem;white-space:pre-wrap;overflow-wrap:anywhere}
 }
 @media(max-width:600px){
   #replay-demo{aspect-ratio:4/3}
@@ -188,6 +199,16 @@ a{color:var(--blue)}
     <button type="button" id="check-pass" data-zh="载入完整示例">Load passing sample</button>
     <button type="button" id="check-miss" data-zh="试试误判">Try a false positive</button>
     <button type="button" id="check-attempts" data-zh="两次尝试">Try two attempts</button>
+    <button type="button" id="check-links" data-zh="链接报告对照">Compare link reports</button>
+  </div>
+  <div id="link-demo" hidden>
+    <div class="try-presets" role="group" id="link-options" aria-label="Link report examples">
+      <button type="button" data-link-case="original" data-zh="原始示例">Original</button>
+      <button type="button" data-link-case="restored" data-zh="还原指南">Restore guide</button>
+      <button type="button" data-link-case="broken" data-zh="新增断链">Add broken link</button>
+    </div>
+    <p id="link-verdict" aria-live="polite"></p>
+    <a class="hint" href="https://github.com/jsksjosk199-lang/readme-replay/issues/2#issuecomment-8175451254" data-zh="查看复跑命令和两组本地对照">See the commands and two local controls</a>
   </div>
   <div class="try-inputs">
     <div>
@@ -224,7 +245,7 @@ total=3</textarea>
       <label for="check-json"><code>--expect-all</code> <span data-zh="的 JSON 参数">JSON value</span></label>
       <button type="button" id="check-copy" data-zh="复制 JSON">Copy JSON</button>
     </div>
-    <textarea id="check-json" translate="no" rows="1" readonly spellcheck="false" wrap="off"></textarea>
+    <textarea id="check-json" translate="no" rows="1" readonly spellcheck="false" wrap="soft"></textarea>
     <span id="copy-state" role="status"></span>
   </div>
   <p class="hint" id="try-privacy" data-zh="仅在本页比对文字，页面不执行命令、不上传输入，也不检查退出码。请勿粘贴密钥或私人日志。">This page only compares text locally. It runs no commands, sends no input and cannot check exit codes. Keep secrets and private logs out of the preview.</p>
@@ -376,6 +397,6 @@ total=3</textarea>
   pause();
 })();
 </script>
-<script src="output-preview.js?v=4"></script>
+<script src="output-preview.js?v=5"></script>
 </body>
 </html>

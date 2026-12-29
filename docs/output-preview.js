@@ -33,9 +33,18 @@
     log: rows.map(([id, status, total]) => id + " status=" + status + " total=" + total + " items").join("\n"),
     hits: rows.filter(([, status, total]) => status === "ready" && total === 3).map(([id]) => id)
   }));
+  // Last summary lines from issue #2. Only the first is the published fixture.
+  const expectedLinks = "New problems: 0.\nPossible retargets: 1.";
+  const linkCases = [
+    ["original", 0, 1], ["restored", 0, 0], ["broken", 1, 1],
+  ].map(([key, problems, moves]) => ({
+    key, required: expectedLinks,
+    stdout: "New problems: " + problems + ". No longer reported: 0. Possible retargets: " + moves + ".",
+  }));
   if (typeof module === "object" && module.exports) {
     module.exports = preview;
     module.exports.attempts = attempts;
+    module.exports.linkCases = linkCases;
     return;
   }
   const byId = id => document.getElementById(id);
@@ -65,8 +74,31 @@
   const specific = "status=ready\ntotal=3 items";
   const tighten = byId("check-tighten");
   const choices = byId("attempt-options").querySelectorAll("button");
+  const linkChoices = byId("link-options").querySelectorAll("button");
+  if (zh) byId("link-options").setAttribute("aria-label", "链接报告示例");
+  let linkExample = null;
   if (zh) byId("attempt-options").setAttribute("aria-label", "尝试示例");
   function explainExample() {
+    if (linkExample && (stdout.value !== linkExample.stdout || required.value !== linkExample.required)) {
+      linkExample = null;
+    }
+    byId("link-demo").hidden = !linkExample;
+    if (linkExample) {
+      section.dataset.example = "links";
+      byId("trap").hidden = byId("attempt-demo").hidden = true;
+      linkChoices.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.linkCase === linkExample.key)));
+      title.textContent = zh ? "三次都返回 0，哪份结果对？" : "All three exited 0. Which report matches?";
+      intro.textContent = zh
+        ? "示例应该提示一处链接跳转变化，同时没有新增问题。切换三份实测摘要，看看两项检查各自拦住什么。"
+        : "The example should flag one possible section move and zero new problems. Compare the saved summaries to see why both checks matter.";
+      const messages = {
+        original: ["Both checks pass. The move appears and there are no new problems.", "两项都满足。发现一处跳转变化，没有新增问题。"],
+        restored: ["The original guide is back. Check #2 catches the missing move.", "指南已还原。第 2 项发现预期中的跳转变化消失了。"],
+        broken: ["The move is still there. Only check #1 catches the added broken link.", "仍能看到一处跳转变化。只有第 1 项发现了新增的断链。"],
+      };
+      byId("link-verdict").textContent = messages[linkExample.key][zh ? 1 : 0];
+      return;
+    }
     const active = stdout.value === misleading &&
       (required.value === weak || required.value === specific);
     byId("trap").hidden = !active;
@@ -175,6 +207,16 @@
     update();
   }
   byId("check-miss").addEventListener("click", nearMiss);
+  function showLinks(key) {
+    const entry = linkCases.find(item => item.key === key);
+    if (!entry) return;
+    linkExample = entry;
+    stdout.value = entry.stdout;
+    required.value = entry.required;
+    update();
+  }
+  byId("check-links").addEventListener("click", () => showLinks("broken"));
+  linkChoices.forEach(b => b.addEventListener("click", () => showLinks(b.dataset.linkCase)));
   function showAttempts(key) {
     const selected = attempts.find(item => item.key === key);
     if (!selected) return;
@@ -203,8 +245,9 @@
     }
   });
   const preset = new URLSearchParams(location.search).get("case");
-  if (preset === "near-miss" || preset === "attempts" || preset === "runs") {
-    if (preset === "near-miss") nearMiss();
+  if (["links","near-miss","attempts","runs"].includes(preset)) {
+    if (preset === "links") showLinks("broken");
+    else if (preset === "near-miss") nearMiss();
     else showAttempts(preset === "runs" ? "runs" : "split");
     document.querySelector(".lang").href =
       (zh ? "?case=" : "?lang=zh&case=") + preset + "#try-output";

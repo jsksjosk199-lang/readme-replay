@@ -54,6 +54,13 @@ For a recurring check, keep the public expectation and reviewed block digest tog
 
 ## Check several literals in one run
 
+[Compare the three results from issue #2](https://jsksjosk199-lang.github.io/readme-replay/?case=links#try-output).
+The link review example promises one possible section move and zero new problems.
+Keeping the move and adding a broken link still satisfied the first condition.
+Restoring the guide satisfied only the second. The command exited 0 in all three runs.
+The [tested Bash commands and local controls](https://github.com/jsksjosk199-lang/readme-replay/issues/2#issuecomment-8175451254)
+show how to check both summary fields together.
+
 If a command retries, the matches may come from different attempts. [Check the final record for one attempt ID](retries.md) when the fields must belong together.
 
 [Try the text comparison in your browser](https://jsksjosk199-lang.github.io/readme-replay/#try-output). Add `total=3` to the sample output, then copy the JSON value for `--expect-all`. The preview checks pasted text only. It cannot confirm a command's exit status or the contents of a repository.

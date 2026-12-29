@@ -171,6 +171,51 @@ class FencePreviewTests(unittest.TestCase):
             ["my first document", "my second document", False, False],
         ] * 2 + [["", "typed", False, False]])
 
+    def test_multiline_input_only_invalidates_the_preview_when_the_text_or_origin_changes(self):
+        script = """
+          const { replaceVersion } = require(process.argv[1]);
+          const high = '# Demo\\n'.repeat(1600);
+          const pair = ['', ''], practice = [false, false];
+          let changes = 0;
+          for (let i = 0; i < 295; i++) {
+            if (replaceVersion(pair, practice, 0, high, false)) changes++;
+          }
+          const results = [changes,
+            replaceVersion(pair, practice, 0, high + 'x', false),
+            replaceVersion(pair, practice, 0, high, false),
+            replaceVersion(pair, practice, 1, high, true),
+            replaceVersion(pair, practice, 1, high, true)];
+          practice[1] = true;
+          results.push(replaceVersion(pair, practice, 0, high, true), pair[1]);
+          practice[0] = true;
+          results.push(replaceVersion(pair, practice, 0, high, false), ...practice);
+          process.stdout.write(JSON.stringify(results));
+        """
+        actual = json.loads(subprocess.check_output(["node", "-e", script, str(JS)], timeout=20))
+        self.assertEqual(actual, [1, True, True, True, False, True, "", True, False, False])
+
+    def test_bulk_multiline_edit_checks_the_whole_document_before_insertion(self):
+        script = r"""
+          const f = require(process.argv[1]);
+          const large = 'item\r\n'.repeat(1200);
+          const original = 'a'.repeat(f.MAX_BYTES);
+          const info = [
+            f.bulkEdit('', 0, 0, 'small\npaste'),
+            f.bulkEdit('', 0, 0, 'x'.repeat(4096)),
+            f.bulkEdit('', 0, 0, null),
+            f.bulkEdit(original, 0, original.length, large).inserted === 'item\n'.repeat(1200),
+            f.bulkEdit(original, 0, 4096, large).error,
+            f.bulkEdit('x'.repeat(f.MAX_BYTES - 5000), 0, 0, '中\n'.repeat(2400)).error,
+            f.bulkEdit('x\n'.repeat(29000), 0, 0, large).error,
+            f.bulkEdit('', 0, 0, large + '\u0000').error,
+            f.bulkEdit('', 0, 0, large + '\r').error,
+            f.bulkEdit('ok', 1, 1, large + '\ud800').error
+          ];
+          process.stdout.write(JSON.stringify(info));
+        """
+        result = json.loads(subprocess.check_output(["node", "-e", script, str(JS)], timeout=20))
+        self.assertEqual(result, [None, None, None, True, "size", "size", "lines", "binary", "cr", "binary"])
+
     def test_feedback_uses_categories_only(self):
         sample = block("sh", "echo private-example")
         shifted = "\n" * 81 + sample

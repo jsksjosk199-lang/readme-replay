@@ -11,8 +11,8 @@
   <title>Find README code blocks by line · Readme Replay</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2311262a'/%3E%3Cpath d='M9 10l6 6-6 6M17 22h7' fill='none' stroke='%2385ebbb' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css?v=4">
-  <script defer src="fences.js?v=4"></script>
-  <script defer src="view.js?v=4"></script>
+  <script defer src="fences.js?v=5"></script>
+  <script defer src="view.js?v=5"></script>
 </head>
 <body>
   <header>
@@ -58,6 +58,7 @@
           </div>
           <div class="bottom">
             <span id="limit" data-zh="可拖入一个 UTF-8 文件，最大 512 KiB。">Drop one UTF-8 file, up to 512 KiB.</span>
+            <button id="undo-paste" type="button" hidden></button>
             <button id="clear" type="button" data-zh="清空此版本">Clear version</button>
           </div>
           <p id="problem" role="alert" hidden></p>

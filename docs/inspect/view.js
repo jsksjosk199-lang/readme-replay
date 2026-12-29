@@ -21,6 +21,7 @@
   };
   const source = ["",""];
   const practice = [false, false];
+  let pasteHistory = null;
   let sample = "", fixed = false, side = 0, chosen = 0, limit = 60, revision = 0;
   let result = {blocks:[]};
   let promptIndex = 0;
@@ -52,6 +53,7 @@
     $("gutter").scrollTop = input.scrollTop;
   }
   function refreshTabs() {
+    refreshUndo();
     $("current").setAttribute("aria-pressed",String(side === 0));
     $("previous").setAttribute("aria-pressed",String(side === 1));
     $("plus").hidden = !!source[1];
@@ -308,19 +310,93 @@
     if (!Object.hasOwn(demo,name)) return;
     if (!sample && (source[0]||source[1]) &&
         !window.confirm(t("Replace both inputs with example text?","将两份输入都替换为示例？"))) return;
+    pasteHistory=null;
     sample=name;fixed=false;
     [source[0],source[1]]=demo[name];
     practice[0]=true;practice[1]=!!source[1];
     changeSide(0);analyze();$("blocks").scrollTop=0;
   }
   function replace(value, wholeFile = false) {
-    engine.replaceVersion(source,practice,side,value,wholeFile);
+    const changed = engine.replaceVersion(source,practice,side,value,wholeFile);
+    if (!changed && !sample && !$("project").checked) {
+      revision++; // Discard any pending file read even if the input is identical.
+      if (!$("problem").hidden) message(result.error);
+      return;
+    }
+    pasteHistory=null;
     sample="";fixed=false;
     analyze();
   }
+  function refreshUndo() {
+    const button = $("undo-paste");
+    const active = pasteHistory?.side === side;
+    $("limit").hidden = active;
+    button.hidden = !active;
+    button.textContent = active && pasteHistory.redo
+      ? t("Redo paste","重做粘贴") : t("Undo paste","撤销粘贴");
+  }
+  // Keep one in-memory undo/redo step for a bulk edit. The next edit, file
+  // import, sample or clear discards it, including the opposite practice tab.
+  function snapshot(redo) {
+    return {side, source:source.slice(), practice:practice.slice(), sample, fixed, redo,
+      start:input.selectionStart, end:input.selectionEnd, direction:input.selectionDirection,
+      top:input.scrollTop, left:input.scrollLeft};
+  }
+  function undoPaste() {
+    const prior = pasteHistory;
+    if (!prior || prior.side !== side) return;
+    pasteHistory = snapshot(!prior.redo);
+    [source[0],source[1]]=prior.source;
+    [practice[0],practice[1]]=prior.practice;
+    sample=prior.sample; fixed=prior.fixed;
+    input.value=source[side];
+    analyze();
+    input.focus({preventScroll:true});
+    input.setSelectionRange(prior.start,prior.end,prior.direction);
+    input.scrollTop=prior.top; input.scrollLeft=prior.left;
+    $("gutter").scrollTop=input.scrollTop;
+  }
+  function insertMultiline(event, text) {
+    if (!event.cancelable || event.defaultPrevented || event.isComposing) return;
+    const start=input.selectionStart, end=input.selectionEnd;
+    const edit=engine.bulkEdit(input.value,start,end,text);
+    if (!edit) return;
+    event.preventDefault();
+    if (edit.error) {
+      revision++;
+      message(edit.error);
+      $("problem").textContent+=t(" Your previous text is unchanged."," 已保留原文。");
+      return;
+    }
+    const prior=snapshot(false);
+    const whole = start===0 && end===input.value.length;
+    input.setRangeText(edit.inserted,start,end,"end");
+    replace(input.value,whole);
+    if (whole) input.scrollTop=input.scrollLeft=0;
+    pasteHistory=prior;
+    refreshUndo();
+  }
+  $("undo-paste").addEventListener("click",undoPaste);
+  input.addEventListener("paste",event=>{
+    if (!event.clipboardData?.files.length) insertMultiline(event,event.clipboardData?.getData("text/plain"));
+  });
+  input.addEventListener("beforeinput",event=>{
+    if (event.inputType==="insertText" || event.inputType==="insertFromPaste") {
+      insertMultiline(event,event.data);
+    }
+  });
+  input.addEventListener("keydown",event=>{
+    if (pasteHistory?.side!==side || event.isComposing || event.altKey || !(event.ctrlKey || event.metaKey)) return;
+    const key=event.key.toLowerCase();
+    if (key!=="z" && key!=="y") return;
+    if (pasteHistory.redo!==(key==="y" || event.shiftKey)) return;
+    event.preventDefault();
+    undoPaste();
+  });
   examples.forEach(btn=>btn.addEventListener("click",()=>useSample(btn.dataset.example)));
   $("fix").addEventListener("click",()=>{
     if (fixed || chosen!==0 || !["labels","console"].includes(sample)) return;
+    pasteHistory=null;
     fixed=true;
     source[0]=sample==="console"
       ? demo.console[0].replace("\n$ echo blue\n", "\n"+fence+"\n\n"+fence+"text\n$ echo blue\n"+fence+"\n\n"+fence+"console\n")
@@ -339,10 +415,13 @@
   $("current").addEventListener("click",()=>changeSide(0));
   $("previous").addEventListener("click",()=>changeSide(1));
   $("reset").addEventListener("click",()=>{
+    pasteHistory=null;
     practice.fill(false);
     sample="";fixed=false;source[0]=source[1]="";changeSide(0);analyze();input.focus();
   });
-  $("clear").addEventListener("click",()=>{input.value="";replace("");input.focus();});
+  $("clear").addEventListener("click",()=>{
+    pasteHistory=null;refreshUndo();input.value="";replace("");input.focus();
+  });
   $("language").addEventListener("click",()=>{zh=!zh;lang();refreshTabs();list();showGuide();message(result.error);});
   $("download").addEventListener("click",()=>{
     if (result.error || !result.blocks.length) return;
@@ -396,6 +475,7 @@
       if (err) return message(err);
       if (!sample && source[side] &&
           !window.confirm(t("Replace the selected version with this file?","用文件替换当前选中的版本？"))) return;
+      pasteHistory=null;refreshUndo();
       input.value=value.replace(/\r\n/g,"\n");
       replace(input.value,true);
       input.scrollTop=input.scrollLeft=0;

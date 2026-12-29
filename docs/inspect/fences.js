@@ -132,16 +132,32 @@
     }
     return "";
   }
+  // Many lines in one edit can otherwise make a textarea insert them one by
+  // one. Leave ordinary typing and small pastes to the native editor.
+  function bulkEdit(value, start, end, text) {
+    if (typeof text !== "string" || text.length < 4096 || !text.includes("\n")) return null;
+    if (text.length > MAX_BYTES * 2) return { error: "size" };
+    const inserted = text.replace(/\r\n/g, "\n");
+    if (value.length - (end - start) + inserted.length > MAX_BYTES) return { error: "size" };
+    const error = check(value.slice(0,start) + inserted + value.slice(end));
+    return error ? { error } : { inserted };
+  }
+
   // The first imported document replaces the practice pair, in either order.
   // Keep the opposite input if the reader has already edited or opened it.
   function replaceVersion(pair, practice, side, text, imported) {
     const other = 1 - side;
-    if (practice[other] && (imported || (!pair[side] && text))) {
+    const clearOther = practice[other] && (imported || (!pair[side] && text.length > 0));
+    // Some browsers emit many input events for one multiline insertion.
+    // Identical text still counts as an edit when it replaces a sample.
+    if (!clearOther && !practice[side] && text === pair[side]) return false;
+    if (clearOther) {
       pair[other] = "";
       practice[other] = false;
     }
     pair[side] = text;
     practice[side] = false;
+    return true;
   }
 
   // Expose fixed categories only. The shareable note needs neither source
@@ -158,7 +174,7 @@
     if (block.matches > 1) return [current, "ambiguous"];
     return [current, block.line === block.oldLine ? "same" : "moved"];
   }
-  const api = { MAX_BYTES, MAX_LINES, check, scan, compare, command, inventory, replaceVersion, outcome };
+  const api = { MAX_BYTES, MAX_LINES, check, scan, compare, command, inventory, bulkEdit, replaceVersion, outcome };
   if (typeof module === "object" && module.exports) module.exports = api;
   else window.ReplayFences = api;
 })();

@@ -14,6 +14,8 @@ Try removing the highlighting marker in the sample. Both blocks now appear as se
 
 You can open **Earlier** first. Importing a document clears the untouched example on the other tab. Add **Current** to compare your own pair. Files you have already opened or edited stay in place.
 
+For a long README, drop a file or paste a whole document. When the editor handles a large multiline paste in one step, **Undo paste** restores the previous text and selection. **Redo paste** reapplies it. This one-step history stays in memory until another edit, import, sample or clear. An oversized paste handled this way leaves the previous text intact.
+
 For a short report, select a block and expand **Share the result without your document**. The note uses fixed phrases. It omits the file, text, original label, line numbers and match counts. If you maintain the documentation, you can say so with the optional checkbox. It resets after any edit. Review and copy the note, then choose whether to paste it into the [public feedback form](https://github.com/jsksjosk199-lang/readme-replay/issues/new?template=field-test.yml) or a discussion. Add what you expected. A browser result only describes selection.
 
 ## Inspect locally
@@ -84,6 +86,8 @@ Extract the browser kit and open `Readme-Replay.html`. It includes the preview a
 试试[输出像命令](https://jsksjosk199-lang.github.io/readme-replay/inspect/?lang=zh&case=console)。示例里只输入了两条命令，第 5 行打印出的第 6 行也有美元符号和空格，工具就识别出了三行。点“定位提示符”依次核对，再点“分开命令和输出”看结果。复制的检查命令定位到第一处提示符，实际检查整块。执行前请仔细核对 `commands` 列出的每一行。
 
 也可以先在“旧版本”里打开文件。另一栏未编辑的内置示例会自动清除，等你打开“当前版本”再比较。已打开或编辑的另一份文档会保留。
+
+长文档可以拖入文件，也可以整段粘贴。页面一次处理大段多行文本时，会显示“撤销粘贴”，可还原原文和选区，也可以重做。这一步记录只在当前页面内存中保留，继续编辑、导入、换示例或清空后会丢弃。超出限制时会保留原文并提示原因。
 
 想只说一条结果，可选中代码块，展开“只分享检查结论”。文字由固定短句组成，不含文件名、代码、原始标签、行号和匹配数量。可自行勾选是否参与维护这份文档，修改输入后会重置。核对结论后可手动复制，粘贴到原讨论或公开反馈表，再说一句预期。页面不会代你发布。
 
