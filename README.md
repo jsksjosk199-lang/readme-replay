@@ -23,7 +23,11 @@ The CLI runs a reviewed example from a trusted repository. Review the commands, 
 
 ## Try it
 
-[Download v0.11.0](https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.11.0/readme-replay.pyz) · [Watch the 17-second replay](https://jsksjosk199-lang.github.io/readme-replay/readme-replay-demo-en.mp4) · [Public CI results](https://github.com/jsksjosk199-lang/readme-replay/actions/workflows/replay.yml) · [GitHub Actions setup](docs/github-actions.md)
+**Run locally.** [Download v0.11.0](https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.11.0/readme-replay.pyz) and run `python readme-replay.pyz demo` in the download folder. The demo is working if the old commit exits 2 and the fixed commit exits 0. It needs Python 3.10+, Git 2.31+ and Bash or PowerShell 7.4+. [See the output](#single-file-demo).
+
+[Watch the 17-second replay](https://jsksjosk199-lang.github.io/readme-replay/readme-replay-demo-en.mp4) · [Public CI results](https://github.com/jsksjosk199-lang/readme-replay/actions/workflows/replay.yml) · [GitHub Actions setup](docs/github-actions.md)
+
+**Install the agent skill.** If you use an agent, choose one of the two installation commands below.
 
 ```sh
 npx skills add jsksjosk199-lang/readme-replay --skill readme-replay
@@ -39,13 +43,15 @@ Open a Git repository in an agent that supports Agent Skills and try this prompt
 
 > Use readme-replay to find one self-contained Bash or PowerShell example in this README. Show the exact command, source lines, and candidate success output first. Wait for my approval before running anything. Then compare HEAD with the last release tag and report the result at each revision.
 
-You can also give the agent a GitHub permalink to a specific example and the output you expect. The skill runs reviewed Bash and PowerShell fences from trusted local projects. Bash also handles terminal transcripts with `$ ` prompts. It needs Git 2.31+, Python 3.10+, and Bash or PowerShell 7.4+. On Windows use Git Bash for Bash fences and transcripts.
+You can also give the agent a GitHub permalink to a specific example and the output you expect. The skill runs reviewed Bash and PowerShell fences from trusted local projects. Bash also handles terminal transcripts with `$ ` prompts. On Windows use Git Bash for Bash fences and transcripts.
 
 Using GitHub Copilot CLI, Codex or Claude Code? [Load the skill and check your copy](docs/plugins.md). The install check catches a wrong total even when both commands exit 0.
 
 ## Use it in a real project, not just a demo
 
 **Independent test.** A tester installed the plugin in Codex CLI on Ubuntu 24.04 (WSL2) and replayed a Bash Handbook example at two commits. Both runs printed the expected `9`. [Test report](https://github.com/jsksjosk199-lang/readme-replay/issues/1#issuecomment-7475410220) · [Firsthand walkthrough on Medium](https://medium.com/@loga2480.g/exploring-readme-replay-through-interactive-testing-a8b5b8f0a87d)
+
+**Did the right three tests pass?** [Switch between two real runs](https://jsksjosk199-lang.github.io/readme-replay/node-test-summary/?case=pilot). Both report three passes, but one skipped a required test. The [NEXUS guide](https://github.com/zorsimovic/nexusagent-sdk/blob/9a571fc2a902c142bd3f97b3a5d5fd572dc39843/examples/stock-watch/PILOT.md#L19-L29) cites the comparison and documents its own local verifier.
 
 **A failing Python quickstart.** In our [tulip comparison](docs/python-examples.md#the-same-example-before-and-after-a-fix), the first run stopped at README line 115. The proposed fix printed a model explanation using synthetic data.
 
@@ -180,6 +186,8 @@ The CLI exits 0 when the target passes, 1 when the target fails its check, and 2
 ## Acknowledgements
 
 Thanks to [@mithra916](https://github.com/mithra916) for independently verifying Readme Replay in an interactive Codex CLI session on Ubuntu 24.04 (WSL2) and [sharing the test results](https://github.com/jsksjosk199-lang/readme-replay/issues/1#issuecomment-7475410220).
+
+Thanks to the RepoReady maintainer for testing an inline command and [checking the fix](https://github.com/jsksjosk199-lang/readme-replay/issues/2#issuecomment-8194658274). Their AI-assisted browser test prompted the [before and after example](https://jsksjosk199-lang.github.io/readme-replay/inspect/?case=inline).
 
 ## License
 

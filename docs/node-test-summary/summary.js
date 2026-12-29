@@ -59,7 +59,9 @@
     else if (!c) status = "invalid_node_summary";
     else if (c.fail || c.cancelled || c.pass < Number(minimum)) status = "node_check_failed";
     else status = "pass";
-    return { ...result, minimum: Number(minimum), nonzero, status };
+    // A passing total cannot tell us whether a required test was skipped.
+    const reviewOmissions = status === "pass" && (c.skipped > 0 || c.todo > 0);
+    return { ...result, minimum: Number(minimum), nonzero, status, reviewOmissions };
   }
   if (typeof module === "object" && module.exports) module.exports = check;
   else window.checkNodeSummary = check;

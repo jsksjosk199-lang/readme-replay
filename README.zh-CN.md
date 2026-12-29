@@ -23,7 +23,11 @@
 
 ## 安装
 
-[下载 v0.11.0 单文件包](https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.11.0/readme-replay.pyz) · [看 17 秒实跑演示](https://jsksjosk199-lang.github.io/readme-replay/readme-replay-demo-zh.mp4) · [公开 CI](https://github.com/jsksjosk199-lang/readme-replay/actions/workflows/replay.yml) · [GitHub Actions 接入](docs/github-actions.md)
+**先在本机试跑。** [下载 v0.11.0 单文件包](https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.11.0/readme-replay.pyz)，在下载目录运行 `python readme-replay.pyz demo`。正常演示会先显示旧提交退出码 2，再显示修复后退出码 0。需要 Python 3.10+、Git 2.31+ 和 Bash 或 PowerShell 7.4+。[查看输出示例](#单文件试跑)
+
+[看 17 秒实跑演示](https://jsksjosk199-lang.github.io/readme-replay/readme-replay-demo-zh.mp4) · [公开 CI](https://github.com/jsksjosk199-lang/readme-replay/actions/workflows/replay.yml) · [GitHub Actions 接入](docs/github-actions.md)
+
+**安装到智能体。** 需要在智能体中使用时，下面两条安装命令任选一条。
 
 ```sh
 npx skills add jsksjosk199-lang/readme-replay --skill readme-replay
@@ -39,13 +43,15 @@ gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.11.0 --agent co
 
 > 用 readme-replay 从这个 README 中找一条可独立运行的 Bash 或 PowerShell 示例。先列出确切命令、源文件行号和预期输出，等我同意再运行。然后对比 HEAD 和上一个发布标签，分别报告实际结果。
 
-你也可以直接给出具体示例的 GitHub 行链接和预期输出。旧版里有唯一相同的代码块时会自动匹配。示例改过或重复出现时，可以同时给出旧版的行号。工具支持 Bash、PowerShell，以及带 `$ ` 提示符的 `console` 或 `shell-session` 终端示例。需要 Git 2.31+、Python 3.10+ 和 Bash 或 PowerShell 7.4+。Windows 的 Bash 和终端示例使用 Git Bash。
+你也可以直接给出具体示例的 GitHub 行链接和预期输出。旧版里有唯一相同的代码块时会自动匹配。示例改过或重复出现时，可以同时给出旧版的行号。工具支持 Bash、PowerShell，以及带 `$ ` 提示符的 `console` 或 `shell-session` 终端示例。Windows 的 Bash 和终端示例使用 Git Bash。
 
 使用 GitHub Copilot CLI、Codex 或 Claude Code 时，可以[加载插件并检查本机副本](docs/plugins.md#中文自检)。示例中两次命令都返回 0，安装自检还要识别哪次总数错了。
 
 ## 不只是体验：让自己的项目持续检查文档
 
 **外部测试记录** · 测试者在 Ubuntu 24.04（WSL2）的 Codex CLI 中安装插件，复跑了 Bash Handbook 两个版本的同一段示例，输出均为预期的 `9`。[测试报告](https://github.com/jsksjosk199-lang/readme-replay/issues/1#issuecomment-7475410220) · [测试者在 Medium 上的分享（英文）](https://medium.com/@loga2480.g/exploring-readme-replay-through-interactive-testing-a8b5b8f0a87d)
+
+**通过 3 项，测对了吗？** [切换两份实测结果](https://jsksjosk199-lang.github.io/readme-replay/node-test-summary/?lang=zh&case=pilot)。两次都显示通过 3 项，其中一次漏掉了检查商品缺失的用例。[NEXUS 指南](https://github.com/zorsimovic/nexusagent-sdk/blob/9a571fc2a902c142bd3f97b3a5d5fd572dc39843/examples/stock-watch/PILOT.md#L19-L29)引用了这组对照，并介绍了他们自己的本地验证器。
 
 **真实项目对照** · 我们用 Readme Replay 复验了 [tulip 的 Python 示例](docs/python-examples.md#the-same-example-before-and-after-a-fix)。原版在 README 第 115 行找不到语料，补丁版用自带的合成数据成功输出了预测解释。
 
@@ -144,5 +150,7 @@ python examples/demo.py
 需要把结果贴进 PR 时，给 `run` 加 `--format markdown`。指定包含提交的 `--github-repo OWNER/REPO` 后，可以从表格点到对应提交里的 README 原文。 [导出命令](README.md#share-the-result-in-a-pr) · [真实报告示例](docs/field-test.md#a-one-character-documentation-fix)
 
 执行前检查选中的代码块、依赖和副作用。终端示例会列出每一条待执行命令的文档行号。每条 `$ ` 命令需要在单行内写完，多行命令使用 Bash 代码块。每次测试从仓库根目录和临时 Home 开始，仍可访问本机文件和网络。 [命令行用法和报告字段](README.md#run-without-an-agent)
+
+RepoReady 维护者用项目里的行内命令试了网页，建议增加[改写前后对照](https://jsksjosk199-lang.github.io/readme-replay/inspect/?lang=zh&case=inline)，并[回来确认了效果](https://github.com/jsksjosk199-lang/readme-replay/issues/2#issuecomment-8194658274)。对方说明两次试用都有 AI 辅助，未执行命令。
 
 开源许可为 [MIT](LICENSE)。

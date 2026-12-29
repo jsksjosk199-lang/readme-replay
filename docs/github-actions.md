@@ -123,6 +123,34 @@ The proposal sets up Node 24 with package caching disabled and uses [this pinned
 
 The reader expects a single uncolored Node 24 `spec` or `tap` footer at the end of stdout, from `tests` through `duration_ms`. Skipped and TODO tests do not count as passes. Custom reporters, Jest, extra output after the footer and multi-package runs are outside this check. A pass count cannot establish which specific tests ran.
 
+### Three passes, one missing case
+
+[Compare the two recorded runs](https://jsksjosk199-lang.github.io/readme-replay/node-test-summary/?case=pilot) · [中文对照](https://jsksjosk199-lang.github.io/readme-replay/node-test-summary/?lang=zh&case=pilot)
+
+A product disappears, yet the inventory still totals 100. The [Stock Watch pilot](https://github.com/zorsimovic/nexusagent-sdk/blob/9a571fc2a902c142bd3f97b3a5d5fd572dc39843/examples/stock-watch/PILOT.md#L5-L29) requires one test that catches this at the tighter limits. That test passes when the example correctly calls for review.
+
+In a temporary copy, we skipped that test and added an unrelated passing test. The total still met the threshold. The SDK’s own verifier held the run because it checks specific cases. Changing only the command in the Markdown file had the opposite effect.
+
+| Local fixture | Node passes | Replay with the reviewed command and minimum 3 | SDK verifier |
+| --- | ---: | --- | --- |
+| Published example | 3 | Pass | Pass |
+| Skip the 10/0 case, add an unrelated pass | 3 | Pass | Hold |
+| Add an unrelated pass, keep all three required tests | 4 | Pass | Pass |
+| Add `--test-reporter=tap` only in the Markdown command | — | Stop before execution | Pass |
+
+These are separate local runs using Node 24.24.0 on Windows and Ubuntu under WSL2. The last row is a review prompt for an edited command. In the browser, the SDK decisions are recorded examples. Pasting a footer only checks the supplied counts and exit status.
+
+**Reproduce the comparison.** Use a disposable checkout of [SDK revision `9a571fc`](https://github.com/zorsimovic/nexusagent-sdk/tree/9a571fc2a902c142bd3f97b3a5d5fd572dc39843) and review the tests, imports and bundled CSVs first. From the SDK root, these commands use local sample data and require no account.
+
+```sh
+node --test examples/stock-watch/pilot.test.mjs
+node examples/stock-watch/verify-pilot.mjs
+```
+
+To reproduce the second row, find the [loop over the two limits](https://github.com/zorsimovic/nexusagent-sdk/blob/9a571fc2a902c142bd3f97b3a5d5fd572dc39843/examples/stock-watch/pilot.test.mjs#L32-L41) in the temporary copy. Replace the loop’s `test(` with `(gross === '10' ? test.skip : test)(` and add `test('unrelated passing control', () => {});` after the loop. Run each command again. The first exits 0 with one skip. The second exits 1. Use the verifier’s decision and exit code. At this revision its [reported pass count can still include a skipped case](https://github.com/zorsimovic/nexusagent-sdk/issues/1#issuecomment-8195113782).
+
+When using Replay, commit the temporary change locally before inspecting it. Replay reads committed files. The [workflow proposal](https://github.com/zorsimovic/nexusagent-sdk/pull/2) shows how the two checks fit together. The project owns its acceptance rules.
+
 ### When a name filter misses
 
 [Compare the two summaries](https://jsksjosk199-lang.github.io/readme-replay/node-test-summary/?case=filter) · [中文对照](https://jsksjosk199-lang.github.io/readme-replay/node-test-summary/?lang=zh&case=filter)

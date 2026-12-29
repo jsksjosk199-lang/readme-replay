@@ -22,6 +22,8 @@
     spec: ["ℹ", 3, 3, 0, 0, 0, "159.8322", 3],
     tap: ["#", 3, 3, 0, 0, 0, "187.2598", 3],
     empty: ["ℹ", 0, 0, 0, 0, 0, "43.927", 1],
+    pilot: ["#", 4, 3, 0, 1, 0, "132.0997", 3],
+    named: ["#", 3, 3, 0, 0, 0, "150.704", 3],
     filter: ["ℹ", 1, 1, 0, 0, 0, "295.5686", 1],
     hit: ["ℹ", 1, 1, 0, 0, 0, "294.4544", 1],
     skips: ["ℹ", 3, 1, 0, 1, 1, "358.1106", 3],
@@ -44,8 +46,30 @@
 
   function markSample(name) {
     activeSample = name;
-    const button = name === "hit" ? "filter" : name;
+    const button = name === "hit" ? "filter" : name === "named" ? "pilot" : name;
     samples.forEach(el => el.setAttribute("aria-pressed", String(el.dataset.case === button)));
+  }
+
+  function showPilot() {
+    const restored = activeSample === "named";
+    const visible = restored || activeSample === "pilot";
+    const panel = id("pilot-tools");
+    panel.hidden = !visible;
+    if (!visible) return;
+    heading.textContent = t("Did the right three tests pass?", "通过 3 项，测对了吗？");
+    lead.textContent = t("Both runs reported three passes. Switch between them to see why the NEXUS verifier accepted only one.",
+      "两次都通过了 3 项。切换两份报告，看看 NEXUS 的验证器为什么只放行了其中一次。");
+    panel.dataset.verdict = restored ? "pass" : "hold";
+    id("pilot-decision").textContent = restored
+      ? t("SDK · Pass", "SDK · 放行") : t("SDK · Hold", "SDK · 暂停");
+    id("pilot-detail").textContent = restored
+      ? t("All three required tests ran. Flagging the missing product for review was the expected outcome, so the test passed.",
+          "三个必测项都执行了。程序发现商品缺失，按预期要求复核，这项测试就算通过。")
+      : t("Only two required tests ran. The check for a missing product was skipped. An unrelated test supplied the third pass.",
+          "只跑了两个必测项。检查商品缺失的用例被跳过，第三个通过的是一项无关测试。");
+    id("switch-pilot").textContent = restored
+      ? t("Swap in an unrelated test", "换成无关测试")
+      : t("Restore the missing test", "恢复漏测的用例");
   }
 
   function showFilter() {
@@ -106,6 +130,9 @@
     if (c.pass < r.minimum) return have + (c.skipped || c.todo ?
       t("Skipped and todo tests do not count as passes.", "跳过和待办不计入通过数。") :
       t("The command exited 0 but fell short.", "命令退出码是 0，通过数仍然不够。"));
+    if (r.reviewOmissions) return have + t(
+      c.skipped + " skipped, " + c.todo + " todo. Check that each required test ran.",
+      "跳过 " + c.skipped + " 项，待办 " + c.todo + " 项。请核对必测项是否都跑了。");
     return have + t("No failures or cancellations.", "无失败或取消。");
   }
 
@@ -119,6 +146,11 @@
       state === "pass" ? t("Would pass", "预计通过") : t("Would fail", "预计不通过");
     id("explanation").textContent = explain(r);
     showFilter();
+    showPilot();
+    if (!id("pilot-tools").hidden && !bad) {
+      id("verdict").textContent = state === "pass"
+        ? t("Count meets minimum", "通过数达标") : t("Count below minimum", "通过数不足");
+    }
     for (const field of ["tests", "pass", "fail", "cancelled", "skipped", "todo"]) {
       id(field).textContent = r.counts ? r.counts[field] : "—";
     }
@@ -146,8 +178,16 @@
   }
 
   samples.forEach(el => el.addEventListener("click", () => sample(el.dataset.case)));
-  id("switch-filter").addEventListener("click", () =>
-    sample(activeSample === "filter" ? "hit" : "filter", true));
+  id("switch-pilot").addEventListener("click", () => {
+    if (activeSample === "pilot" || activeSample === "named") {
+      sample(activeSample === "pilot" ? "named" : "pilot", true);
+    }
+  });
+  id("switch-filter").addEventListener("click", () => {
+    if (activeSample === "filter" || activeSample === "hit") {
+      sample(activeSample === "filter" ? "hit" : "filter", true);
+    }
+  });
   editor.addEventListener("input", () => { markSample(""); update(); });
   floor.addEventListener("input", update);
   exit.addEventListener("change", () => { markSample(""); update(); });

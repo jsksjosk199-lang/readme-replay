@@ -65,6 +65,22 @@ class NodePreviewTests(unittest.TestCase):
                       for text in (missed, hit) for minimum in (1, 2)])
         self.assertEqual(PARSE(BytesIO(missed.encode())), PARSE(BytesIO(hit.encode())))
 
+    def test_passing_count_with_omissions_still_needs_review(self):
+        # Three passes can include a substitute for a required test.
+        cases = [
+            (footer("#", passed=3), "3", False),
+            (footer("#", passed=3, skipped=1), "3", False),
+            (footer(passed=3, todo=1), "3", False),
+            (footer(passed=3, todo=1, skipped=1), "3", False),
+            (footer(passed=3, skipped=1), "4", False),
+            (footer(passed=3, skipped=1), "3", True),
+            ("unrecognized output", "3", False),
+        ]
+        replies = self.preview(cases)
+        self.assertEqual([item["reviewOmissions"] for item in replies],
+                         [False, True, True, True, False, False, False])
+        self.compare(cases)
+
     def test_field_order_spacing_and_end_of_output(self):
         text = footer("#")
         rows = [
