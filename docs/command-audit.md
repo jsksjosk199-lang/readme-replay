@@ -6,7 +6,7 @@ Markdown shell fences, turns them into argument arrays, and hands those arrays
 to a maintainer-selected parser. This complements `run`, which executes one
 reviewed example to verify actual behavior and expected output.
 
-The [v0.11.0 single-file CLI](https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.11.0/readme-replay.pyz) includes `audit`.
+The [v0.12.0 single-file CLI](https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.12.0/readme-replay.pyz) includes `audit`.
 To use it with the commands below, replace `skills/readme-replay/scripts/replay.py`
 with the path to `readme-replay.pyz`.
 
@@ -86,9 +86,8 @@ It is an inventory, **not** a passing CLI parser test:
 
 ## Find command lines without printing arguments
 
-This mode is available in the **main branch source**. The v0.11.0 download
-does not include it. From a Readme Replay checkout, run the following check
-against this project's two quickstarts.
+The source CLI and the v0.12.0 download both include this mode. From a
+Readme Replay checkout, try the following check against the two quickstarts.
 
 ```sh
 python skills/readme-replay/scripts/replay.py locations --repo . --scan README.md --scan README.zh-CN.md --command npx --require-each
@@ -150,7 +149,7 @@ The argument inventory continues to select direct invocations only.
 
 ### 仅看命令位置
 
-请使用主分支源码运行上面的命令。v0.11.0 下载包暂不包含此模式。
+v0.12.0 源码与单文件包均支持这个模式。使用单文件包时，请将脚本路径换成下载文件的实际路径。
 把 `--repo .` 换成项目路径，用 `--scan recipes` 选择目录。`direct_lines` 记录以程序名开头的行，
 `prefixed_lines` 记录前面有简单环境变量赋值的行。`--require-each` 要求每份选中的文档
 至少匹配一行。即使一份文档重复了两次，另一份漏写也能发现。
@@ -208,7 +207,7 @@ Upstream adoption has not been confirmed.
 
 ### Use a Python virtual environment
 
-On the main branch, `--validator` keeps the Python interpreter you selected,
+In v0.12.0, `--validator` keeps the Python interpreter you selected,
 including a virtual environment whose Python is a symlink. Pass the **absolute**
 path to your reviewed adapter script. The adapter starts in a temporary directory.
 
@@ -228,7 +227,7 @@ python readme-replay.pyz audit --repo . --command mycli --validator /usr/bin/env
 Replace `mycli` and `parser_adapter.py` with your own CLI name and trusted
 adapter. Both examples read committed commands in the root README.
 
-**中文**　主分支会保留所选虚拟环境的解释器路径。适配脚本在临时目录中
+**中文**　v0.12.0 会保留所选虚拟环境的解释器路径。适配脚本在临时目录中
 运行，请给它传绝对路径。Linux 和 macOS 用户如果还在用 v0.11.0 下载版，
 可以用上面的第二条命令，让 `/usr/bin/env` 启动虚拟环境里的 Python。
 

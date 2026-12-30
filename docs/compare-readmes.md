@@ -6,7 +6,7 @@ A translation can have the right number of examples and still install a skill in
 
 ## Try one check
 
-Use Git and Python 3.10+ in a trusted checkout of Readme Replay’s current main branch. The example uses the bundled [static scanner](../skills/readme-replay/scripts/audit.py). The v0.11.0 single-file download does not include this script.
+Use Git and Python 3.10+ in a trusted checkout of Readme Replay v0.12.0. The example uses the bundled [static scanner](../skills/readme-replay/scripts/audit.py). The v0.12.0 single-file download does not include this script.
 
 ```sh
 python examples/compare_readmes.py --command gh
@@ -36,7 +36,7 @@ Scope follows [the inventory reader](command-audit.md#what-is-and-is-not-checked
 
 [Try it in the browser](https://jsksjosk199-lang.github.io/readme-replay/inspect/?case=steps). Select **Current L5** and **Earlier L7**, then swap the sample steps. You can also paste your own blocks. [See what the browser compares](inspect-guide.md#check-the-order-when-a-command-block-changed).
 
-A translation can say “apply” before “preview” and still contain every command. Use `--steps` with the exact heading texts to compare an ordered sequence. In a checkout of Readme Replay’s main branch, try this one-step pair first.
+A translation can say “apply” before “preview” and still contain every command. Use `--steps` with the exact heading texts to compare an ordered sequence. In a checkout of Readme Replay v0.12.0, try this one-step pair first.
 
 ```sh
 python examples/compare_readmes.py --steps "Try it" "安装"
@@ -72,7 +72,7 @@ These are our own read-only checks of historical Markdown. We compared the origi
 
 同一个安装示例，英文写 `--scope project`，中文却写 `--scope user`。两边都是一条命令，安装范围却从当前项目变成了用户级别。可以对照实际参数，先找出需要复查的位置。
 
-在含有[比对脚本](../examples/compare_readmes.py)的 Readme Replay 仓库根目录运行。只需 Git 和 Python 3.10+，不执行安装命令。请用最新主分支的源码，v0.11.0 单文件下载包不包含这个脚本。
+在含有[比对脚本](../examples/compare_readmes.py)的 Readme Replay 仓库根目录运行。只需 Git 和 Python 3.10+，不执行安装命令。请使用 v0.12.0 源码，v0.12.0 单文件下载包不包含这个脚本。
 
 ```sh
 python examples/compare_readmes.py --command gh
@@ -94,7 +94,7 @@ python examples/compare_readmes.py --repo ../my-project --command npm --source R
 
 [免安装试试命令顺序](https://jsksjosk199-lang.github.io/readme-replay/inspect/?lang=zh&case=steps)。点行号对照两份示例，调换顺序后再看结果。也可以粘贴自己的代码块。[网页的比较规则](inspect-guide.md#对照步骤顺序)。
 
-“先预览再确认”被翻成“先确认再预览”，两边可能一条命令都没少。要查步骤的先后顺序，在主分支源码目录用两个标题运行 `--steps`。先用本仓库的单步示例试一下。
+“先预览再确认”被翻成“先确认再预览”，两边可能一条命令都没少。要查步骤的先后顺序，在 v0.12.0 源码目录用两个标题运行 `--steps`。先用本仓库的单步示例试一下。
 
 ```sh
 python examples/compare_readmes.py --steps "Try it" "安装"

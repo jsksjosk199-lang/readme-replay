@@ -4,7 +4,7 @@ The Action uses the same runner as the Agent Skill. Use it on reviewed commits i
 
 ## Keep a reviewed example working on every trusted update
 
-Generate a proposed workflow with the [v0.11.0 single-file CLI](https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.11.0/readme-replay.pyz) or the source CLI. For the download, replace `PATH_TO_REPLAY/replay.py` or `skills/readme-replay/scripts/replay.py` below with the path to `readme-replay.pyz`. The v0.11.0 generator pins the v0.8.0 Action for single-literal checks and a [separate revision for Node tests](#require-passing-node-tests).
+Generate a proposed workflow with the [v0.12.0 single-file CLI](https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.12.0/readme-replay.pyz) or the source CLI. For the download, replace `PATH_TO_REPLAY/replay.py` or `skills/readme-replay/scripts/replay.py` below with the path to `readme-replay.pyz`. The v0.12.0 generator pins the v0.8.0 Action for single-literal checks and a [separate revision for Node tests](#require-passing-node-tests).
 
 1. Choose one short, deterministic example with no secrets, privileged steps, services, or network requirements. Identify a real success string from its documentation or expected behavior.
 2. Inspect a single commit of your trusted local project. Review the commands, the project files they invoke, and their side effects. Run the reviewed example and confirm the result before setting up a recurring check.
@@ -72,7 +72,7 @@ python readme-replay.pyz run --repo PROJECT --review replay-review.json --expect
 python readme-replay.pyz workflow --repo PROJECT --review replay-review.json --expect-all '["ready","total=3"]' --branch main
 ```
 
-The first command runs the example. The second prints YAML for a single-target shell review. The generator [pins an Action with multi-check support](https://github.com/jsksjosk199-lang/readme-replay/blob/09bdf9a863784debd87510b4067bf8ef1bece609/action.yml). For a hand-written workflow using that revision or v0.11.0, set `expect-all: '["ready","total=3"]'` instead of `expect`.
+The first command runs the example. The second prints YAML for a single-target shell review. The generator [pins an Action with multi-check support](https://github.com/jsksjosk199-lang/readme-replay/blob/09bdf9a863784debd87510b4067bf8ef1bece609/action.yml). For a hand-written workflow using that revision or v0.12.0, set `expect-all: '["ready","total=3"]'` instead of `expect`.
 
 | Stdout from an example that exits 0 | Result | Missing positions |
 | --- | --- | --- |

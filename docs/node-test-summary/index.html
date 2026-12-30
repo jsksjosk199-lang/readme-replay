@@ -129,7 +129,7 @@
   <section class="notes">
     <h2 data-zh="如何判断">What counts as a pass?</h2>
     <p data-zh="外层命令须正常退出，通过数至少达到你填的数字，失败和取消都必须是 0。跳过和待办不计入通过数。预览只用你选择的退出码，无法核实命令实际执行了什么。">The outer command must exit 0. Passes must meet the minimum, with no failures or cancellations. Skipped and todo tests do not count as passes. The preview uses the exit you select. It cannot verify what ran.</p>
-    <p data-zh="与 Readme Replay v0.11.0 一样，按顺序读取末尾一份不带颜色的 Node 24 spec 或 TAP 汇总。测试名与耗时可以变化。多段汇总、字段缺失、总数不符或末尾还有其他文字都需要核对。">Like Readme Replay v0.11.0, this reads one final, uncolored Node 24 spec or TAP summary in order. Names and durations can change. Check for multiple summaries, missing fields, inconsistent totals or text after the footer.</p>
+    <p data-zh="与 Readme Replay v0.12.0 一样，按顺序读取末尾一份不带颜色的 Node 24 spec 或 TAP 汇总。测试名与耗时可以变化。多段汇总、字段缺失、总数不符或末尾还有其他文字都需要核对。">Like Readme Replay v0.12.0, this reads one final, uncolored Node 24 spec or TAP summary in order. Names and durations can change. Check for multiple summaries, missing fields, inconsistent totals or text after the footer.</p>
     <details>
       <summary data-zh="样例从哪里来？">Where did the examples come from?</summary>
       <p data-zh="pnpm 示例来自本地双包工作区。Node 24.24.0 各跑一次座位预订和时间格式测试。上方展示命令和输出片段，下方是测试汇总。切换样例只读取记录，不执行命令。">The pnpm example uses a local two-package workspace and Node 24.24.0. The panel pairs a command with its recorded output above the test summary. Switching packages only loads a saved example.</p>

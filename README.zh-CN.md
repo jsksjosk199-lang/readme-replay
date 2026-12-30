@@ -23,7 +23,7 @@ Stashpad 的中英文文档各有三条命令，第二步却做了不同的事�
 
 ## 安装
 
-**先在本机试跑。** [下载 v0.11.0 单文件包](https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.11.0/readme-replay.pyz)，在下载目录运行 `python readme-replay.pyz demo`。正常演示会先显示旧提交退出码 2，再显示修复后退出码 0。需要 Python 3.10+、Git 2.31+ 和 Bash 或 PowerShell 7.4+。[查看输出示例](#单文件试跑)
+**先在本机试跑。** [下载 v0.12.0 单文件包](https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.12.0/readme-replay.pyz)，在下载目录运行 `python readme-replay.pyz demo`。正常演示会先显示旧提交退出码 2，再显示修复后退出码 0。需要 Python 3.10+、Git 2.31+ 和 Bash 或 PowerShell 7.4+。[查看输出示例](#单文件试跑)
 
 [看 17 秒实跑演示](https://jsksjosk199-lang.github.io/readme-replay/readme-replay-demo-zh.mp4) · [公开 CI](https://github.com/jsksjosk199-lang/readme-replay/actions/workflows/replay.yml) · [GitHub Actions 接入](docs/github-actions.md)
 
@@ -36,7 +36,7 @@ npx skills add jsksjosk199-lang/readme-replay --skill readme-replay
 也可以用 GitHub CLI 2.90+ 把指定版本装到当前 Codex 项目。
 
 ```sh
-gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.11.0 --agent codex --scope project
+gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.12.0 --agent codex --scope project
 ```
 
 在支持 Agent Skills 的工具中打开一个本地 Git 项目，可以这样说。
@@ -59,7 +59,7 @@ gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.11.0 --agent co
 
 **需要协助接入？** [查看验收样例](docs/quickstart-ci-pilot.md#中文说明)，或[咨询一条 README 命令的付费接入服务](https://github.com/jsksjosk199-lang/jsksjosk199-lang/issues/new?template=collaboration.yml)。表单公开，请只用公开链接或模拟数据。
 
-在你维护的项目中，选一条能本地运行、预期结果明确的 README 示例。审核并成功试跑后，用 v0.11.0 的 `workflow` 命令生成自动检查配置。将配置加入可信分支后，每次更新都会复跑示例。输出不符合预期时检查会失败，命令内容改变时需要重新审核。
+在你维护的项目中，选一条能本地运行、预期结果明确的 README 示例。审核并成功试跑后，用 v0.12.0 的 `workflow` 命令生成自动检查配置。将配置加入可信分支后，每次更新都会复跑示例。输出不符合预期时检查会失败，命令内容改变时需要重新审核。
 
 > 用 readme-replay 检查我自己项目 README 中的一条自包含示例，先向我展示待运行的命令。经审核后试跑并检查预期结果，再生成可信 main 分支的持续检查配置。没有我的批准，不要写入工作流。
 
@@ -92,7 +92,7 @@ python examples/compare_readmes.py --command gh
 `audit --command curl --join-options --inventory-only` 提取缩进的选项，查看完整起止行号。
 网址里遗漏引号、导致 `&` 拆开命令时，也会提示给整个网址加引号。
 
-[找出前面带环境变量赋值的命令](docs/command-audit.md#仅看命令位置)。主分支源码支持 `locations`，按文件列出行号，省略命令参数和变量赋值。
+[找出前面带环境变量赋值的命令](docs/command-audit.md#仅看命令位置)。v0.12.0 源码和单文件包均支持 `locations`，按文件列出行号，省略命令参数和变量赋值。
 
 在源码仓库里运行 `python examples/check_cli_docs.py`，用真实解析器核对三份指南。参数写错时会报告文件和行号。[看 15 条命令的实测结果](docs/command-audit.md#一条命令检查文档参数)。
 
@@ -103,7 +103,7 @@ python examples/compare_readmes.py --command gh
 
 ## 预览功能：检查 README 中的独立 Python 示例
 
-v0.11.0 提供可选的 `--python-example` 模式。先审核一段独立的
+v0.12.0 提供可选的 `--python-example` 模式。先审核一段独立的
 `python` 或 `py` 代码块，再从指定提交的新副本里运行。提交缺少模块时，
 环境中的旧版也可能让示例通过。可先[核对导入来源](docs/python-examples.md#核对导入来源)。
 有输出时检查预期文字。没有输出时可选 `--exit-only`，只检查是否正常退出。
@@ -113,21 +113,21 @@ v0.11.0 提供可选的 `--python-example` 模式。先审核一段独立的
 
 [Python 示例接入指南（英文）](docs/python-examples.md) ·
 [针对 labalias #6 公开需求准备的接入方案（英文）](examples/labalias-6/README.md)。
-这份方案供维护者审核，尚未确认对方采用。v0.11.0 单文件包和源码命令行都支持 Python 示例。工作流生成器和 Action 仍只支持 Shell 示例。
+这份方案供维护者审核，尚未确认对方采用。v0.12.0 单文件包和源码命令行都支持 Python 示例。工作流生成器和 Action 仍只支持 Shell 示例。
 
 ## 单文件试跑
 
 ![同一条快速开始命令在旧提交退出码为 2，修复后的提交通过，匹配预期输出 total=3。](docs/replay-result.png)
 
-下载 [readme-replay.pyz](https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.11.0/readme-replay.pyz)，在下载目录运行以下命令。试跑可以离线完成，需要上文列出的 Python、Git 和 Shell。
+下载 [readme-replay.pyz](https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.12.0/readme-replay.pyz)，在下载目录运行以下命令。试跑可以离线完成，需要上文列出的 Python、Git 和 Shell。
 
 ```sh
 python readme-replay.pyz demo
 ```
 
-[v0.11.0 单文件包](https://github.com/jsksjosk199-lang/readme-replay/releases/tag/v0.11.0) 包含 `inspect`、`run`、`workflow` 和 `audit`。用 `python readme-replay.pyz audit --help` 查看参数。部分系统需要把 `python` 换成 `python3`。
+[v0.12.0 单文件包](https://github.com/jsksjosk199-lang/readme-replay/releases/tag/v0.12.0) 包含 `inspect`、`run`、`workflow`、`audit` 和 `locations`。用 `python readme-replay.pyz audit --help` 查看参数。部分系统需要把 `python` 换成 `python3`。
 
-v0.11.0 下载文件的 SHA-256 为 `287b4e1016c281ecd021cdf7493904a95740d6d008d92457ebe05130cfec8807`。
+v0.12.0 下载文件的 SHA-256 为 `e72a7428473416cb1bbb1a57e2d17323645cdae6474be82002d62110a3d0b39f`。
 
 **一次运行想查两段输出？** 用 `--expect-all '["ready","total=3"]'` 替换原来的 `--expect`。如果命令只打印了 `ready`，即便退出码为 0，报告也会指出缺少第 2 项。两段文字出现的先后顺序不限。[命令行和 GitHub Actions 示例](docs/github-actions.md#check-several-literals-in-one-run)
 
@@ -135,11 +135,11 @@ v0.11.0 下载文件的 SHA-256 为 `287b4e1016c281ecd021cdf7493904a95740d6d008d
 
 每次只选一种检查方式。重复传入 `--expect`、`--expect-all` 或 `--min-node-passes`，工具会在运行命令或生成 YAML 前报错，退出码为 2。
 
-如果想自行构建，可在包含发行标签的可信 Git 克隆中运行 `python examples/build-demo-bundle.py v0.11.0 readme-replay-local.pyz`。请使用尚不存在的输出文件名。
+如果想自行构建，可在包含发行标签的可信 Git 克隆中运行 `python examples/build-demo-bundle.py v0.12.0 readme-replay-local.pyz`。请使用尚不存在的输出文件名。
 
 ## 试跑样例
 
-检出本仓库，或下载并解压[源码 ZIP](https://github.com/jsksjosk199-lang/readme-replay/archive/refs/tags/v0.11.0.zip)，然后在项目目录运行。
+检出本仓库，或下载并解压[源码 ZIP](https://github.com/jsksjosk199-lang/readme-replay/archive/refs/tags/v0.12.0.zip)，然后在项目目录运行。
 
 ```sh
 python examples/demo.py

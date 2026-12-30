@@ -5,7 +5,7 @@ the closing Markdown fence as part of that result. Readme Replay selects the
 inside of a single fence first, then checks the prompts together.
 
 Use Python 3.10+, Git 2.31+ and the source script or the
-[v0.11.0 CLI](https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.11.0/readme-replay.pyz).
+[v0.12.0 CLI](https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.12.0/readme-replay.pyz).
 
 [中文试跑](#中文试跑) · [Where this came up](#a-real-readme)
 
@@ -88,4 +88,4 @@ data, access tokens, private filenames and internal code.
 改用 `--min-doctests 3`，同一份记录会因为只执行了两条而失败。
 输出不一致时，报告指向出错的提示符所在行。含有 `+SKIP` 的示例会在执行前被拒绝。
 
-v0.11.0 源码和单文件包均支持交互示例。使用单文件包时，把命令中的脚本路径换为该包的实际路径。
+v0.12.0 源码和单文件包均支持交互示例。使用单文件包时，把命令中的脚本路径换为该包的实际路径。
