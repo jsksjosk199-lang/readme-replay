@@ -12,6 +12,59 @@ with the path to `readme-replay.pyz`.
 
 To compare the argument lists in two translations, use the separate [README comparison example](compare-readmes.md) in a source checkout.
 
+## Try the real parser in one command
+
+From a Readme Replay source checkout, run this with Python 3.10+ and Git.
+
+```sh
+python examples/check_cli_docs.py
+```
+
+The check reads committed examples in the [field test](field-test.md),
+[GitHub Actions guide](github-actions.md) and [Python prompts](python-prompts.md).
+It sends the arguments to the same `argparse` parser as `inspect`, `run` and
+`workflow`. It leaves the commands unexecuted. Here is a run against
+[7dc0a8c](https://github.com/jsksjosk199-lang/readme-replay/tree/7dc0a8ceab5fc93f7db442be5f3450a48d632569).
+
+```text
+docs/field-test.md  4/4 accepted
+docs/github-actions.md  9/9 accepted
+docs/python-prompts.md  2/2 accepted
+7dc0a8ceab5f  15/15 accepted. No examples executed.
+```
+
+Change `--review` to `--review-file` on a test branch and commit that Markdown
+edit. The check exits 1 and prints the path and line without echoing arguments.
+Use `--ref` to select a different committed revision or repeat `--scan` to
+choose different guides. An incomplete inventory or a selected file with no
+matching Python command exits 2. An uncommitted edit has no effect.
+
+To adapt the [example](../examples/check_cli_docs.py), replace the trusted
+parser factory and the list of entry points. Keep the parser in a reviewed
+checkout, separate from any docs under test. A parser can run custom types
+and callbacks. Review those too. The example only accepts `python` followed
+by one of the listed runner paths and a supported action. Help requests,
+unrelated scripts and unexpected flags fail the check. It checks argument
+syntax, not project files, runtime output or the rest of a shell pipeline.
+
+**What a real check caught.** Three [brow examples](https://github.com/detrin/brow/pull/47)
+gave distances and a page number as positional arguments. The project's
+Typer parser expected `--pixels` and `--index`. We used Codex to check 206
+calls with the wheel and the source tree. The patch proposes a project-native
+test. Its 210 calls include the new setup command and three indented examples.
+
+### 一条命令检查文档参数
+
+在源码仓库根目录运行 `python examples/check_cli_docs.py`。它读取 Git 已提交的三份指南，
+调用项目自己的参数解析器。上面的实测中，15 条命令都能解析。检查不会运行文档里的命令。
+例如把 `--review` 写成 `--review-file` 并提交到测试分支，检查会显示文件和行号，
+退出码为 1。如果指定的某份文档没有可检查的 Python 命令，或提取结果不完整，
+退出码为 2。修改后尚未提交的内容不参与检查。
+
+接入其他项目时，在[示例脚本](../examples/check_cli_docs.py)中换成自己核对过的
+解析器和入口路径。只从可信代码加载解析器，先审查类型转换和回调。参数能被接受，
+还需要另行验证实际运行结果。此示例需要源代码检出目录。
+
 ## Inventory committed examples
 
 From your local Readme Replay checkout:

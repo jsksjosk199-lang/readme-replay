@@ -80,6 +80,32 @@ print(json.dumps({"schema": "readme-replay/parser-results-v1", "results": [
                 report = self.json_result(result, 0)
                 self.assertEqual(report["validation"]["accepted"], 1)
 
+    def test_source_commands_work_with_python_isolation(self):
+        self.commit({"README.md": "```sh\ntool check\n```\n"})
+        for command, option in (("audit", "--inventory-only"), ("locations", "--require-each")):
+            with self.subTest(command=command):
+                flags = [str(RUNNER), command, "--repo", str(self.repo), "--command", "tool", option]
+                normal, isolated = [
+                    subprocess.run([sys.executable, *mode, *flags], cwd=self.root,
+                                   capture_output=True, text=True, encoding="utf-8", timeout=30)
+                    for mode in ([], ["-I"])
+                ]
+                self.assertEqual(self.json_result(normal, 0), self.json_result(isolated, 0))
+
+    def test_missing_companion_reports_an_input_error_only_for_scanner_commands(self):
+        copy = self.root / "replay.py"
+        copy.write_bytes(RUNNER.read_bytes())
+        for command in ("audit", "locations", "inspect"):
+            with self.subTest(command=command):
+                result = subprocess.run([sys.executable, "-I", str(copy), command, "--help"],
+                                        cwd=self.root, capture_output=True, text=True, timeout=30)
+                if command == "inspect":
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                else:
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn("audit.py beside replay.py", result.stderr)
+                    self.assertNotIn("Traceback", result.stderr)
+
     def locations(self, *args):
         return subprocess.run([sys.executable, str(RUNNER), "locations", "--repo", str(self.repo),
                                "--command", "tool", *args],

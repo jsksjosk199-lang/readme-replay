@@ -92,6 +92,8 @@ python examples/compare_readmes.py --command gh
 
 [找出前面带环境变量赋值的命令](docs/command-audit.md#仅看命令位置)。主分支源码支持 `locations`，按文件列出行号，省略命令参数和变量赋值。
 
+在源码仓库里运行 `python examples/check_cli_docs.py`，用真实解析器核对三份指南。参数写错时会报告文件和行号。[看 15 条命令的实测结果](docs/command-audit.md#一条命令检查文档参数)。
+
 [使用方式与参数解析器接入规范（英文）](docs/command-audit.md) ·
 [whyshelf #293 的本机实测与补丁](examples/whyshelf-293/README.md#中文说明)。原生 Rust 解析器接受了 26 条命令，也拦住了故意写错的参数。
 

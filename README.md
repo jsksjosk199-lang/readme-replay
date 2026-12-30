@@ -93,6 +93,8 @@ the full line range. It also flags an unquoted `&` that would split a URL.
 
 [Find commands after environment assignments](docs/command-audit.md#find-command-lines-without-printing-arguments) with `locations` in the main branch source. The report lists paths and line numbers without printing arguments or assignment values.
 
+Try `python examples/check_cli_docs.py` from a source checkout. It checks three guides with the real parser and reports any rejected line. [See the 15-command example](docs/command-audit.md#try-the-real-parser-in-one-command).
+
 [Parser-only setup and adapter contract](docs/command-audit.md) ·
 [whyshelf #293: 26 calls accepted by the actual Rust parser, with failing controls](examples/whyshelf-293/README.md)
 

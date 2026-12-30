@@ -3,6 +3,7 @@
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -15,6 +16,7 @@ import sys
 import tempfile
 from collections import Counter
 from dataclasses import dataclass
+from functools import cache
 from urllib.parse import quote
 
 
@@ -880,9 +882,21 @@ _ASSIGNMENT = re.compile(
 )
 
 
+@cache
+def _audit_module():
+    """Use the scanner shipped next to this runner, including under python -I."""
+    path = Path(__file__).resolve().with_name("audit.py")
+    spec = importlib.util.spec_from_file_location("readme_replay_audit", path)
+    if not path.is_file() or spec is None or spec.loader is None:
+        raise ImportError("expected audit.py beside replay.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def command_locations(repo, commit, scopes, program, *, require_each=False):
     """Find command starts without splitting arguments or invoking a validator."""
-    import audit
+    audit = _audit_module()
 
     report = {
         "schema": "readme-replay/command-locations-v1", "commit": commit, "program": program,
@@ -928,7 +942,7 @@ def command_locations(repo, commit, scopes, program, *, require_each=False):
 
 def locations_main(argv):
     """Report one-based line numbers for direct and assignment-prefixed command starts."""
-    import audit
+    audit = _audit_module()
 
     parser = argparse.ArgumentParser(prog="replay.py locations", description=locations_main.__doc__)
     parser.add_argument("--repo", default=".", help="local Git repository")
@@ -1106,10 +1120,12 @@ def main():
 
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] == "locations":
-        sys.exit(locations_main(sys.argv[2:]))
-    if len(sys.argv) > 1 and sys.argv[1] == "audit":
-        from audit import main as audit_main
-
-        sys.exit(audit_main(sys.argv[2:]))
+    if len(sys.argv) > 1 and sys.argv[1] in {"audit", "locations"}:
+        try:
+            scanner = _audit_module()
+        except (ImportError, OSError) as error:
+            print(f"readme-replay: cannot load the command scanner: {error}", file=sys.stderr)
+            sys.exit(2)
+        entry = scanner.main if sys.argv[1] == "audit" else locations_main
+        sys.exit(entry(sys.argv[2:]))
     sys.exit(main())
