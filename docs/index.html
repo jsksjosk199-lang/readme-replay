@@ -73,17 +73,17 @@ h1,h2{font-size:5.2cqw;line-height:1.17;letter-spacing:-.035em;font-weight:750}
 .pilot-links{display:flex;flex-wrap:wrap;gap:.65rem 1rem}
 a{color:var(--blue)}
 :focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-#try-output{border-block-start:1px solid var(--line);background:var(--bg);padding:clamp(1rem,3.8vw,3rem);color:var(--soft);line-height:1.55}
-#try-output h2{color:var(--text);font-size:clamp(1.35rem,3vw,2rem);letter-spacing:-.02em;margin:0 0 .6rem}
+:is(#try-output,#translations){border-block-start:1px solid var(--line);background:var(--bg);padding:clamp(1rem,3.8vw,3rem);color:var(--soft);line-height:1.55}
+:is(#try-output,#translations) h2{color:var(--text);font-size:clamp(1.35rem,3vw,2rem);letter-spacing:-.02em;margin:0 0 .6rem}
 .try-row{display:flex;gap:.6rem 1rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .try-presets{display:flex;gap:.65rem;flex-wrap:wrap;margin-top:1rem}
-#try-output button{color:var(--blue);background:var(--panel);border:1px solid #45617b;border-radius:7px;padding:.55rem .85rem;min-height:44px;font:inherit;font-weight:600;cursor:pointer}
-#try-output button:hover{border-color:var(--blue)}
-#try-output button:disabled{color:var(--soft);cursor:default;opacity:.65}
+:is(#try-output,#translations) button{color:var(--blue);background:var(--panel);border:1px solid #45617b;border-radius:7px;padding:.55rem .85rem;min-height:44px;font:inherit;font-weight:600;cursor:pointer}
+:is(#try-output,#translations) button:hover{border-color:var(--blue)}
+:is(#try-output,#translations) button:disabled{color:var(--soft);cursor:default;opacity:.65}
 .try-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1.25rem 0 .7rem}
-#try-output label{display:block;color:var(--text);font-weight:650}
-#try-output textarea{width:100%;display:block;border-radius:7px;border:1px solid #49627c;color:var(--text);margin-top:.5rem;resize:vertical;background:#070f19;font:1rem/1.5 ui-monospace,Consolas,monospace;padding:.75rem;min-height:5rem}
-#try-output .hint{font-size:.91rem;margin:.2rem 0 .6rem;overflow-wrap:anywhere}
+:is(#try-output,#translations) label{display:block;color:var(--text);font-weight:650}
+:is(#try-output,#translations) textarea{width:100%;display:block;border-radius:7px;border:1px solid #49627c;color:var(--text);margin-top:.5rem;resize:vertical;background:#070f19;font:1rem/1.5 ui-monospace,Consolas,monospace;padding:.75rem;min-height:5rem}
+:is(#try-output,#translations) .hint{font-size:.91rem;margin:.2rem 0 .6rem;overflow-wrap:anywhere}
 #check-result{display:block;color:var(--bad);font-weight:650;padding:.6rem 0;overflow-wrap:anywhere}
 #check-result[data-state="pass"]{color:var(--good)}
 #try-output #check-tighten{background:var(--blue);color:var(--bg)}
@@ -115,11 +115,32 @@ a{color:var(--blue)}
   #try-output[data-example="attempts"] button{padding:.35rem .55rem}
   #attempt-demo{padding:.7rem}
 }
-#try-output .trial-links{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;margin-top:1rem}
+:is(#try-output,#translations) .trial-links{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;margin-top:1rem}
 #check-jump{margin:.25rem 0;max-width:100%;text-align:start}
 .try-export{margin:1rem 0 .6rem;border-top:1px solid var(--line);padding-top:1rem}
 #try-output #check-json{color:var(--blue);min-height:3.15rem;white-space:pre;resize:none}
 #copy-state{font-size:.9rem;color:var(--soft)}
+#translations{scroll-margin-top:1rem}
+#translations button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+#translations .try-inputs>div{min-width:0}
+#translations .try-row{gap:.25rem .5rem}
+#translations .try-row a{font-size:.87rem}
+#translations textarea{min-width:0;max-width:100%;tab-size:2;white-space:pre}
+#translations textarea[readonly]{color:var(--blue);resize:none}
+#translations textarea:focus{border-color:var(--blue)}
+#pair-result{margin-top:1rem;display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem .65rem;border-inline-start:3px solid currentColor;padding:.75rem 1rem;color:var(--blue);background:var(--panel);overflow-wrap:anywhere}
+#pair-result[data-state="same"]{color:var(--good)}
+#pair-result[data-state="different"],#pair-result[data-state="incomplete"]{color:var(--bad)}
+#pair-detail{color:var(--text)}
+@media(max-width:680px){
+  #translations .try-inputs{gap:.8rem;margin-top:1rem}
+  #translations button{padding:.42rem .65rem;font-size:.94rem}
+  #translations textarea{padding:.55rem}
+  #pair-tabs{gap:.4rem}
+  #pair-tabs button{padding-inline:.55rem}
+  #translations .try-row{align-items:center}
+  #pair-result{padding:.65rem .75rem}
+}
 [hidden]{display:none}
 @media(max-width:680px){
   .try-inputs{grid-template-columns:1fr}
@@ -181,6 +202,7 @@ a{color:var(--blue)}
   <div class="links">
     <a class="primary" id="inspect-link" href="inspect/" data-zh="打开我的 README，查看哪些示例能选中">Check my README locally</a>
     <a id="try-link" href="#try-output" data-zh="试一试输出检查" hidden>Try output checks</a>
+    <a href="#translations" data-zh="对比中英文命令">Compare translated commands</a>
     <a id="node-link" href="node-test-summary/" data-zh="核对 Node 测试通过数">Check Node test counts</a>
     <a href="https://github.com/jsksjosk199-lang/readme-replay" data-zh="GitHub 仓库">View on GitHub</a>
     <a href="#start-here" data-zh="试用自己的项目">Try your own project</a>
@@ -253,6 +275,63 @@ total=3</textarea>
   <div class="trial-links">
     <a href="https://github.com/jsksjosk199-lang/readme-replay/issues/new?template=field-test.yml" data-zh="分享你遇到的一次误判">Share a false positive you found</a>
     <a href="https://github.com/jsksjosk199-lang/readme-replay" data-zh="对你有用？欢迎在 GitHub 上点个 Star">Useful? Star Readme Replay on GitHub</a>
+  </div>
+</section>
+<section id="translations" aria-labelledby="pair-heading">
+  <h2 id="pair-heading" data-zh="两份快速入门，步骤一样吗？">Do the quickstarts match?</h2>
+  <p id="pair-intro" data-zh="Stashpad 的英文原文和中文译文各有三条命令。">Stashpad’s English and Chinese guides both listed three commands.</p>
+  <div id="pair-tool" hidden>
+    <template id="pair-released">
+      <a href="https://github.com/laaielichter/Stashpad/blob/1503842f93ab4137de0ad7aae6c5dea19d54f047/README.md#L23-L25">npm install -g stashpad
+stashpad connect
+stashpad connect --yes</a>
+      <a href="https://github.com/laaielichter/Stashpad/blob/1503842f93ab4137de0ad7aae6c5dea19d54f047/docs/README.zh-CN.md#L18-L20">npm install -g stashpad
+stashpad connect
+stashpad connect --yes</a>
+    </template>
+    <div class="try-presets" id="pair-tabs" role="group" aria-labelledby="pair-heading">
+      <button type="button" data-pair="before" aria-pressed="true" data-zh="修复前">Before</button>
+      <button type="button" data-pair="after" aria-pressed="false" data-zh="正式版 v0.9.1">v0.9.1</button>
+      <button type="button" data-pair="mine" aria-pressed="false" data-zh="对照我的命令">Try my own</button>
+    </div>
+    <div id="pair-result" aria-live="polite" aria-atomic="true" role="status">
+      <strong id="pair-verdict"></strong>
+      <span id="pair-detail"></span>
+    </div>
+    <div class="try-inputs">
+      <div>
+        <div class="try-row">
+          <label for="pair-source" id="source-label" data-zh="英文原文">English guide</label>
+          <a id="pair-source-link" href="https://github.com/laaielichter/Stashpad/blob/f6ab4e37d36da51ba65ea10fa4bb53cfab8861f0/README.md#L23-L25">README.md</a>
+        </div>
+        <textarea id="pair-source" rows="3" wrap="off" readonly spellcheck="false" autocapitalize="off" translate="no" autocomplete="off" aria-describedby="pair-tip">npm install -g stashpad
+stashpad connect
+stashpad connect --yes</textarea>
+      </div>
+      <div>
+        <div class="try-row">
+          <label for="pair-translation" id="translation-label" data-zh="中文译文">Chinese guide</label>
+          <a id="pair-translation-link" href="https://github.com/laaielichter/Stashpad/blob/f6ab4e37d36da51ba65ea10fa4bb53cfab8861f0/docs/README.zh-CN.md#L16-L18">README.zh-CN.md</a>
+        </div>
+        <textarea id="pair-translation" rows="3" wrap="off" readonly spellcheck="false" autocapitalize="off" translate="no" autocomplete="off" aria-describedby="pair-tip">npm install -g stashpad
+stashpad setup
+stashpad doctor --client</textarea>
+      </div>
+    </div>
+    <div class="try-row">
+      <p id="pair-tip" class="hint"></p>
+      <button type="button" id="pair-clear" hidden data-zh="清空我的命令">Clear my commands</button>
+    </div>
+    <div class="try-presets" id="pair-actions" hidden>
+      <button type="button" id="pair-first" hidden></button>
+      <button type="button" id="pair-second" hidden></button>
+    </div>
+  </div>
+  <div class="trial-links">
+    <a href="https://github.com/laaielichter/Stashpad/pull/299" data-zh="查看已合并的修订 #299">Merged translation fix #299</a>
+    <a href="https://github.com/laaielichter/Stashpad/releases/tag/v0.9.1" data-zh="Stashpad 发布记录">Stashpad release notes</a>
+    <a id="pair-inspect" href="inspect/?case=steps" data-zh="对比两份 Markdown 文件">Compare two Markdown files</a>
+    <a id="pair-feedback" href="https://github.com/jsksjosk199-lang/readme-replay/issues/new?template=field-test.yml" data-zh="反馈一次检查结果">Share a result</a>
   </div>
 </section>
 <section id="start-here" class="case-notes" aria-labelledby="start-heading">
@@ -398,5 +477,7 @@ total=3</textarea>
 })();
 </script>
 <script src="output-preview.js?v=5"></script>
+<script src="inspect/steps.js?v=1"></script>
+<script src="translation-preview.js?v=1"></script>
 </body>
 </html>

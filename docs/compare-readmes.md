@@ -55,7 +55,7 @@ DIFFER. First differing step: 2 (Source L24, Translation L17). No commands ran.
 First differing token: 2 (the program is token 1).
 ```
 
-The [revised block](https://github.com/laaielichter/Stashpad/blob/923820b420fd135792bafe3261d0e3403923e405/docs/README.zh-CN.md#L18-L20) at `923820b` matched all three steps. This checks the wording of commands. It leaves runtime behavior and the project's CI untested.
+The [revised block](https://github.com/laaielichter/Stashpad/blob/923820b420fd135792bafe3261d0e3403923e405/docs/README.zh-CN.md#L18-L20) at `923820b` matched all three steps. [Stashpad #299](https://github.com/laaielichter/Stashpad/pull/299) shipped in [v0.9.1](https://github.com/laaielichter/Stashpad/releases/tag/v0.9.1). The [released translation](https://github.com/laaielichter/Stashpad/blob/1503842f93ab4137de0ad7aae6c5dea19d54f047/docs/README.zh-CN.md#L18-L20) still matches. [Compare the commands side by side](https://jsksjosk199-lang.github.io/readme-replay/#translations) or choose **Try my own** and paste two redacted lists. Use one simple command per line. We compared these public files locally. The browser checks command order and arguments without executing the commands.
 
 **Check the printed line ranges.** Each heading must be unique. As with `inspect`, the selector takes the first supported shell block under that heading. It can skip other languages and fences with extra metadata. This mode accepts `sh`, `bash` or `shell` with one simple, literal invocation per line. It ignores blank lines and shell comments. Quoted `#` characters remain part of an argument. Pipelines, variables, multiline commands, console prompts and unsupported syntax return 2. Use `--join-options` only with `--command`. Both modes read committed files and leave the examples unexecuted.
 
@@ -106,7 +106,7 @@ python examples/compare_readmes.py --steps "Try it" "安装"
 python examples/compare_readmes.py --repo ../Stashpad --translation docs/README.zh-CN.md --steps Quickstart 快速上手
 ```
 
-更新译文时，用 Codex 辅助在本机核对了两个提交。在 `f6ab4e3`，[英文](https://github.com/laaielichter/Stashpad/blob/f6ab4e37d36da51ba65ea10fa4bb53cfab8861f0/README.md#L23-L25)与[中文](https://github.com/laaielichter/Stashpad/blob/f6ab4e37d36da51ba65ea10fa4bb53cfab8861f0/docs/README.zh-CN.md#L16-L18)各有三步。第 2 步英文预览改动，中文打印配置说明，报告指向英文第 24 行和中文第 17 行。[修订版](https://github.com/laaielichter/Stashpad/blob/923820b420fd135792bafe3261d0e3403923e405/docs/README.zh-CN.md#L18-L20)在 `923820b` 的三步顺序和参数均一致。这个对照只说明文档变化。
+更新译文时，用 Codex 辅助在本机核对了两个提交。在 `f6ab4e3`，[英文](https://github.com/laaielichter/Stashpad/blob/f6ab4e37d36da51ba65ea10fa4bb53cfab8861f0/README.md#L23-L25)与[中文](https://github.com/laaielichter/Stashpad/blob/f6ab4e37d36da51ba65ea10fa4bb53cfab8861f0/docs/README.zh-CN.md#L16-L18)各有三步。第 2 步英文预览改动，中文打印配置说明，报告指向英文第 24 行和中文第 17 行。[修订版](https://github.com/laaielichter/Stashpad/blob/923820b420fd135792bafe3261d0e3403923e405/docs/README.zh-CN.md#L18-L20)在 `923820b` 的三步顺序和参数均一致。[修订 #299](https://github.com/laaielichter/Stashpad/pull/299) 随 [v0.9.1](https://github.com/laaielichter/Stashpad/releases/tag/v0.9.1) 发布，[正式版译文](https://github.com/laaielichter/Stashpad/blob/1503842f93ab4137de0ad7aae6c5dea19d54f047/docs/README.zh-CN.md#L18-L20)的三步也一致。可以[并排查看改动](https://jsksjosk199-lang.github.io/readme-replay/?lang=zh#translations)，或点“对照我的命令”，每行粘贴一条已脱敏的简单命令。这次对照使用公开文档，在本地完成。浏览器只比较命令顺序和参数，不执行命令。
 
 **先看报告给出的行号范围。** 标题必须唯一。它和 `inspect` 一样，选取标题下第一个能识别的 Shell 代码块，可能跳过其他语言或带额外标记的代码块。顺序检查支持 `sh`、`bash`、`shell`，每行一条简单命令。忽略空行和注释，保留引号里的 `#`。管道、动态变量、跨行命令、终端提示符或无法解析的语句返回 2。`--join-options` 只适用于 `--command`。这两种检查均不执行示例。
 
