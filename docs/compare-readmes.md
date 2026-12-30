@@ -34,6 +34,8 @@ Scope follows [the inventory reader](command-audit.md#what-is-and-is-not-checked
 
 ## Compare steps in order
 
+[Try it in the browser](https://jsksjosk199-lang.github.io/readme-replay/inspect/?case=steps). Select **Current L5** and **Earlier L7**, then swap the sample steps. You can also paste your own blocks. [See what the browser compares](inspect-guide.md#check-the-order-when-a-command-block-changed).
+
 A translation can say “apply” before “preview” and still contain every command. Use `--steps` with the exact heading texts to compare an ordered sequence. In a checkout of Readme Replay’s main branch, try this one-step pair first.
 
 ```sh
@@ -89,6 +91,8 @@ python examples/compare_readmes.py --repo ../my-project --command npm --source R
 默认读取 `HEAD`，未提交的修改不会参与。可用 `--ref` 指定版本。`--command` 保留重复次数，忽略不同命令之间的排列顺序，保留单条命令内部的参数顺序。某些间接调用、其他语言或不支持的代码块可能在两侧都被漏掉。带缩进的跨行选项可按[扫描规则](command-audit.md)尝试 `--join-options`。
 
 ### 按顺序核对快速入门
+
+[免安装试试命令顺序](https://jsksjosk199-lang.github.io/readme-replay/inspect/?lang=zh&case=steps)。点行号对照两份示例，调换顺序后再看结果。也可以粘贴自己的代码块。[网页的比较规则](inspect-guide.md#对照步骤顺序)。
 
 “先预览再确认”被翻成“先确认再预览”，两边可能一条命令都没少。要查步骤的先后顺序，在主分支源码目录用两个标题运行 `--steps`。先用本仓库的单步示例试一下。
 

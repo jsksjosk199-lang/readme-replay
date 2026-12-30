@@ -10,11 +10,19 @@
   const t = (en,cn) => zh ? cn : en;
   const fence = "\x60\x60\x60";
   const inlineHeading = "## Run locally\n\n";
+  const heading = document.querySelector("#intro h1");
+  const lead = document.querySelector("#intro p");
+  const defaultHeading = heading.textContent, defaultLead = lead.textContent;
+  const sampleIntro = "## 快速入门\n\n" + fence + "sh\ndemo-tool check\n";
+  const demoPreview = "demo-tool preview  # 预览\n", demoConfirm = "demo-tool confirm  # 确认\n";
   const demo = {
     inline: [inlineHeading + $("inline-before").textContent, ""],
     labels: ["# Quick start\n\n"+fence+"bash {1}\nnpm test\n"+fence+"\n\n"+fence+"sh\nnpm run docs\n"+fence, ""],
     group: ["# Check the demo\n\n::: code-group\n\n"+fence+"sh [npm]\n$ npm test\n"+fence+
             "\n\n"+fence+"sh [pnpm]\n$ pnpm test\n"+fence+"\n\n:::\n\n"+fence+"sh\nnpm run docs\n"+fence, ""],
+    steps: [sampleIntro + demoConfirm + demoPreview + fence,
+            "# Guide\n\n## Quick start\n\n" + fence + "sh\ndemo-tool check\n" +
+            "demo-tool preview  # preview\ndemo-tool confirm  # confirm\n" + fence],
     moved: ["# Quick start\n\n## Requirements\n\nUse Node 24.\n\n"+fence+"sh\nnpm test\n"+fence,
             "# Quick start\n\n"+fence+"bash\nnpm test\n"+fence],
     duplicates: ["# Check\n\n"+fence+"sh\nnpm test\n"+fence,
@@ -75,9 +83,12 @@
   function jump(old, specificLine) {
     const b = result.blocks[chosen];
     if (!b || (old && b.matches !== 1)) return;
-    changeSide(old ? 1 : 0);
     const first = specificLine ?? (old ? b.oldLine - 1 : b.start);
     const last = specificLine ?? (old ? b.oldLine - 1 + b.end - b.start : b.end);
+    selectLines(old, first, last);
+  }
+  function selectLines(old, first, last) {
+    changeSide(old ? 1 : 0);
     const lines = input.value.split("\n");
     const start = first === 1 ? 0 : lines.slice(0,first-1).join("\n").length+1;
     input.focus({preventScroll:true});
@@ -90,6 +101,20 @@
   }
   function showGuide() {
     let text = "";
+    // Keep the quick comparison understandable when it opens from the guide.
+    if (sample === "steps") {
+      heading.textContent = fixed
+        ? t("Preview comes first.", "现在先预览，再确认。")
+        : t("Preview or confirm first?", "先预览，还是先确认？");
+      lead.textContent = fixed
+        ? t("All three steps agree. Try pasting a translation into Current and the source into Earlier.",
+            "三步命令都已对齐。也可以把译文放入“当前版本”，把原文放入“旧版本”试试。")
+        : t("Both samples have the same three commands. Find where the order changed and try swapping two steps.",
+            "两份示例各有三条相同的命令。找出顺序变化的位置，试试调换其中两步。");
+    } else {
+      heading.textContent = t(defaultHeading, heading.dataset.zh);
+      lead.textContent = t(defaultLead, lead.dataset.zh);
+    }
     // This is fixed guidance. Never infer a command from pasted prose.
     const empty = !side && !result.error && !result.blocks.length && !!source[0].trim();
     $("inline-tip").hidden = !empty;
@@ -102,6 +127,11 @@
     if (sample === "labels") text = fixed
       ? t("With a plain label both commands are selectable. This only changes the sample.", "换成纯语言标签后，两条命令都能选中。这里仅修改了示例文本。")
       : t("The first selectable command is on line 8. Remove {1} in the example to bring line 4 into view.", "现在第一条能选中的命令在第 8 行。试着去掉示例中的 {1}，看看第 4 行会怎样。");
+    if (sample === "steps") text = fixed
+      ? t("The sample now previews before it confirms. The translated comments still differ.",
+          "调整后，示例先预览再确认。两个版本的注释仍是不同语言。")
+      : t("Both samples have three commands. Check the order of preview and confirm. The demo commands are fictional.",
+          "两边都写了三条命令。看看预览和确认的顺序。示例命令为虚构内容。");
     if (sample === "moved") text = t("The command moved from line 4 to line 8. Both sh and bash select the Bash runner.", "同一条命令从第 4 行移到第 8 行。sh 和 bash 都对应 Bash。");
     if (sample === "group") text = t(
       "These package tabs are valid VitePress markup. Both are skipped by this selector. Only line 16 is selectable. Keep the tab labels, and use inventory mode to locate the other commands.",
@@ -184,6 +214,94 @@
     $("next-prompt").hidden = !line;
     $("next-prompt").textContent = line ? t("Show prompt L"+line, "定位提示符 L"+line) : "";
   }
+  // Step comparison uses a reader-selected pair. It never changes the
+  // exact matches used for line selection, CLI suggestions or the checklist.
+  function showSteps(b) {
+    const area = $("step-check"), picker = $("step-picker"), ref = $("step-ref");
+    const title = $("step-title"), detail = $("step-detail");
+    const now = $("step-now"), then = $("step-then"), swap = $("step-fix");
+    area.hidden = true;
+    $("step-shortcut").hidden = true;
+    title.textContent = detail.textContent = "";
+    ref.removeAttribute("aria-invalid");
+    for (const button of [now, then, swap]) {
+      button.hidden = true;
+      delete button.dataset.line;
+    }
+    if (!window.ReplaySteps || b?.mode !== "bash" || b.why !== "ready" || b.matches !== 0) return;
+    const candidates = (result.earlier || []).filter(row => row.mode === "bash" && row.why === "ready");
+    if (!candidates.length) return;
+    area.hidden = false;
+    $("step-shortcut").hidden = false;
+    $("step-shortcut").textContent = t("Compare command steps", "查看命令顺序对照");
+    $("step-actions").hidden = true;
+    area.dataset.result = "choose";
+    picker.hidden = candidates.length === 1;
+    let earlier = candidates[0];
+    if (!picker.hidden) {
+      const n = /^[0-9]+$/.test(ref.value) ? Number(ref.value) : 0;
+      earlier = candidates.find(row => row.start <= n && n <= row.end);
+      if (!earlier) {
+        const options = candidates.slice(0, 4).map(row => row.line).join(zh ? "、" : ", ");
+        const more = candidates.length > 4 ? "…" : "";
+        if (ref.value) ref.setAttribute("aria-invalid", "true");
+        title.textContent = t("Choose an earlier block", "选择要对照的旧版代码块");
+        detail.textContent = t("Enter a line inside an earlier shell block. Try " + options + more + ".",
+          "填写旧版 Shell 代码块中的行号，例如 " + options + more + "。");
+        return;
+      }
+    }
+    const answer = window.ReplaySteps.compare(earlier, b);
+    const location = t("Current L" + b.line + " / Earlier L" + earlier.line + ". ",
+      "当前从第 " + b.line + " 行开始，旧版从第 " + earlier.line + " 行开始。");
+    area.dataset.result = answer.kind;
+    function lineButton(button, line, current) {
+      if (!line) return;
+      button.textContent = current
+        ? t("Current L" + line, "当前第 " + line + " 行")
+        : t("Earlier L" + line, "旧版第 " + line + " 行");
+      button.dataset.line = String(line);
+      button.hidden = false;
+    }
+    if (answer.kind === "same") {
+      title.textContent = t(answer.count === 1 ? "One matching step" : answer.count + " steps in the same order",
+        answer.count + " 步的顺序和参数一致");
+      detail.textContent = location + t("Comments, quoting or spacing can still differ. Nothing ran.",
+        "注释、引号或空格仍可能不同。没有运行命令。");
+    } else if (answer.kind === "incomplete") {
+      title.textContent = t("Step comparison incomplete", "无法完整比较步骤");
+      detail.textContent = location + (answer.line
+        ? t("Select the line below. Use one literal command per line, without a pipe or expansion.",
+            "请查看下方行号。每行只写一条简单命令，不使用管道或变量展开。")
+        : t("Each block needs at least one command.", "每个代码块都需要至少一条命令。"));
+      const current = answer.side === "current";
+      lineButton(current ? now : then, answer.line, current);
+    } else {
+      title.textContent = t("First difference at step " + answer.step, "从第 " + answer.step + " 步开始不同");
+      if (answer.token === null) {
+        detail.textContent = answer.earlierLine
+          ? t("Current ends before this step.", "当前版本在这一步之前就结束了。")
+          : t("Earlier ends before this step.", "旧版本在这一步之前就结束了。");
+      } else {
+        detail.textContent = answer.token === 1
+          ? t("The command names differ.", "命令名不同。")
+          : t("Word " + answer.token + " differs, counting the command name as word 1.",
+              "首个差异在第 " + answer.token + " 项，命令名算第 1 项。");
+      }
+      lineButton(now, answer.currentLine, true);
+      lineButton(then, answer.earlierLine, false);
+      swap.hidden = !(sample === "steps" && !fixed && practice.every(Boolean) &&
+        source[0] === demo.steps[0] && source[1] === demo.steps[1]);
+      if (!swap.hidden) {
+        title.textContent = t("Step 2 is out of order", "第 2 步顺序反了");
+        detail.textContent = t("Current confirms first. Earlier previews first. Use the line buttons to compare.",
+          "当前版本先确认，旧版先预览。点击行号查看两处原文。");
+      }
+      $("step-shortcut").textContent = t("See step " + answer.step, "查看第 " + answer.step + " 步的差异");
+    }
+    $("step-actions").hidden = now.hidden && then.hidden && swap.hidden;
+  }
+
   function showBlock() {
     const b = result.blocks[chosen];
     const seq = $("blocks").querySelectorAll(".block");
@@ -195,6 +313,7 @@
     promptIndex = 0;
     promptButton(b);
     showNote(b);
+    showSteps(b);
     if (!b) return;
     $("location").textContent = "L" + b.start + "–" + b.end;
     const ready = b.why === "ready";
@@ -227,6 +346,10 @@
           ? t("Same block at the same line.","代码块相同，行号未变。")
           : t("Same block moved from line "+b.oldLine+" to "+b.line+".","相同代码块从第 "+b.oldLine+" 行移到第 "+b.line+" 行。"))
         : t(b.matches+" earlier matches ("+pos+"). Review them before setting --base-line.", "旧版有 "+b.matches+" 处相同内容（"+pos+"）。先查原文，再设定 --base-line。");
+    }
+    if (!$("step-check").hidden) {
+      $("compare").textContent = t("No exact block match. Compare the steps separately below.",
+        "代码块原文不同。下方单独比较命令步骤。");
     }
     const audit = engine.inventory(b);
     $("command-wrap").hidden = !ready && !audit;
@@ -292,6 +415,7 @@
       cell.append(label,preview);
       row.append(position,cell,tag);
       row.addEventListener("click",()=>{
+        if (chosen !== index) $("step-ref").value = "";
         chosen=index;
         showBlock();
         if ($("explain").getBoundingClientRect().top>innerHeight-110) $("explain").scrollIntoView({block:"nearest"});
@@ -311,6 +435,7 @@
   function analyze() {
     revision++;
     $("project").checked = false;
+    $("step-ref").value = "";
     result=engine.compare(source[0],source[1]||null);
     message(result.error);
     chosen=Math.max(0,result.blocks.findIndex(b=>b.why!=="other"));
@@ -405,6 +530,30 @@
     undoPaste();
   });
   examples.forEach(btn=>btn.addEventListener("click",()=>useSample(btn.dataset.example)));
+  function revealSteps() {
+    if ($("step-check").hidden) return;
+    $("step-check").focus({ preventScroll: true });
+    $("step-check").scrollIntoView({ block: "center" });
+  }
+  $("step-shortcut").addEventListener("click", revealSteps);
+  $("step-ref").addEventListener("input", () => showSteps(result.blocks[chosen]));
+  for (const id of ["step-now", "step-then"]) {
+    $(id).addEventListener("click", () => {
+      const n = Number($(id).dataset.line);
+      if ($("step-check").hidden || $(id).hidden || !Number.isInteger(n) || n < 1) return;
+      selectLines(id === "step-then", n, n);
+    });
+  }
+  $("step-fix").addEventListener("click", () => {
+    if (sample !== "steps" || fixed || !practice.every(Boolean) ||
+        source[0] !== demo.steps[0] || source[1] !== demo.steps[1]) return;
+    fixed = true;
+    pasteHistory = null;
+    source[0] = sampleIntro + demoPreview + demoConfirm + fence;
+    changeSide(0);
+    analyze();
+    revealSteps();
+  });
   $("wrap-sample").addEventListener("click",()=>{
     if (side || fixed || sample !== "inline" || !practice[0] || source[0] !== demo.inline[0]) return;
     pasteHistory=null;

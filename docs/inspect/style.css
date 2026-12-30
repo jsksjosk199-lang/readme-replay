@@ -74,6 +74,17 @@ h2 { line-height:1.25; font-size:1.18rem; font-weight:680; letter-spacing:-.02em
 #location { color:var(--muted); flex:none }
 #reason,#compare { color:var(--muted); line-height:1.58; margin:.45rem 0 0; font-size:.95rem }
 #compare { color:var(--blue) }
+#step-check { background:var(--sky); color:var(--blue); border-radius:.7rem; padding:.9rem 1rem; margin-top:1rem }
+#step-check[data-result="different"] { background:var(--wheat); color:var(--amber) }
+#step-check[data-result="same"] { background:var(--mint); color:var(--green) }
+#step-detail { line-height:1.52; margin:.2rem 0 0; font-size:.9rem }
+#step-check .mini-actions { margin-top:.66rem; gap:.48rem }
+#step-check button { font-size:.84rem; min-height:2.2rem }
+#step-picker { display:flex; gap:.7rem; align-items:center; margin-bottom:.62rem; flex-wrap:wrap }
+#step-picker label { font-weight:600; font-size:.88rem }
+#step-ref { width:6.2rem; max-width:100%; color:var(--ink); background:var(--card); border:1px solid currentColor; border-radius:.4rem; font:1rem var(--mono); padding:.24rem .48rem }
+#step-ref:focus-visible { outline:3px solid var(--accent); outline-offset:2px }
+
 .mini-actions { margin-top:.94rem; flex-wrap:wrap }
 .primary { background:#087051; border-color:#087051; color:white }
 .primary:hover { color:white }
@@ -106,7 +117,11 @@ summary { cursor:pointer; font-weight:600; font-size:.95rem }
 details p { font-size:.92rem; color:var(--muted); margin:.65rem 0 }
 footer { gap:.85rem 1.5rem; border-top:1px solid var(--line); padding:1.3rem 0 2.2rem; flex-wrap:wrap; font-size:.9rem }
 footer a:last-child { margin-left:auto }
+#step-shortcut { display:none }
+#step-check:focus-visible { outline:3px solid var(--accent); outline-offset:2px }
 @media(max-width:840px) {
+  #step-shortcut { display:inline-flex; align-items:center; gap:.65rem; border:0; padding:.2rem 0; color:var(--green); background:none }
+  #step-shortcut::after { content:"↓" }
   .workspace { grid-template-columns:minmax(0,1fr); gap:1rem }
   main,nav,footer { width:min(93%,630px) }
   #drop { height:260px }

@@ -10,9 +10,10 @@
   <link rel="canonical" href="https://jsksjosk199-lang.github.io/readme-replay/inspect/">
   <title>Find README code blocks by line · Readme Replay</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2311262a'/%3E%3Cpath d='M9 10l6 6-6 6M17 22h7' fill='none' stroke='%2385ebbb' stroke-width='3'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=5">
-  <script defer src="fences.js?v=6"></script>
-  <script defer src="view.js?v=7"></script>
+  <link rel="stylesheet" href="style.css?v=6">
+  <script defer src="fences.js?v=7"></script>
+  <script defer src="steps.js?v=1"></script>
+  <script defer src="view.js?v=8"></script>
 </head>
 <body>
   <header>
@@ -23,9 +24,10 @@
     </nav>
   </header>
   <main>
-    <div class="intro">
+    <div class="intro" id="intro">
       <h1 data-zh="这份 README 能选中哪些示例？">Which README examples can Replay see?</h1>
       <p data-zh="粘贴 Markdown 或打开本地文件，定位可检查的代码块。也可以对比两个版本。">Paste Markdown or open a file to find selectable blocks. Add an earlier version to see what moved.</p>
+      <button id="step-shortcut" type="button" hidden aria-controls="step-check"></button>
       <div class="safety"><svg width="15" height="16" viewBox="0 0 15 16" aria-hidden="true"><g stroke="currentColor" stroke-width="1.6" fill="none"><rect x="2" y="7" width="11" height="8" rx="2"/><path d="M4 7V4.5a3.5 3.5 0 0 1 7 0V7M7.5 10v2.5"/></g></svg><span data-zh="浏览器本地处理，不上传文件，不执行命令。">Local to your browser. No uploads or command execution.</span></div>
     </div>
     <noscript>Enable JavaScript for local text checks. 请启用 JavaScript 以在本地检查文本。</noscript>
@@ -35,6 +37,7 @@
         <button type="button" data-example="labels" data-zh="被跳过的命令">Skipped command</button>
         <button type="button" data-example="inline" data-zh="行内命令">Inline command</button>
         <button type="button" data-example="group" data-zh="文档站代码组">Package tabs</button>
+        <button type="button" data-example="steps" data-zh="命令顺序">Step order</button>
         <button type="button" data-example="moved" data-zh="行号变化">Moved example</button>
         <button type="button" data-example="duplicates" data-zh="两处相同">Two matches</button>
         <button type="button" data-example="console" data-zh="输出像命令">Console prompts</button>
@@ -87,6 +90,22 @@ node --test
               <button id="jump" type="button" data-zh="定位原文">Show lines</button>
               <button id="old" type="button" data-zh="查看旧版位置" hidden>Show earlier lines</button>
             </div>
+            <aside id="step-check" tabindex="-1" hidden aria-labelledby="step-title">
+              <div id="step-picker" hidden>
+                <label for="step-ref" data-zh="旧版行号">Earlier line</label>
+                <input id="step-ref" type="text" maxlength="5" inputmode="numeric"
+                       autocomplete="off" spellcheck="false" aria-describedby="step-detail">
+              </div>
+              <div role="status" aria-atomic="true">
+                <strong id="step-title"></strong>
+                <p id="step-detail"></p>
+              </div>
+              <div class="mini-actions" id="step-actions">
+                <button type="button" id="step-now" hidden></button>
+                <button type="button" id="step-then" hidden></button>
+                <button type="button" class="primary" id="step-fix" data-zh="调换示例步骤" hidden>Swap sample steps</button>
+              </div>
+            </aside>
             <div id="command-wrap" hidden>
               <div class="cmd-top"><strong id="action-title"></strong><button id="copy" type="button" data-zh="复制命令">Copy command</button></div>
               <code id="command" translate="no" lang="en"></code>

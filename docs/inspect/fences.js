@@ -93,6 +93,8 @@
     if (target.error || previous === null) return target;
     const base = scan(previous);
     if (base.error) return { error: base.error, blocks: [], baseError: true };
+    // Kept in memory so comparing individual steps needs no second scan.
+    target.earlier = base.blocks;
     const indexed = new Map();
     const key = b => b.mode + "\n" + b.body;
     for (const b of base.blocks) {

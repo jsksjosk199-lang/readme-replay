@@ -79,7 +79,7 @@ The generator prints YAML for review. You decide whether to install the workflow
 python examples/compare_readmes.py --command gh
 ```
 
-This compares arguments and counts. To catch a translation that swaps preview and confirmation, [check the steps in order](docs/compare-readmes.md#compare-steps-in-order) with `--steps`. Both checks report line numbers and omit the argument values.
+This compares arguments and counts. Did a translation put confirmation before preview? [Try the three-step example in your browser](https://jsksjosk199-lang.github.io/readme-replay/inspect/?case=steps) or [check committed files in order](docs/compare-readmes.md#compare-steps-in-order) with `--steps`. Both checks locate differences without printing argument values.
 
 Maintaining a CLI with many README and website examples? The `audit` command
 extracts direct CLI argument lists from selected Markdown

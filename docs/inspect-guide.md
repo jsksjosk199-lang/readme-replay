@@ -18,6 +18,16 @@ For a long README, drop a file or paste a whole document. When the editor handle
 
 For a short report, select a block and expand **Share the result without your document**. The note uses fixed phrases. It omits the file, text, original label, line numbers and match counts. If you maintain the documentation, you can say so with the optional checkbox. It resets after any edit. Review and copy the note, then choose whether to paste it into the [public feedback form](https://github.com/jsksjosk199-lang/readme-replay/issues/new?template=field-test.yml) or a discussion. Add what you expected. A browser result only describes selection.
 
+## Check the order when a command block changed
+
+[Try three steps in the browser](https://jsksjosk199-lang.github.io/readme-replay/inspect/?case=steps). The translated sample confirms before it previews. Choose **Current L5** and **Earlier L7** to see that change, then **Swap sample steps**. The commands now match in order. The comments are still in different languages, so the blocks have different text.
+
+For your own translation, open it in **Current** and put the source document in **Earlier**. Choose a current `sh`, `bash` or `shell` block. If there is no exact match and the earlier document has a selectable Bash block, the step comparison appears below the selection result. With several earlier candidates, enter a line number in the block you intend to compare. Only the built-in example has a button that changes the order.
+
+This check compares simple, literal commands one line at a time. It ignores blank lines and shell comments. It counts the command name as the first word and shows line numbers for the first difference. Pipelines, variables, continuations and blocks with more than 10,000 commands need manual review. Matching steps never count as approval to run an edited block. The downloadable checklist and feedback note still describe exact selection only.
+
+For committed files, [choose the headings with `--steps`](compare-readmes.md#compare-steps-in-order). The browser compares the blocks you selected, which may differ from the first shell block under a heading.
+
 ## When the preview finds no blocks
 
 [Try an inline command](https://jsksjosk199-lang.github.io/readme-replay/inspect/?case=inline).
@@ -97,6 +107,16 @@ Extract the browser kit and open `Readme-Replay.html`. It includes the preview a
 试试[输出像命令](https://jsksjosk199-lang.github.io/readme-replay/inspect/?lang=zh&case=console)。示例里只输入了两条命令，第 5 行打印出的第 6 行也有美元符号和空格，工具就识别出了三行。点“定位提示符”依次核对，再点“分开命令和输出”看结果。复制的检查命令定位到第一处提示符，实际检查整块。执行前请仔细核对 `commands` 列出的每一行。
 
 也可以先在“旧版本”里打开文件。另一栏未编辑的内置示例会自动清除，等你打开“当前版本”再比较。已打开或编辑的另一份文档会保留。
+
+### 对照步骤顺序
+
+[试试三步示例](https://jsksjosk199-lang.github.io/readme-replay/inspect/?lang=zh&case=steps)。译文把确认放到了预览之前。点“当前第 5 行”和“旧版第 7 行”定位两处原文。点“调换示例步骤”后，三步的顺序和参数就一致了。注释用的是两种语言，所以整块文字仍有差异。
+
+检查自己的文档时，在“当前版本”打开译文，在“旧版本”打开原文，选中译文的 `sh`、`bash` 或 `shell` 代码块。找不到完全相同的内容，且原文有可选中的 Bash 代码块时，会出现步骤对照。如果旧版有多个候选，请填写想对照的代码块中的行号。只有内置示例可以一键调换顺序。
+
+每行只比较一条简单命令。忽略空行和注释，命令名算第 1 项。含管道、变量展开、跨行命令或超过一万条命令的代码块需要手工复核。步骤一致也需要重新审阅改过的代码。下载的清单和反馈文字仍按原文匹配结果生成。
+
+要比较 Git 中已提交的文件，可以[按标题使用 `--steps`](compare-readmes.md#按顺序核对快速入门)。网页对照用户选中的两段，和按标题选出的第一段可能不同。
 
 长文档可以拖入文件，也可以整段粘贴。页面一次处理大段多行文本时，会显示“撤销粘贴”，可还原原文和选区，也可以重做。这一步记录只在当前页面内存中保留，继续编辑、导入、换示例或清空后会丢弃。超出限制时会保留原文并提示原因。
 

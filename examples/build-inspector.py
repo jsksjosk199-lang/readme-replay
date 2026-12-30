@@ -30,6 +30,8 @@ in the header if necessary. Checking files does not require a network connection
    text or line numbers. Sharing is optional.
 6. Choose Console prompts. Line 5 prints an apparent prompt on line 6.
    Choose Separate output and check the two remaining prompts on lines 5 and 13.
+7. Choose Step order. Compare Current L5 with Earlier L7. Swap the two sample
+   steps. All three commands now match in order, with different comments.
 
 All samples are invented. You do not need to install dependencies or run any
 of the examples. The tool reads text locally. It cannot verify command output.
@@ -50,6 +52,8 @@ before sharing. CLI commands assume a separate CLI and a Git checkout.
    展开“只分享检查结论”，可复制不含原文和行号的结论。是否分享由你决定。
 6. 试试“输出像命令”。第 6 行是第 5 行打印出来的。点“分开命令和输出”，
    确认只剩第 5 行和第 13 行两处命令。
+7. 选择“命令顺序”，对照当前第 5 行和旧版第 7 行。点“调换示例步骤”，
+   三步命令的顺序就一致了，注释仍有区别。
 
 文件都是合成样例。检查器不执行命令或验证输出，不上传文档。打包内容不含 CLI 或 Git 仓库。
 清单只含行号、模式和选取结果。分享前请自行核对。
@@ -79,6 +83,7 @@ def offline_html():
     page = (SITE / "index.html").read_text("utf-8")
     css = (SITE / "style.css").read_text("utf-8")
     logic = (SITE / "fences.js").read_text("utf-8")
+    logic += "\n" + (SITE / "steps.js").read_text("utf-8")
     view = (SITE / "view.js").read_text("utf-8")
     view = once(view, 'let zh = params.get("lang") === "zh";',
                 'let zh = params.get("lang") !== "en";')
@@ -86,8 +91,8 @@ def offline_html():
     page = page.replace('href="../', 'href="' + URL)
     if "</script" in (logic + view).lower() or "</style" in css.lower():
         raise ValueError("Unexpected closing tag in the offline source")
-    page = once(page, '<link rel="stylesheet" href="style.css?v=5">', '<style>' + css + '</style>')
-    for script in ("fences.js?v=6", "view.js?v=7"):
+    page = once(page, '<link rel="stylesheet" href="style.css?v=6">', '<style>' + css + '</style>')
+    for script in ("fences.js?v=7", "steps.js?v=1", "view.js?v=8"):
         page = once(page, f'<script defer src="{script}"></script>', "")
     page = re.sub(r'^[ \t]*<a id="offline" .*?</a>\n', '', page, count=1, flags=re.M)
     if 'id="offline"' in page or 'readme-replay-browser.zip' in page:

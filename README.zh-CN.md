@@ -79,7 +79,7 @@ gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.11.0 --agent co
 python examples/compare_readmes.py --command gh
 ```
 
-这条命令核对参数和出现次数。担心“先预览再确认”被翻成“先确认再预览”，可以用 `--steps` [按顺序核对快速入门](docs/compare-readmes.md#按顺序核对快速入门)。两种检查都只给出差异位置，不打印参数原文。
+这条命令核对参数和出现次数。担心“先预览再确认”被翻成“先确认再预览”，可以[在网页里试试三步示例](https://jsksjosk199-lang.github.io/readme-replay/inspect/?lang=zh&case=steps)，或用 `--steps` [按顺序核对已提交的文档](docs/compare-readmes.md#按顺序核对快速入门)。两种检查都能定位差异，不打印参数原文。
 
 如果维护的是包含大量命令示例的 CLI 项目，可以用 `audit` 命令
 从指定 Git 提交的 README 和网站 Markdown 中提取多条命令的参数，
