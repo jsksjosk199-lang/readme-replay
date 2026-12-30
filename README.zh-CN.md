@@ -67,6 +67,8 @@ gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.11.0 --agent co
 
 **README 里写了 `npm test`？** [`--min-node-passes 1`](docs/github-actions.md#require-passing-node-tests) 能拦住汇总显示 0 项通过的情况。按名称筛选时，即使没选中任何测试，Node 也可能把文件算成 1 项通过。[对比两份都显示通过 1 项的报告](https://jsksjosk199-lang.github.io/readme-replay/node-test-summary/?lang=zh&case=filter)。
 
+**通过了 1 项，跑的是哪个包？** [切换两个 pnpm 筛选条件](https://jsksjosk199-lang.github.io/readme-replay/node-test-summary/?lang=zh&case=pnpm)。两次都选中了包，但只有一次测了座位预订。[本地复验](docs/pnpm-filters.md#本地复验)。
+
 仓库所有者的 AI 助手在 [gated-mcp 本地试跑记录](https://github.com/jsksjosk199-lang/readme-replay/issues/2#issuecomment-7658764973)中报告，三次运行 `npm test` 都有 47 项通过，退出码均为 0。将最低通过数设为 1 或 47 时，Readme Replay 放行。故意调到 48 时，工具按预期报出 `node_check_failed`，退出码为 1。
 
 生成配置时只输出 YAML，是否安装工作流由你决定。复跑没有沙箱隔离，运行前请审核项目改动和依赖。

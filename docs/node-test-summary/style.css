@@ -107,6 +107,10 @@ summary { cursor: pointer; color: var(--blue); font-weight: 610; padding: .45rem
 .pilot-next { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; align-items: center }
 .pilot-next button { background: var(--blue); color: var(--bg); border-color: var(--blue) }
 .pilot-next a { font-size: .93rem }
+#workspace-tools code { user-select: all; -webkit-user-select: all; overflow-wrap: anywhere }
+#workspace-tools code span { display: inline-block; max-width: 100% }
+#workspace-tools .package-check { color: var(--muted); font-size: .91rem }
+#workspace-tools .package-check code { color: var(--text) }
 @media (max-width: 61rem) {
   .pilot { grid-template-columns: 1fr; padding: .9rem }
   .workspace { grid-template-columns: 1fr }

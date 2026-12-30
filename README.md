@@ -67,6 +67,8 @@ If you maintain a README, pick a short example that runs locally and has a known
 
 **Does your README say `npm test`?** [`--min-node-passes 1`](docs/github-actions.md#require-passing-node-tests) catches a summary with zero passes. A name filter can still miss every test and report a file as one pass. [Compare two runs that both say “1 passed”](https://jsksjosk199-lang.github.io/readme-replay/node-test-summary/?case=filter).
 
+**Which package ran?** [Switch between two pnpm filters](https://jsksjosk199-lang.github.io/readme-replay/node-test-summary/?case=pnpm). Each found a package and reported one passing test. Only one tested seat reservations. [Reproduce locally](docs/pnpm-filters.md).
+
 In a [local trial on gated-mcp](https://github.com/jsksjosk199-lang/readme-replay/issues/2#issuecomment-7658764973), the repository owner's AI assistant reported that `npm test` passed 47 tests and exited 0 three times. Readme Replay passed the checks with minimums of 1 and 47. When the assistant deliberately raised the minimum to 48, Replay returned `node_check_failed` and exited 1.
 
 The generator prints YAML for review. You decide whether to install the workflow. Review all project changes and dependencies before running commands. Replay runs without a sandbox.

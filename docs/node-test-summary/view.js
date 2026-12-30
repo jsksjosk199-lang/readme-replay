@@ -26,6 +26,8 @@
     named: ["#", 3, 3, 0, 0, 0, "150.704", 3],
     filter: ["ℹ", 1, 1, 0, 0, 0, "295.5686", 1],
     hit: ["ℹ", 1, 1, 0, 0, 0, "294.4544", 1],
+    pnpm: ["ℹ", 1, 1, 0, 0, 0, "116.201612", 1],
+    seats: ["ℹ", 1, 1, 0, 0, 0, "201.559662", 1],
     skips: ["ℹ", 3, 1, 0, 1, 1, "358.1106", 3],
     failed: ["#", 2, 1, 1, 0, 0, "382.4869", 1],
   };
@@ -46,8 +48,38 @@
 
   function markSample(name) {
     activeSample = name;
-    const button = name === "hit" ? "filter" : name === "named" ? "pilot" : name;
+    const button = {hit: "filter", named: "pilot", seats: "pnpm"}[name] || name;
     samples.forEach(el => el.setAttribute("aria-pressed", String(el.dataset.case === button)));
+  }
+
+  function showPackage() {
+    const seats = activeSample === "seats";
+    const visible = seats || activeSample === "pnpm";
+    const panel = id("workspace-tools");
+    panel.hidden = !visible;
+    if (!visible) return;
+    heading.textContent = t("One pass. Which package ran?", "通过了 1 项，跑的是哪个包？");
+    lead.textContent = t("The guide promises a seat reservation test. Both filters find a package and both commands exit 0. Change the filter and watch the output.",
+      "指南要测的是座位预订。两个筛选条件都能找到包，退出码也都是 0。切换包名，看看输出变了什么。");
+    panel.dataset.verdict = seats ? "pass" : "hold";
+    id("package-verdict").textContent = seats ? t("Expected package", "目标包") : t("Wrong package", "选错包");
+    const command = id("package-command");
+    const tokens = ["pnpm", "--filter", seats ? "@demo/seats" : "@demo/clock", "--fail-if-no-match", "test"];
+    command.replaceChildren();
+    for (const word of tokens) {
+      if (command.childElementCount) command.append(" ");
+      const part = document.createElement("span");
+      part.textContent = word;
+      command.append(part);
+    }
+    id("package-detail").textContent = seats
+      ? t("The reservation check printed “reservation total confirmed”. The pass count is still 1.",
+          "座位预订测试打印了 reservation total confirmed。通过数仍然是 1。")
+      : t("The clock test printed “time format confirmed”. The reservation check never ran.",
+          "时间格式测试打印了 time format confirmed。座位预订测试没有执行。");
+    id("switch-package").textContent = seats ? t("Switch to clock", "切换到 clock") : t("Switch to seats", "切换到 seats");
+    id("package-guide").href = "https://github.com/jsksjosk199-lang/readme-replay/blob/main/docs/pnpm-filters.md" +
+      (zh ? "#本地复验" : "");
   }
 
   function showPilot() {
@@ -147,7 +179,8 @@
     id("explanation").textContent = explain(r);
     showFilter();
     showPilot();
-    if (!id("pilot-tools").hidden && !bad) {
+    showPackage();
+    if ((!id("pilot-tools").hidden || !id("workspace-tools").hidden) && !bad) {
       id("verdict").textContent = state === "pass"
         ? t("Count meets minimum", "通过数达标") : t("Count below minimum", "通过数不足");
     }
@@ -155,7 +188,7 @@
       id(field).textContent = r.counts ? r.counts[field] : "—";
     }
     floor.setAttribute("aria-invalid", String(r.error === "minimum"));
-    const number = id("filter-tools").hidden
+    const number = id("filter-tools").hidden && id("workspace-tools").hidden
       ? (floor.value === "4" ? "3" : "4")
       : (floor.value === "2" ? "1" : "2");
     const toggle = id("switch-minimum");
@@ -178,6 +211,11 @@
   }
 
   samples.forEach(el => el.addEventListener("click", () => sample(el.dataset.case)));
+  id("switch-package").addEventListener("click", () => {
+    if (activeSample === "pnpm" || activeSample === "seats") {
+      sample(activeSample === "pnpm" ? "seats" : "pnpm", true);
+    }
+  });
   id("switch-pilot").addEventListener("click", () => {
     if (activeSample === "pilot" || activeSample === "named") {
       sample(activeSample === "pilot" ? "named" : "pilot", true);
