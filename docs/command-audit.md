@@ -31,6 +31,81 @@ direct invocation with a case ID, file, one-based source line and `argv`.
 It is an inventory, **not** a passing CLI parser test:
 `validation.status` is `not_run` until a parser checks the cases.
 
+## Find command lines without printing arguments
+
+This mode is available in the **main branch source**. The v0.11.0 download
+does not include it. From a Readme Replay checkout, run the following check
+against this project's two quickstarts.
+
+```sh
+python skills/readme-replay/scripts/replay.py locations --repo . --scan README.md --scan README.zh-CN.md --command npx --require-each
+```
+
+Choose a directory with `--scan recipes` to check a collection of guides in
+another repository. The report groups line numbers by file. A line beginning
+with `npx` goes in `direct_lines`. A line beginning with a simple assignment,
+such as `MODE=demo npx`, goes in `prefixed_lines`. In the following example
+the first command is on line 2 and the second is on line 3.
+
+````text
+```sh
+npx demo help
+MODE=demo npx demo run <file>
+```
+````
+
+The report includes the requested program, Git IDs, file paths, line
+numbers and counts. It omits command text, argument lists and the names
+and values of the assignments. Review file paths before sharing a report.
+The program need not be installed. No command runs.
+
+Each line is considered on its own. Use top-level Bash, sh, shell or zsh
+fences. Console and shell-session lines require a `$ ` prompt. Prefixes
+can contain several `NAME=value` words separated by spaces or tabs. A
+value can be empty, an unquoted word made of letters, digits or common path
+characters, a single- or double-quoted literal, or a simple variable reference such as `$MODE` or `"${MODE}"`. The scan never reads
+the value from your environment. It skips wrappers such as `env` and
+`sudo`, command substitutions in the prefix, compound expansions and
+commands later in a pipeline. It cannot distinguish every continuation
+or here-document from a new line.
+
+Use `--require-each` to flag any selected document with no matching line.
+This catches a missing example even if another file repeats the command.
+Without it, check `totals.matched_documents` against `totals.documents`.
+Exit 2 indicates an empty result, an unclosed supported fence, a missing
+required match or a scan error. Exit 0 means the location check passed.
+A line with a placeholder or a typo in its arguments can still match.
+
+The JSON uses `readme-replay/command-locations-v1` and always reports
+`validation.status` as `not_run`. Use this mode by itself. To test arguments
+for direct invocations, run a separate inventory or parser check.
+
+### A check across 49 guides
+
+In a [pinned copy of Claude Agent Recipes](https://github.com/aibarista/claude-agent-recipes/tree/fa4092fac30a49e78614d562334ba390fb14bbd8/recipes),
+the [second run command in one guide](https://github.com/aibarista/claude-agent-recipes/blob/fa4092fac30a49e78614d562334ba390fb14bbd8/recipes/032-api-errors/README.md#L37-L38)
+made the number of commands different from the number of files. We used Codex to cross-check all 99 file and line pairs against a separate
+scan of the recipe paths at this revision.
+
+| Program | Direct lines | Prefixed lines | Files with a match |
+| --- | ---: | ---: | ---: |
+| `npx` | 1 | 49 | 49 / 49 |
+| `pnpm` | 49 | 0 | 49 / 49 |
+
+This was a local documentation check. We ran no recipes or model calls.
+The argument inventory continues to select direct invocations only.
+
+### 仅看命令位置
+
+请使用主分支源码运行上面的命令。v0.11.0 下载包暂不包含此模式。
+把 `--repo .` 换成项目路径，用 `--scan recipes` 选择目录。`direct_lines` 记录以程序名开头的行，
+`prefixed_lines` 记录前面有简单环境变量赋值的行。`--require-each` 要求每份选中的文档
+至少匹配一行。即使一份文档重复了两次，另一份漏写也能发现。
+
+报告会显示程序名、Git 标识、文件路径和位置，分享前请先检查路径。
+工具不会执行命令，也不把环境变量赋值或命令参数写进位置报告。
+行号匹配只能说明找到了程序名，参数是否有效还需要单独检查。
+
 ## Audit options split across lines
 
 Use `--join-options` for unprompted Bash, sh, zsh or shell examples like this one.
@@ -109,15 +184,17 @@ a copied list of options: it can become stale for the same reason the docs do.
 
 | Exit | Meaning |
 | --- | --- |
-| 0 | Complete inventory in inventory-only mode; all cases accepted in validator mode. |
+| 0 | Location criteria met, a complete direct-command inventory, or all parser cases accepted, depending on the selected mode. |
 | 1 | The parser rejected at least one case. |
-| 2 | Inventory diagnostics, invalid input, or adapter/check error. Acceptance was not established. |
+| 2 | No locations met the requested criteria, a scan found a diagnostic, the input was invalid or a check failed to run. |
 
 Use the reported path/line and per-case verdict to find invalid commands.
 CI must run the check for both code changes and changes in the selected
 documentation, otherwise a documentation-only PR can bypass validation.
 
 ## What is and is not checked
+
+The following rules describe argument inventories and parser checks. The locations command above reports positions separately.
 
 - Supported scope: direct lines starting with the named executable inside
   ordinary top-level Bash, sh, shell, zsh, console or shell-session fences.

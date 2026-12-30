@@ -91,6 +91,8 @@ For unprompted shell examples that wrap options onto indented lines, use
 `audit --command curl --join-options --inventory-only`. The report includes
 the full line range. It also flags an unquoted `&` that would split a URL.
 
+[Find commands after environment assignments](docs/command-audit.md#find-command-lines-without-printing-arguments) with `locations` in the main branch source. The report lists paths and line numbers without printing arguments or assignment values.
+
 [Parser-only setup and adapter contract](docs/command-audit.md) ·
 [whyshelf #293: 26 calls accepted by the actual Rust parser, with failing controls](examples/whyshelf-293/README.md)
 

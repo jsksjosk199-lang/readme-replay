@@ -90,6 +90,8 @@ python examples/compare_readmes.py --command gh
 `audit --command curl --join-options --inventory-only` 提取缩进的选项，查看完整起止行号。
 网址里遗漏引号、导致 `&` 拆开命令时，也会提示给整个网址加引号。
 
+[找出前面带环境变量赋值的命令](docs/command-audit.md#仅看命令位置)。主分支源码支持 `locations`，按文件列出行号，省略命令参数和变量赋值。
+
 [使用方式与参数解析器接入规范（英文）](docs/command-audit.md) ·
 [whyshelf #293 的本机实测与补丁](examples/whyshelf-293/README.md#中文说明)。原生 Rust 解析器接受了 26 条命令，也拦住了故意写错的参数。
 

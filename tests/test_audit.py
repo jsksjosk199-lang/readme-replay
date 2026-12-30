@@ -48,6 +48,86 @@ class ParserOnlyAuditTest(unittest.TestCase):
         path.write_text(body, encoding="utf-8", newline="\n")
         return path
 
+    def locations(self, *args):
+        return subprocess.run([sys.executable, str(RUNNER), "locations", "--repo", str(self.repo),
+                               "--command", "tool", *args],
+                              cwd=self.root, capture_output=True, text=True, encoding="utf-8", timeout=30)
+
+    def test_locations_separate_prefixed_lines_without_returning_values_or_arguments(self):
+        content = (
+            "~~~sh\r\ntool --name direct-canary\r\n"
+            "  MODE=hidden-canary CACHE= tool run <input>\r\n"
+            "PLACE='some words' DATA=\"two words\" tool read --topic private-canary\r\n"
+            "NAME=$LOCAL_ONLY tool check\r\nNAME=\"${LOCAL_ONLY}\" tool check\r\n"
+            "toolbox run\r\n# tool ignored\r\necho tool\r\n~~~\r\n"
+            "~~~console\r\ntool output\r\n$ TEMP=demo tool cli\r\n~~~\r\n"
+        )
+        commit = self.commit({"README.md": content})
+        result = self.locations()
+        data = self.json_result(result, 0)
+        self.assertEqual(data["schema"], "readme-replay/command-locations-v1")
+        self.assertEqual(data["commit"], commit)
+        self.assertEqual(data["documents"][0]["direct_lines"], [2])
+        self.assertEqual(data["documents"][0]["prefixed_lines"], [3, 4, 5, 6, 13])
+        self.assertEqual(data["totals"], {"documents": 1, "matched_documents": 1, "direct": 1, "prefixed": 5})
+        self.assertEqual(data["validation"]["status"], "not_run")
+        self.assertNotIn("cases", data)
+        for marker in ("MODE", "LOCAL_ONLY", "canary", "--name", "some words", "two words", "<input>"):
+            self.assertNotIn(marker, result.stdout + result.stderr)
+        direct = self.json_result(self.cli(), 0)
+        self.assertEqual([c["line"] for c in direct["cases"]], [2])
+
+    def test_locations_never_evaluate_expansions_or_scan_inside_assignments(self):
+        content = (
+            "~~~bash\nMODE=$(touch RAN_THIS) tool ignored\n"
+            "MODE='see tool inside' other\nMODE=${V:-fallback} tool ignored\n"
+            "env MODE=demo tool ignored\nVAR=1 other | tool ignored\n"
+            "NAME=abc toolish\nNAME=\"broken tool\n"
+            "MODE=ok tool $(touch RAN_THIS)\n~~~\n"
+            "~~~python\ntool()\n~~~\n~~~pwsh\ntool hidden\n~~~\n"
+        )
+        self.commit({"README.md": content})
+        data = self.json_result(self.locations(), 0)
+        self.assertEqual(data["documents"][0]["direct_lines"], [])
+        self.assertEqual(data["documents"][0]["prefixed_lines"], [9])
+        for folder in (self.root, self.repo):
+            self.assertFalse((folder / "RAN_THIS").exists())
+
+    def test_locations_can_require_a_match_in_each_committed_document(self):
+        old = self.commit({"guide/a.md": "~~~sh\nK= tool run\n~~~\n", "guide/b.mdx": "No commands\n"})
+        self.commit({"guide/b.mdx": "~~~bash\ntool\n~~~\n"})
+        (self.repo / "guide/a.md").write_text("not committed\n", encoding="utf-8")
+        opts = ("--scan", "guide", "--scan", "guide/a.md")
+        data = self.json_result(self.locations(*opts, "--require-each"), 0)
+        self.assertEqual(data["totals"]["matched_documents"], 2)
+        partial = self.json_result(self.locations(*opts, "--ref", old), 0)
+        self.assertEqual(partial["totals"]["matched_documents"], 1)
+        strict = self.json_result(self.locations(*opts, "--ref", old, "--require-each"), 2)
+        self.assertEqual([x["path"] for x in strict["diagnostics"]], ["guide/b.mdx"])
+
+    def test_locations_do_not_pass_empty_or_unclosed_input(self):
+        self.commit({"README.md": "~~~sh\nother tool\n~~~\n"})
+        self.assertTrue(self.json_result(self.locations(), 2)["diagnostics"])
+        self.commit({"README.md": "~~~bash\ntool\n~~~\n~~~sh\ntool cat\n"})
+        data = self.json_result(self.locations(), 2)
+        self.assertEqual(data["diagnostics"][0]["line"], 4)
+
+    def test_locations_never_start_a_validator_or_accept_argument_options(self):
+        marker = self.root / "ran"
+        validator = self.adapter(f"from pathlib import Path\nPath({str(marker)!r}).touch()\n")
+        for flags in (("--validator", str(validator)), ("--inventory-only",), ("--join-options",),
+                      ("--replace-token", "example", "replacement")):
+            self.assertEqual(self.locations(*flags).returncode, 2)
+        self.assertEqual(self.cli("--require-each").returncode, 2)
+        self.assertFalse(marker.exists())
+
+    def test_locations_preserve_the_existing_command_count_limit(self):
+        self.commit({"README.md": "~~~sh\n" + "MODE=canary tool\n" * 10001 + "~~~\n"})
+        result = self.locations()
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("10000", result.stderr)
+        self.assertNotIn("canary", result.stderr + result.stdout)
+
     def test_indented_option_lines_are_opt_in_and_keep_source_ranges(self):
         text = ("~~~bash\r\ntool post 'https://api.invalid/list?p=demo&limit=5' \\\r\n"
                 "  -H 'Content-Type: application/json' \\\r\n"

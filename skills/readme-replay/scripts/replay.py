@@ -772,7 +772,7 @@ class StoreCheckOnce(argparse.Action):
 
 
 def parser_for_cli():
-    parser = argparse.ArgumentParser(description=__doc__, epilog="For parser-only documentation checks, use audit --help.")
+    parser = argparse.ArgumentParser(description=__doc__, epilog="Use locations --help for line numbers or audit --help for parser checks.")
     parser.add_argument("action", choices=["inspect", "run", "workflow"])
     parser.add_argument("--repo", default=".", help="local Git checkout")
     parser.add_argument("--doc", help="repo-relative Markdown path (default: README.md)")
@@ -868,6 +868,89 @@ def fill_selection(args):
             args.block = 1
     if args.ref is None:
         args.ref = "HEAD"
+
+
+# One literal assignment or a single variable reference. Never expand it or
+# include any part of the assignment in a locations report.
+_REFERENCE = r"\$(?:[A-Za-z_][A-Za-z0-9_]*|\{[A-Za-z_][A-Za-z0-9_]*\})"
+_ASSIGNMENT = re.compile(
+    r"[A-Za-z_][A-Za-z0-9_]*="
+    r"(?:[A-Za-z0-9_./:@%+,=-]*|'[^'\r\n]*'|\"[^\"$\\`\r\n]*\"|"
+    + _REFERENCE + r'|"' + _REFERENCE + r'")[ \t]+'
+)
+
+
+def command_locations(repo, commit, scopes, program, *, require_each=False):
+    """Find command starts without splitting arguments or invoking a validator."""
+    import audit
+
+    report = {
+        "schema": "readme-replay/command-locations-v1", "commit": commit, "program": program,
+        "scope": "line starts in POSIX fences, including simple assignment prefixes",
+        "documents": [], "diagnostics": [], "validation": {"status": "not_run"},
+    }
+    totals = report["totals"] = {"documents": 0, "matched_documents": 0, "direct": 0, "prefixed": 0}
+    name = re.compile(re.escape(program) + r"(?:$|[ \t|&;<>])")
+    for path, blob, markdown in audit.documents_at(repo, commit, scopes):
+        doc = {"path": path, "blob": blob, "direct_lines": [], "prefixed_lines": []}
+        report["documents"].append(doc)
+        totals["documents"] += 1
+        for label, opener, body, closed in audit.fenced_blocks(markdown):
+            if label not in audit.POSIX_LABELS:
+                continue
+            if not closed:
+                report["diagnostics"].append({"path": path, "line": opener, "reason": "unclosed shell fence"})
+                continue
+            for number, line in body:
+                start = line.lstrip()
+                if label in audit.CONSOLE_LABELS and not start.startswith("$ "):
+                    continue
+                if start.startswith("$ "):
+                    start = start[2:].lstrip()
+                offset = 0
+                while assignment := _ASSIGNMENT.match(start, offset):
+                    offset = assignment.end()
+                if not name.match(start, offset):
+                    continue
+                if totals["direct"] + totals["prefixed"] >= audit.MAX_CASES:
+                    raise audit.AuditError(f"More than {audit.MAX_CASES} command locations; narrow --scan.")
+                kind = "prefixed" if offset else "direct"
+                doc[kind + "_lines"].append(number)
+                totals[kind] += 1
+        if doc["direct_lines"] or doc["prefixed_lines"]:
+            totals["matched_documents"] += 1
+        elif require_each:
+            report["diagnostics"].append({"path": path, "reason": "no matching command location"})
+    if not totals["matched_documents"] and not require_each:
+        report["diagnostics"].append({"reason": "no matching command locations found"})
+    return report
+
+
+def locations_main(argv):
+    """Report one-based line numbers for direct and assignment-prefixed command starts."""
+    import audit
+
+    parser = argparse.ArgumentParser(prog="replay.py locations", description=locations_main.__doc__)
+    parser.add_argument("--repo", default=".", help="local Git repository")
+    parser.add_argument("--ref", default="HEAD", help="committed revision to scan")
+    parser.add_argument("--scan", action="append", help="tracked Markdown file or directory (repeatable, default README.md)")
+    parser.add_argument("--command", required=True, help="literal CLI executable name")
+    parser.add_argument("--require-each", action="store_true", help="require a matching line in every selected document")
+    args = parser.parse_args(argv)
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", args.command):
+        parser.error("--command must be a literal executable basename")
+    try:
+        scopes = [audit.scan_root(item) for item in (args.scan or ["README.md"])]
+        root = Path(args.repo).resolve()
+        commit = audit.git(root, "rev-parse", "--verify", "--end-of-options", args.ref + "^{commit}").decode("ascii").strip()
+        if not audit.OBJECT_ID.fullmatch(commit):
+            raise audit.AuditError("Git returned an unexpected commit ID")
+        report = command_locations(root, commit, scopes, args.command, require_each=args.require_each)
+        print(json.dumps(report, ensure_ascii=True, indent=2))
+        return 2 if report["diagnostics"] else 0
+    except (audit.AuditError, OSError, UnicodeError, subprocess.TimeoutExpired, ValueError) as error:
+        print(f"readme-replay locations: {error}", file=sys.stderr)
+        return 2
 
 
 def main():
@@ -1023,6 +1106,8 @@ def main():
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "locations":
+        sys.exit(locations_main(sys.argv[2:]))
     if len(sys.argv) > 1 and sys.argv[1] == "audit":
         from audit import main as audit_main
 

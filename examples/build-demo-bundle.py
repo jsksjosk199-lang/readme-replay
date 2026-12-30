@@ -18,13 +18,13 @@ import tempfile
 from zipfile import ZipFile
 
 if len(sys.argv) == 1 or sys.argv[1] in ("-h", "--help"):
-    print("Usage: python readme-replay.pyz demo | inspect [options] | run [options] | workflow [options] | audit [options]")
-    print("Use <command> --help for options. Older runner revisions may not support workflow or audit.")
+    print("Usage: python readme-replay.pyz demo | inspect [options] | run [options] | workflow [options] | audit [options] | locations [options]")
+    print("Use <command> --help for options. Older runner revisions may not support workflow, audit or locations.")
     raise SystemExit(0)
 
 command = sys.argv[1]
-if command not in ("demo", "inspect", "run", "workflow", "audit"):
-    raise SystemExit("Choose demo, inspect, run, workflow, or audit.")
+if command not in ("demo", "inspect", "run", "workflow", "audit", "locations"):
+    raise SystemExit("Choose demo, inspect, run, workflow, audit or locations.")
 if command == "demo" and len(sys.argv) != 2:
     raise SystemExit("The demo takes no arguments.")
 runner = "skills/readme-replay/scripts/replay.py"
@@ -34,8 +34,8 @@ with tempfile.TemporaryDirectory(prefix="readme-replay-bundle-") as directory:
         names = (runner, "examples/demo.py")
         if audit in archive.namelist():
             names += (audit,)
-        elif command == "audit":
-            raise SystemExit("This bundle revision does not include the parser-only audit.")
+        elif command in ("audit", "locations"):
+            raise SystemExit("This bundle revision does not include the Markdown scanner.")
         for name in names:
             path = Path(directory, name)
             path.parent.mkdir(parents=True, exist_ok=True)
