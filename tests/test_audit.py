@@ -1,9 +1,11 @@
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+import venv
 
 
 RUNNER = Path(__file__).resolve().parents[1] / "skills/readme-replay/scripts/replay.py"
@@ -47,6 +49,36 @@ class ParserOnlyAuditTest(unittest.TestCase):
         path = self.root / name
         path.write_text(body, encoding="utf-8", newline="\n")
         return path
+
+    def test_validator_uses_the_selected_virtual_environment(self):
+        self.commit({"README.md": "```sh\ntool check\n```\n"})
+        target = self.root / "parser env"
+        venv.EnvBuilder(with_pip=False, symlinks=os.name != "nt").create(target)
+        python = target / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+        adapter = self.adapter("""
+import json
+import os
+import sys
+
+selected = os.path.samefile(sys.prefix, sys.argv[1])
+report = json.load(sys.stdin)
+print(json.dumps({"schema": "readme-replay/parser-results-v1", "results": [
+    {"id": case["id"], "accepted": selected} for case in report["cases"]
+]}))
+""")
+        env = os.environ.copy()
+        env["PATH"] = str(python.parent) + os.pathsep + env["PATH"]
+        for name in (str(python), str(python.relative_to(self.root)), python.name):
+            with self.subTest(validator=name):
+                result = subprocess.run(
+                    [sys.executable, str(RUNNER), "audit", "--repo", str(self.repo),
+                     "--command", "tool", "--validator", name,
+                     "--validator-arg", str(adapter), "--validator-arg", str(target)],
+                    cwd=self.root, env=env, capture_output=True, text=True,
+                    encoding="utf-8", timeout=30,
+                )
+                report = self.json_result(result, 0)
+                self.assertEqual(report["validation"]["accepted"], 1)
 
     def locations(self, *args):
         return subprocess.run([sys.executable, str(RUNNER), "locations", "--repo", str(self.repo),

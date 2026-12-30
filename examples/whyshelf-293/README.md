@@ -16,7 +16,7 @@ own review, approval and CI process. No upstream change or adoption is claimed.
 
 ## What the test checks
 
-1. The [standalone scanner](../../skills/readme-replay/scripts/audit.py)
+1. The [standalone scanner at `ceef9e3`](https://github.com/jsksjosk199-lang/readme-replay/blob/ceef9e31899d0567068ff8131ca0b6ff8f7fed93/skills/readme-replay/scripts/audit.py)
    reads the committed README and all ten Markdown pages under `site/content`.
    It extracts the argument lists of direct `whyshelf` calls in supported shell
    fences. It requires a complete inventory and at least one call in each scope.

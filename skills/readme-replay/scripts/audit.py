@@ -289,7 +289,8 @@ def validate(manifest, executable, arguments, timeout):
     resolved = shutil.which(executable)
     if not resolved:
         raise AuditError("trusted parser adapter executable was not found")
-    resolved = str(Path(resolved).resolve())
+    # Following a venv symlink here would launch the base Python after changing cwd.
+    resolved = str(Path(resolved).absolute())
     keep = {"PATH", "PATHEXT", "SYSTEMROOT", "WINDIR", "COMSPEC", "LANG", "LC_ALL", "TZ"}
     with tempfile.TemporaryDirectory(prefix="readme-replay-parser-") as folder:
         env = {k: v for k, v in os.environ.items() if k.upper() in keep}

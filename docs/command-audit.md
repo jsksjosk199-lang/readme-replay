@@ -153,6 +153,32 @@ rejected an unknown flag on README line 24 and a removed command on a site page.
 The proposed patch also puts README-only changes through the existing check.
 Upstream adoption has not been confirmed.
 
+### Use a Python virtual environment
+
+On the main branch, `--validator` keeps the Python interpreter you selected,
+including a virtual environment whose Python is a symlink. Pass the **absolute**
+path to your reviewed adapter script. The adapter starts in a temporary directory.
+
+```sh
+python skills/readme-replay/scripts/replay.py audit --repo . --command mycli --validator .venv/bin/python --validator-arg "$PWD/parser_adapter.py"
+```
+
+On Windows, use `.venv\Scripts\python.exe` and the full path to your adapter.
+The v0.11.0 download can follow a symlink to the base interpreter and miss
+packages installed in the virtual environment. With that release on Linux
+or macOS, pass the interpreter as an argument to `/usr/bin/env` instead.
+
+```sh
+python readme-replay.pyz audit --repo . --command mycli --validator /usr/bin/env --validator-arg "$PWD/.venv/bin/python" --validator-arg "$PWD/parser_adapter.py"
+```
+
+Replace `mycli` and `parser_adapter.py` with your own CLI name and trusted
+adapter. Both examples read committed commands in the root README.
+
+**中文**　主分支会保留所选虚拟环境的解释器路径。适配脚本在临时目录中
+运行，请给它传绝对路径。Linux 和 macOS 用户如果还在用 v0.11.0 下载版，
+可以用上面的第二条命令，让 `/usr/bin/env` 启动虚拟环境里的 Python。
+
 ### Adapter contract
 
 The scanner sends one UTF-8 JSON object (schema

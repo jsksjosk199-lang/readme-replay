@@ -34,9 +34,15 @@ class WhyshelfProposalTests(unittest.TestCase):
         self.assertEqual(hashlib.sha256(patch.encode()).hexdigest(), evidence["patchHash"])
         self.assertEqual(added_file(patch, "tools/readme-replay/LICENSE"),
                          (ROOT / "LICENSE").read_text("utf-8"))
-        self.assertEqual(added_file(patch, "tools/readme-replay/audit.py"),
-                         (ROOT / "skills/readme-replay/scripts/audit.py").read_text("utf-8"))
-        self.assertIn("MIT", added_file(patch, "tools/readme-replay/ORIGIN"))
+        # The proposal vendors a specific revision. Keep checking those exact bytes offline.
+        origin = added_file(patch, "tools/readme-replay/ORIGIN")
+        self.assertIn("MIT", origin)
+        self.assertIn("https://github.com/jsksjosk199-lang/readme-replay/blob/"
+                      "ceef9e31899d0567068ff8131ca0b6ff8f7fed93/skills/readme-replay/scripts/audit.py",
+                      origin)
+        scanner = added_file(patch, "tools/readme-replay/audit.py")
+        self.assertEqual(hashlib.sha256(scanner.encode()).hexdigest(),
+                         "badbf70e22680a397b0485f67795d445cfc99d475dccfdd3ba7f39b82d489233")
         program = ast.parse((EXAMPLE / "verify.py").read_text("utf-8"))
         constants = {n.targets[0].id: n.value.value for n in program.body
                      if isinstance(n, ast.Assign) and isinstance(n.value, ast.Constant)}
