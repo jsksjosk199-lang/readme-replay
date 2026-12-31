@@ -16,6 +16,7 @@
   const sampleIntro = "## 快速入门\n\n" + fence + "sh\ndemo-tool check\n";
   const demoPreview = "demo-tool preview  # 预览\n", demoConfirm = "demo-tool confirm  # 确认\n";
   const demo = {
+    pycon: ["# Repeated query keys\n\n\x60\x60\x60pycon\n>>> q = \"x=1&x=2&k=\"\n>>> q.split(\n...     \"&\"\n... )\n['x=1', 'x=2', 'k=']\n\x60\x60\x60", ""],
     inline: [inlineHeading + $("inline-before").textContent, ""],
     labels: ["# Quick start\n\n"+fence+"bash {1}\nnpm test\n"+fence+"\n\n"+fence+"sh\nnpm run docs\n"+fence, ""],
     group: ["# Check the demo\n\n::: code-group\n\n"+fence+"sh [npm]\n$ npm test\n"+fence+
@@ -111,6 +112,15 @@
             "三步命令都已对齐。也可以把译文放入“当前版本”，把原文放入“旧版本”试试。")
         : t("Both samples have the same three commands. Find where the order changed and try swapping two steps.",
             "两份示例各有三条相同的命令。找出顺序变化的位置，试试调换其中两步。");
+    } else if (sample === "pycon") {
+      heading.textContent = fixed
+        ? t("One block, two prompts.", "一个代码块，两条提示符。")
+        : t("Why is Python skipped?", "为什么跳过了 Python 示例？");
+      lead.textContent = fixed
+        ? t("Only the label changed. The two prompts and their expected output stayed the same. Nothing ran.",
+            "只换了标签。两条提示符和预期输出都保留了，网页未执行代码。")
+        : t("Try a different label on this sample. The browser only checks selection.",
+            "试着换一下示例的语言标签。浏览器只检查能否选中，不运行代码。");
     } else {
       heading.textContent = t(defaultHeading, heading.dataset.zh);
       lead.textContent = t(defaultLead, lead.dataset.zh);
@@ -137,6 +147,11 @@
       "These package tabs are valid VitePress markup. Both are skipped by this selector. Only line 16 is selectable. Keep the tab labels, and use inventory mode to locate the other commands.",
       "前两个代码块用了 VitePress 的选项卡写法。选择器会跳过这两处，只有第 16 行能直接选中。可以保留标签，用命令清单核对前两处的位置。");
     if (sample === "duplicates") text = t("The earlier file contains the same command twice. Choose a baseline line after reviewing both.", "旧文件里有两处相同命令。请先查看两处内容，再决定要比对哪一处。");
+    if (sample === "pycon") text = fixed
+      ? t("Count the two >>> prompts on lines 4 and 5. The ... lines continue the second one. A reviewed CLI run can check both with --min-doctests 2.",
+          "第 4、5 行各有一个 >>>，两个 ... 都是第二条的续行。审核后可在本机用 --min-doctests 2 核对两条。")
+      : t("The sample uses pycon for highlighting. Try python on this copy and see which line becomes selectable.",
+          "示例用 pycon 设置高亮。试着把副本的标签换成 python，看看能选中哪一行。");
     if (sample === "console") text = fixed
       ? t("Line 9 is now in a text block. Only the two console prompts on lines 5 and 13 remain selectable.",
           "输出已单独放到第 9 行的 text 代码块里。两个终端代码块只剩第 5 行和第 13 行的命令。")
@@ -334,8 +349,19 @@
       $("selected").textContent = t(a,bzh);
       $("reason").textContent = t(c,d);
     }
-    $("fix").hidden = !["labels","console"].includes(sample) || fixed || chosen !== 0;
-    $("fix").textContent = sample==="console" ? t("Separate output", "分开命令和输出") : t("Try removing {1}","试试去掉 {1}");
+    const hint = engine.transcriptHint(b);
+    if (hint === "display") {
+      $("reason").textContent = t(
+        "Keep this highlighting label in your guide. To inspect the prompts, use python or py on a separate copy. Save and review that copy before running it.",
+        "原文可保留高亮标签。想检查提示符时，另存一份副本，标签写 python 或 py。运行前请先保存并审核检查记录。");
+    } else if (hint === "prompts") {
+      $("reason").textContent = t(
+        "This looks like a Python session. Inspect with --python-example and --save-review. For trusted prompts, use --min-doctests N with the reviewed file. Count >>> lines, excluding ... continuations.",
+        "这像是 Python 交互记录。先用 --python-example 和 --save-review 保存检查记录。确认内容可信后，用 --min-doctests N 检查。只数 >>> 提示符，... 续行不另计。");
+    }
+    $("fix").hidden = !["labels","console","pycon"].includes(sample) || fixed || chosen !== 0;
+    $("fix").textContent = sample==="pycon" ? t("Try python on a copy","在副本中改用 python")
+      : sample==="console" ? t("Separate output", "分开命令和输出") : t("Try removing {1}","试试去掉 {1}");
     $("old").hidden = b.matches !== 1;
     $("compare").hidden = !ready || b.matches === undefined;
     if (!$("compare").hidden) {
@@ -562,10 +588,13 @@
     changeSide(0);analyze();jump(false);
   });
   $("fix").addEventListener("click",()=>{
-    if (fixed || chosen!==0 || !["labels","console"].includes(sample)) return;
+    if (fixed || chosen!==0 || !["labels","console","pycon"].includes(sample)) return;
+    if (!practice[0] || source[0] !== demo[sample][0]) return;
     pasteHistory=null;
     fixed=true;
-    source[0]=sample==="console"
+    source[0]=sample==="pycon"
+      ? demo.pycon[0].replace(fence+"pycon",fence+"python")
+      : sample==="console"
       ? demo.console[0].replace("\n$ echo blue\n", "\n"+fence+"\n\n"+fence+"text\n$ echo blue\n"+fence+"\n\n"+fence+"console\n")
       : demo.labels[0].replace("bash {1}","bash");
     changeSide(0);analyze();jump(false);

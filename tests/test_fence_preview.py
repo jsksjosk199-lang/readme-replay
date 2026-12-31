@@ -41,7 +41,7 @@ def preview(inputs):
       const out = cases.map(pair => {
         const result = f.compare(...pair);
         return {error: result.error, blocks: result.blocks.map(b=>({
-          ...b, cmd: f.command(b), inventory: f.inventory(b), note: f.outcome(b)
+          ...b, cmd: f.command(b), inventory: f.inventory(b), note: f.outcome(b), hint: f.transcriptHint(b)
         }))};
       });
       process.stdout.write(JSON.stringify(out));
@@ -69,6 +69,26 @@ class FencePreviewTests(unittest.TestCase):
         self.assertEqual(fenced["blocks"][0]["line"], 4)
         self.assertEqual(fenced["blocks"][0]["why"], "ready")
         self.assertEqual(pick(after, 4, False).script.strip(), "node --test")
+
+    def test_highlighting_labels_do_not_enable_python_execution(self):
+        for tag in ("pycon", "Python-Console"):
+            text = block(tag, ">>> 1 + 1\n2")
+            row = preview([[text]])[0]["blocks"][0]
+            self.assertEqual((row["hint"], row["why"]), ("display", "unsupported"))
+            self.assertEqual((row["cmd"], row["inventory"]), ("", ""))
+            self.assertEqual(row["note"], ["unsupported", ""])
+            self.assertIsNone(pick(text, 2, True))
+
+    def test_prompt_hint_never_relabels_a_script_or_guesses_a_test_count(self):
+        examples = [block("python", ">>> sum(\n...     [1, 2])\n3"), block("py", "  >>> 4"),
+                    block("python", "print('>>> ')"), block("pycon", ">>>bad"),
+                    block("pycon {1}", ">>> 4"), block("sh", ">>> 4"),
+                    TICKS + "pycon\n>>> 4", block("python", "print(1)\n>>> 4")]
+        rows = [d["blocks"][0] for d in preview([[e] for e in examples])]
+        self.assertEqual([r["hint"] for r in rows], ["prompts", "prompts"] + [""] * 6)
+        for row in rows[:2]:
+            self.assertEqual(row["cmd"], "python readme-replay.pyz inspect --repo . --line 2 --python-example")
+            self.assertEqual(row["note"], ["python", ""])
 
     def test_selection_matches_runner(self):
         examples = [block(label) for label in (

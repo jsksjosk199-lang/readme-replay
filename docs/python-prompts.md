@@ -39,6 +39,20 @@ Look for `"status": "pass"`, two attempts, zero failures and zero skips.
 Run the same reviewed example with `--min-doctests 3` to see
 `too_few_doctests`. Both prompts succeed, but only two ran. Replay exits 1.
 
+## Why is a pycon block skipped?
+
+[Try two prompts without installing anything](https://jsksjosk199-lang.github.io/readme-replay/inspect/?case=pycon).
+Select **Try python on a copy**. Only the example label changes.
+The two `>>>` lines start two prompts. The two `...` lines continue the second one.
+The browser can now select one block. It has not run either prompt.
+
+`pycon` and `python-console` can control syntax highlighting. Keep them in
+your published guide if needed. To check the example locally, put just the
+prompts and expected output in a separate `python` or `py` block in a trusted
+Git checkout. Commit the copy locally, inspect it with `--python-example`
+and `--save-review`, then review the saved text before using `run` with
+`--min-doctests 2` for this sample. Use your own minimum for other examples.
+
 ## Use your own README
 
 Use a trusted local Git checkout as `--repo`. Replace the heading and document
@@ -76,10 +90,16 @@ uses only the Python standard library. These are our checks of a public
 example. The project can keep its existing test command.
 
 [Share a result or a blocker](https://github.com/jsksjosk199-lang/readme-replay/issues/2).
-An invented transcript and the line number are enough. Leave out personal
+For a skipped prompt, share only an invented label, the expected prompt count
+and what the preview showed. Leave out personal
 data, access tokens, private filenames and internal code.
 
 ## 中文试跑
+
+[先试试两条 Python 提示符](https://jsksjosk199-lang.github.io/readme-replay/inspect/?lang=zh&case=pycon)。
+点“在副本中改用 python”，从无法选中变成可选中一个代码块。两行 `>>>` 是两条提示符，
+两行 `...` 属于第二条，网页不执行示例。原文可保留 `pycon` 或 `python-console` 高亮。
+实测时，将可信的交互示例单独存成 `python` 或 `py` 代码块，在本地 Git 仓库提交副本后再检查。
 
 在 Readme Replay 的源码目录中，先运行上面的 `inspect` 命令，核对示例和提交。
 只在信任项目、依赖和示例后运行 `run`。执行时可以访问本机文件和网络。
@@ -87,5 +107,7 @@ data, access tokens, private filenames and internal code.
 示例里的导入和统计共两条提示符，正确结果是 3。用 `--min-doctests 2` 可以通过。
 改用 `--min-doctests 3`，同一份记录会因为只执行了两条而失败。
 输出不一致时，报告指向出错的提示符所在行。含有 `+SKIP` 的示例会在执行前被拒绝。
+
+若遇到跳过的示例，[反馈](https://github.com/jsksjosk199-lang/readme-replay/issues/2)时只写虚构标签、预期提示符数量和预览结果即可。请勿贴真实文件或日志。
 
 v0.12.0 源码和单文件包均支持交互示例。使用单文件包时，把命令中的脚本路径换为该包的实际路径。

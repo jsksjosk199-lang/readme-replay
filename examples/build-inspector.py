@@ -32,6 +32,8 @@ in the header if necessary. Checking files does not require a network connection
    Choose Separate output and check the two remaining prompts on lines 5 and 13.
 7. Choose Step order. Compare Current L5 with Earlier L7. Swap the two sample
    steps. All three commands now match in order, with different comments.
+8. Choose Python prompts and try python on a copy. The label changes.
+   Lines 4 and 5 start prompts. Lines 6 and 7 continue the second prompt.
 
 All samples are invented. You do not need to install dependencies or run any
 of the examples. The tool reads text locally. It cannot verify command output.
@@ -54,6 +56,8 @@ before sharing. CLI commands assume a separate CLI and a Git checkout.
    确认只剩第 5 行和第 13 行两处命令。
 7. 选择“命令顺序”，对照当前第 5 行和旧版第 7 行。点“调换示例步骤”，
    三步命令的顺序就一致了，注释仍有区别。
+8. 选择“Python 提示符”。点“在副本中改用 python”，只有标签改变。
+   第 4、5 行是两条提示符。第 6、7 行都是第二条的续行。
 
 文件都是合成样例。检查器不执行命令或验证输出，不上传文档。打包内容不含 CLI 或 Git 仓库。
 清单只含行号、模式和选取结果。分享前请自行核对。
@@ -91,8 +95,8 @@ def offline_html():
     page = page.replace('href="../', 'href="' + URL)
     if "</script" in (logic + view).lower() or "</style" in css.lower():
         raise ValueError("Unexpected closing tag in the offline source")
-    page = once(page, '<link rel="stylesheet" href="style.css?v=6">', '<style>' + css + '</style>')
-    for script in ("fences.js?v=8", "steps.js?v=1", "view.js?v=9"):
+    page = once(page, '<link rel="stylesheet" href="style.css?v=7">', '<style>' + css + '</style>')
+    for script in ("fences.js?v=9", "steps.js?v=1", "view.js?v=10"):
         page = once(page, f'<script defer src="{script}"></script>', "")
     page = re.sub(r'^[ \t]*<a id="offline" .*?</a>\n', '', page, count=1, flags=re.M)
     if 'id="offline"' in page or 'readme-replay-browser.zip' in page:

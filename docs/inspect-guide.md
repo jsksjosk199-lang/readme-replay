@@ -80,6 +80,12 @@ python readme-replay.pyz inspect --repo . --line 25
 
 Expect exit 2 because the opening label is `sh [npm]`. This is a limitation of Replay’s line selector. VitePress uses those labels to render the tabs. If the original sample contains a shell prompt, simply removing the display label can also leave a literal `$` in a script. Review any change to the source and rendered page.
 
+## Python prompts
+
+[Compare pycon with python](https://jsksjosk199-lang.github.io/readme-replay/inspect/?case=pycon).
+The sample has one block and two prompts. Keep the highlighting on your site
+and check a separate copy if needed. See [how to review a transcript](python-prompts.md#why-is-a-pycon-block-skipped).
+
 ## Offline copy
 
 Extract the browser kit and open `Readme-Replay.html`. It includes the preview and synthetic samples. The CLI is a separate download. From a source checkout, rebuild the ZIP with `python examples/build-inspector.py` or check the committed contents with `python examples/build-inspector.py --check`.
@@ -92,6 +98,8 @@ Extract the browser kit and open `Readme-Replay.html`. It includes the preview a
 - [Tell us about a missed block](https://github.com/jsksjosk199-lang/readme-replay/issues/new?template=field-test.yml) with a made-up label and expected line number. GitHub issues are public.
 
 ## 中文说明
+
+[Python 提示符示例](https://jsksjosk199-lang.github.io/readme-replay/inspect/?lang=zh&case=pycon)里，两个提示符放在同一个代码块内。原文保留高亮标签，只用副本检查。[查看本地核对步骤](python-prompts.md#中文试跑)。
 
 [试试行内命令](https://jsksjosk199-lang.github.io/readme-replay/inspect/?lang=zh&case=inline)。文档有文字却没有围栏时，页面会展示固定的改写前后示例。按钮仅修改内置示例，不会把你的正文当作命令执行或改写。
 

@@ -30,7 +30,7 @@
     if (!mode) {
       const token = label.match(/^[a-z0-9-]+/i)?.[0]?.toLowerCase();
       if (modes.has(token)) return "metadata";
-      if (/^(?:zsh|bat|ps1|fish|cmd|batch|terminal|shellscript|powershell-session|shellscript-session|python3|pycon)$/i.test(token)) return "unsupported";
+      if (/^(?:zsh|bat|ps1|fish|cmd|batch|terminal|shellscript|powershell-session|shellscript-session|python3|pycon|python-console)$/i.test(token)) return "unsupported";
       return "other";
     }
     if (!lines.some(s => strip(s))) return "empty";
@@ -113,6 +113,13 @@
     return target;
   }
 
+  // A hint for the reader only. Selection still depends on the full label.
+  function transcriptHint(block) {
+    if (!block || !block.closed || !/^\s*>>> /.test(block.body)) return "";
+    if (/^(?:pycon|python-console)$/i.test(block.label)) return "display";
+    return block.mode === "python" ? "prompts" : "";
+  }
+
   function command(block) {
     if (!block || block.why !== "ready") return "";
     const line = block.mode === "console" ? block.promptLines?.[0] : block.line;
@@ -176,7 +183,7 @@
     if (block.matches > 1) return [current, "ambiguous"];
     return [current, block.line === block.oldLine ? "same" : "moved"];
   }
-  const api = { MAX_BYTES, MAX_LINES, check, scan, compare, command, inventory, bulkEdit, replaceVersion, outcome };
+  const api = { MAX_BYTES, MAX_LINES, check, scan, compare, command, inventory, transcriptHint, bulkEdit, replaceVersion, outcome };
   if (typeof module === "object" && module.exports) module.exports = api;
   else window.ReplayFences = api;
 })();
