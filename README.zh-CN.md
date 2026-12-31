@@ -51,7 +51,7 @@ gh skill install jsksjosk199-lang/readme-replay readme-replay@v0.12.0 --agent co
 
 **外部测试记录** · 测试者在 Ubuntu 24.04（WSL2）的 Codex CLI 中安装插件，复跑了 Bash Handbook 两个版本的同一段示例，输出均为预期的 `9`。[测试报告](https://github.com/jsksjosk199-lang/readme-replay/issues/1#issuecomment-7475410220) · [测试者在 Medium 上的分享（英文）](https://medium.com/@loga2480.g/exploring-readme-replay-through-interactive-testing-a8b5b8f0a87d)
 
-**通过 3 项，测对了吗？** [切换两份实测结果](https://jsksjosk199-lang.github.io/readme-replay/node-test-summary/?lang=zh&case=pilot)。两次都显示通过 3 项，其中一次漏掉了检查商品缺失的用例。[NEXUS 指南](https://github.com/zorsimovic/nexusagent-sdk/blob/9a571fc2a902c142bd3f97b3a5d5fd572dc39843/examples/stock-watch/PILOT.md#L19-L29)引用了这组对照，并介绍了他们自己的本地验证器。
+**通过 3 项，测对了吗？** [切换两份实测结果](https://jsksjosk199-lang.github.io/readme-replay/node-test-summary/?lang=zh&case=pilot)。两次都通过 3 项，[NEXUS 的验证器](https://github.com/zorsimovic/nexusagent-sdk/blob/9a571fc2a902c142bd3f97b3a5d5fd572dc39843/examples/stock-watch/PILOT.md#L19-L29)拦下了漏测的那一次。[维护者报告的 17 组本地验证](https://github.com/zorsimovic/nexusagent-sdk/pull/8)用到了提案中的命令、Replay 固定的命令摘要和测试汇总解析器。[托管对照](https://github.com/jsksjosk199-lang/readme-replay/actions/runs/52868858780)在本仓库运行，[SDK 工作流](https://github.com/zorsimovic/nexusagent-sdk/pull/2)仍是草稿。
 
 **真实项目对照** · 我们用 Readme Replay 复验了 [tulip 的 Python 示例](docs/python-examples.md#the-same-example-before-and-after-a-fix)。原版在 README 第 115 行找不到语料，补丁版用自带的合成数据成功输出了预测解释。
 
