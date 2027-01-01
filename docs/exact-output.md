@@ -6,6 +6,9 @@ An exact line check accepts only the intended status.
 
 [Try the comparison](https://jsksjosk199-lang.github.io/readme-replay/try/) · [中文](#中文) · [Review a command](../README.md#run-without-an-agent)
 
+**Preview only.** The v0.12.0 download keeps its existing substring behavior.
+Use the source on this branch for `--expect-line` and `demo --case exact`.
+
 ## Run the built-in example
 
 From a source checkout with Python 3.10+ and Git 2.31+:

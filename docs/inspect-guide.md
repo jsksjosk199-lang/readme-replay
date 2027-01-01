@@ -86,6 +86,20 @@ Expect exit 2 because the opening label is `sh [npm]`. This is a limitation of R
 The sample has one block and two prompts. Keep the highlighting on your site
 and check a separate copy if needed. See [how to review a transcript](python-prompts.md#why-is-a-pycon-block-skipped).
 
+## Continue from preview to a reviewed run
+
+The preview branch adds `--save-review replay-review.json` to the inspection
+command. The file contains the selected source. Pick a fresh filename and
+check the repository path, document and refs before using it. Inspect first.
+Open the saved file and read the exact commands, project and dependencies.
+Only run examples that you trust. In the run template, replace `EXPECTED_TEXT`
+or `N` with your actual check. A pasted line is never inserted into a command.
+
+For a `pycon` block that starts with a prompt, turn on transcript selection
+to keep its label. That mode needs the preview source or a locally built
+`readme-replay-preview.pyz`. The v0.12.0 CLI can check a separate `python`
+copy instead. [Compare the two paths](python-prompts.md).
+
 ## Offline copy
 
 Extract the browser kit and open `Readme-Replay.html`. It includes the preview and synthetic samples. The CLI is a separate download. From a source checkout, rebuild the ZIP with `python examples/build-inspector.py` or check the committed contents with `python examples/build-inspector.py --check`.

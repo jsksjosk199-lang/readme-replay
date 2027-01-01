@@ -55,6 +55,17 @@ h1,h2{font-size:5.2cqw;line-height:1.17;letter-spacing:-.035em;font-weight:750}
 .controls input{width:100%;accent-color:var(--blue)}
 .links{padding:0 .8rem .9rem;display:flex;gap:1rem;flex-wrap:wrap;font-size:.95rem}
 .links .primary{font-weight:700}
+#preview-ui>.links{align-items:center;gap:.5rem 1rem}
+#quick-compare{display:inline-flex;align-items:center;min-height:42px;background:var(--good);color:#10272b;padding:.45rem .84rem;border-radius:8px;text-decoration:none}
+.more-tools{margin:0 .8rem 1rem;color:var(--soft)}
+.more-tools summary{cursor:pointer;width:fit-content;font-size:.94rem}
+.more-tools .links{gap:.65rem 1.1rem;padding:.9rem 0 .2rem}
+#preview-ui :focus-visible{outline:3px solid var(--blue);outline-offset:.18rem}
+@media(max-width:500px){
+ #preview-ui>.links{display:grid;grid-template-columns:1fr auto;gap:.68rem .6rem}
+ #quick-compare{grid-column:1 / -1;justify-content:center}
+ .more-tools .links{display:grid}
+}
 .links .lang{margin-inline-start:auto}
 .case-notes{border-top:1px solid var(--line);padding:1.5rem .8rem 2rem;color:var(--soft);line-height:1.55;max-width:55rem}
 .case-notes h2{font-size:1.24rem;letter-spacing:normal;color:var(--text);margin-bottom:.65rem}
@@ -200,18 +211,24 @@ a{color:var(--blue)}
     <output id="clock">0.0 / 17 s</output>
   </div>
   <div class="links">
-    <a class="primary" id="inspect-link" href="inspect/" data-zh="打开我的 README，查看哪些示例能选中">Check my README locally</a>
-    <a id="try-link" href="#try-output" data-zh="试一试输出检查" hidden>Try output checks</a>
-    <a href="#translations" data-zh="对比中英文命令">Compare translated commands</a>
-    <a id="node-link" href="node-test-summary/" data-zh="核对 Node 测试通过数">Check Node test counts</a>
-    <a href="https://github.com/jsksjosk199-lang/readme-replay" data-zh="GitHub 仓库">View on GitHub</a>
-    <a href="#start-here" data-zh="试用自己的项目">Try your own project</a>
-    <a href="#case-results" data-zh="查看两次真实案例">View two real cases</a>
-    <a id="recording" href="readme-replay-demo-en.mp4" data-zh="MP4 短片">MP4 recording</a>
-    <a href="https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.12.0/readme-replay.pyz" data-zh="下载 v0.12.0 单文件包">Download v0.12.0 (.pyz)</a>
-    <a href="https://github.com/jsksjosk199-lang/readme-replay#try-it" data-zh="安装 Skill">Install the Skill</a>
+    <a class="primary" id="quick-compare" href="try/" data-zh="试试输出检查">Try the output preview</a>
+    <a id="inspect-link" href="inspect/?case=blank" data-zh="检查自己的 README">Check my README</a>
     <a class="lang" href="?lang=zh" hreflang="zh-CN">简体中文</a>
   </div>
+  <details class="more-tools">
+    <summary data-zh="更多练习、安装与演示录像">More checks, installation and recording</summary>
+    <div class="links">
+      <a id="try-link" href="#try-output" data-zh="试一试输出检查" hidden>Try output checks</a>
+      <a href="#translations" data-zh="对比中英文命令">Compare translated commands</a>
+      <a id="node-link" href="node-test-summary/" data-zh="核对 Node 测试通过数">Check Node test counts</a>
+      <a href="https://github.com/jsksjosk199-lang/readme-replay" data-zh="GitHub 仓库">View on GitHub</a>
+      <a href="#start-here" data-zh="试用自己的项目">Try your own project</a>
+      <a href="#case-results" data-zh="查看两次真实案例">View two real cases</a>
+      <a id="recording" href="readme-replay-demo-en.mp4" data-zh="MP4 短片">MP4 recording</a>
+      <a href="https://github.com/jsksjosk199-lang/readme-replay/releases/download/v0.12.0/readme-replay.pyz" data-zh="下载 v0.12.0 单文件包">Download v0.12.0 (.pyz)</a>
+      <a href="https://github.com/jsksjosk199-lang/readme-replay#try-it" data-zh="安装 Skill">Install the Skill</a>
+    </div>
+  </details>
 </div>
 <section id="try-output" aria-labelledby="try-heading" hidden>
   <h2 id="try-heading" data-zh="命令跑完了，两项结果都在吗？">Did the command print everything?</h2>
@@ -415,7 +432,8 @@ stashpad doctor --client</textarea>
     range.setAttribute("aria-label", "演示时间");
     document.getElementById("recording").href = "readme-replay-demo-zh.mp4";
     document.getElementById("node-link").href = "node-test-summary/?lang=zh";
-    document.getElementById("inspect-link").href = "inspect/?lang=zh";
+    document.getElementById("inspect-link").href = "inspect/?lang=zh&case=blank";
+    document.getElementById("quick-compare").href = "try/?lang=zh";
     const languageLink = document.querySelector(".lang");
     languageLink.href = "./";
     languageLink.hreflang = "en";

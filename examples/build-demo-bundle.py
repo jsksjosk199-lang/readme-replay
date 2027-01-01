@@ -19,11 +19,11 @@ from zipfile import ZipFile
 
 if len(sys.argv) == 1 or sys.argv[1] in ("-h", "--help"):
     print("Usage: python readme-replay.pyz demo | inspect [options] | run [options] | workflow [options] | audit [options] | locations [options]")
-    print("Try demo --case exact with Python 3.10+ and Git 2.31+. Use <command> --help for options.")
+    print("Try demo --case exact with Python 3.10+ and Git 2.31+. Use --version or <command> --help.")
     raise SystemExit(0)
 
 command = sys.argv[1]
-if command not in ("demo", "inspect", "run", "workflow", "audit", "locations"):
+if command not in ("demo", "inspect", "run", "workflow", "audit", "locations", "--version"):
     raise SystemExit("Choose demo, inspect, run, workflow, audit or locations.")
 runner = "skills/readme-replay/scripts/replay.py"
 audit = "skills/readme-replay/scripts/audit.py"

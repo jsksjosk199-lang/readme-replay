@@ -43,7 +43,13 @@
     return "ready";
   }
 
-  function scan(text) {
+  function startsSession(value) {
+    let offset = 0;
+    while (offset < value.length && space.test(value[offset])) offset++;
+    return value.startsWith(">>> ", offset);
+  }
+
+  function scan(text, transcripts = false) {
     const error = check(text);
     if (error) return { error, blocks: [] };
     const lines = text.replace(/^\uFEFF/, "").split("\n");
@@ -51,7 +57,9 @@
     let active = null;
     function finish(number, closed) {
       const { label, start, body } = active;
-      const mode = modes.get(label.toLowerCase()) || null;
+      const transcript = transcripts && /^(?:pycon|python-console)$/i.test(label)
+        && startsSession(body.join("\n"));
+      const mode = transcript ? "python-transcript" : modes.get(label.toLowerCase()) || null;
       const why = classify(label, mode, closed, body);
       const promptLines = [];
       if (mode === "console" && why === "ready") {
@@ -88,10 +96,10 @@
     return { blocks, error: "" };
   }
 
-  function compare(current, previous = null) {
-    const target = scan(current);
+  function compare(current, previous = null, transcripts = false) {
+    const target = scan(current, transcripts);
     if (target.error || previous === null) return target;
-    const base = scan(previous);
+    const base = scan(previous, transcripts);
     if (base.error) return { error: base.error, blocks: [], baseError: true };
     // Kept in memory so comparing individual steps needs no second scan.
     target.earlier = base.blocks;
@@ -115,7 +123,8 @@
 
   // A hint for the reader only. Selection still depends on the full label.
   function transcriptHint(block) {
-    if (!block || !block.closed || !/^\s*>>> /.test(block.body)) return "";
+    if (!block || !block.closed || !startsSession(block.body)) return "";
+    if (block.mode === "python-transcript") return "session";
     if (/^(?:pycon|python-console)$/i.test(block.label)) return "display";
     return block.mode === "python" ? "prompts" : "";
   }
@@ -125,9 +134,15 @@
     const line = block.mode === "console" ? block.promptLines?.[0] : block.line;
     if (!Number.isSafeInteger(line) || line < 1) return "";
     // Only controlled switches and a parsed positive line number enter the command.
-    return "python readme-replay.pyz inspect --repo . --line " + line +
+    const cli = block.mode === "python-transcript" ? "readme-replay-preview.pyz" : "readme-replay.pyz";
+    return "python " + cli + " inspect --repo . --line " + line +
+      (block.mode === "python-transcript" ? " --python-transcript" : "") +
       (block.mode === "python" ? " --python-example" : "") +
       (block.matches === 1 ? " --base HEAD~1" : "");
+  }
+  function reviewCommand(block) {
+    const inspect = command(block);
+    return inspect ? inspect + " --save-review replay-review.json" : "";
   }
   // Audit looks at the first, whitespace-separated token. Suggest only known
   // command names. Never put an argument or an unchecked program in a shell.
@@ -177,13 +192,14 @@
       const reasons = ["metadata", "unsupported", "empty", "open", "prompt", "continuation", "incomplete"];
       return [reasons.includes(block.why) ? block.why : "other", ""];
     }
-    const current = block.mode === "python" ? "python" : "ready";
+    const current = block.mode === "python-transcript" ? "transcript" :
+      block.mode === "python" ? "python" : "ready";
     if (block.matches === undefined) return [current, ""];
     if (block.matches === 0) return [current, "missing"];
     if (block.matches > 1) return [current, "ambiguous"];
     return [current, block.line === block.oldLine ? "same" : "moved"];
   }
-  const api = { MAX_BYTES, MAX_LINES, check, scan, compare, command, inventory, transcriptHint, bulkEdit, replaceVersion, outcome };
+  const api = { MAX_BYTES, MAX_LINES, check, scan, compare, command, reviewCommand, inventory, transcriptHint, bulkEdit, replaceVersion, outcome };
   if (typeof module === "object" && module.exports) module.exports = api;
   else window.ReplayFences = api;
 })();

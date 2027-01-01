@@ -1,6 +1,6 @@
 {
   "name": "readme-replay",
-  "version": "0.12.0",
+  "version": "0.13.0-preview.1",
   "description": "Replay README examples at pinned Git commits and share the results.",
   "skills": "./skills/",
   "interface": {

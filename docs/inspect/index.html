@@ -10,10 +10,10 @@
   <link rel="canonical" href="https://jsksjosk199-lang.github.io/readme-replay/inspect/">
   <title>Find README code blocks by line · Readme Replay</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2311262a'/%3E%3Cpath d='M9 10l6 6-6 6M17 22h7' fill='none' stroke='%2385ebbb' stroke-width='3'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=7">
-  <script defer src="fences.js?v=9"></script>
+  <link rel="stylesheet" href="style.css?v=8">
+  <script defer src="fences.js?v=10"></script>
   <script defer src="steps.js?v=1"></script>
-  <script defer src="view.js?v=10"></script>
+  <script defer src="view.js?v=12"></script>
 </head>
 <body>
   <header>
@@ -34,6 +34,7 @@
     <div id="app" hidden>
       <div class="presets">
         <span data-zh="试试示例">Examples</span>
+        <select id="sample-picker" aria-label="Choose an example"></select>
         <button type="button" data-example="labels" data-zh="被跳过的命令">Skipped command</button>
         <button type="button" data-example="inline" data-zh="行内命令">Inline command</button>
         <button type="button" data-example="group" data-zh="文档站代码组">Package tabs</button>
@@ -84,6 +85,10 @@ node --test
           <div id="explain" hidden>
             <div class="detail-title"><strong id="selected"></strong><span id="location"></span></div>
             <p id="reason"></p>
+            <label id="session-option" hidden>
+              <input type="checkbox" id="allow-session" autocomplete="off">
+              <span data-zh="用源码预览版检查交互记录，不改标签">Preview source mode for transcripts without relabeling</span>
+            </label>
             <p id="compare" hidden></p>
             <div class="mini-actions">
               <button id="fix" type="button" class="primary" data-zh="试试去掉 {1}">Try removing {1}</button>
@@ -112,7 +117,15 @@ node --test
               <code id="command" translate="no" lang="en"></code>
               <span id="copied" role="status"></span>
               <p id="assumes"></p>
-              <a href="https://github.com/jsksjosk199-lang/readme-replay/releases/tag/v0.12.0" data-zh="获取命令行工具 v0.12.0 ↗">Get the v0.12.0 CLI ↗</a>
+              <details id="next-review" hidden>
+                <summary data-zh="下一步：审阅和验证">Next step: review and verify</summary>
+                <p data-zh="检查文件包含完整代码，保留在本机。文件已存在时请换新文件名，并在两条命令中同步修改。确认提交、命令、依赖和影响后再运行。">The review contains source code. Keep it local. If the file exists, choose a new name in both commands. Check the commits, commands, dependencies and effects before running.</p>
+                <p id="check-advice"></p>
+                <code id="run-example" translate="no"></code>
+                <p data-zh="运行会访问本机文件和网络。只有在信任项目、依赖和示例时才继续。">Commands can access your files and network. Continue only with a trusted project, its dependencies and the example.</p>
+              </details>
+              <a id="preview-source" hidden href="https://github.com/jsksjosk199-lang/readme-replay/tree/71c24dd38a282facfeb5679249f4116133a48381" data-zh="预览版源码 ↗">Preview source ↗</a>
+              <a id="get-stable" href="https://github.com/jsksjosk199-lang/readme-replay/releases/tag/v0.12.0" data-zh="获取命令行工具 v0.12.0 ↗">Get the v0.12.0 CLI ↗</a>
             </div>
           </div>
         </section>
@@ -139,7 +152,7 @@ node --test
       </details>
       <details>
         <summary data-zh="这里的“可选中”是什么意思？">What does “selectable” mean?</summary>
-        <p data-zh="预览对应 Readme Replay v0.12.0 的按行选取规则，只识别缩进 0 至 3 个空格、以至少三个反引号或波浪线开始的围栏代码块。它不渲染文档，也不检查命令是否正确、安全或可运行。">This preview follows Readme Replay v0.12.0 line selection. It looks for fenced code blocks starting with at least three backticks or tildes after zero to three spaces. It does not render Markdown or determine whether a command is correct, safe or runnable.</p>
+        <p data-zh="默认采用 Readme Replay v0.12.0 的按行选取规则。另选交互记录时使用源码预览规则，只识别缩进 0 至 3 个空格、以至少三个反引号或波浪线开始的围栏代码块。它不渲染文档，也不检查命令是否正确、安全或可运行。">By default, this preview follows Readme Replay v0.12.0 line selection. It looks for fenced code blocks starting with at least three backticks or tildes after zero to three spaces. It does not render Markdown or determine whether a command is correct, safe or runnable.</p>
         <p data-zh="标签可用 bash、sh、shell、pwsh、powershell、console、shell-session，或单独启用 python、py。大小写不限。旧版比对只认相同的运行模式和代码正文。行号或标题相同不足以确认两段代码一致。">Supported labels are bash, sh, shell, pwsh, powershell, console and shell-session, plus opt-in python and py. Matching ignores label case. Earlier versions are matched by runner mode and block contents, regardless of heading or line number.</p>
         <p data-zh="粘贴内容会在浏览器中按换行分行。上限为每份 30,000 行。文件内容只保留在当前页面，离开前可以清空。请勿输入密钥。真正复跑会执行项目代码，仅适用于审核过的可信项目。">The browser normalizes pasted line breaks. Each input is limited to 30,000 lines. Content stays in this page. Use Clear all when finished. Leave out secrets. Actual replay executes code and requires a trusted, reviewed project.</p>
       </details>

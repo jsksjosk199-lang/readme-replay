@@ -95,8 +95,8 @@ def offline_html():
     page = page.replace('href="../', 'href="' + URL)
     if "</script" in (logic + view).lower() or "</style" in css.lower():
         raise ValueError("Unexpected closing tag in the offline source")
-    page = once(page, '<link rel="stylesheet" href="style.css?v=7">', '<style>' + css + '</style>')
-    for script in ("fences.js?v=9", "steps.js?v=1", "view.js?v=10"):
+    page = once(page, '<link rel="stylesheet" href="style.css?v=8">', '<style>' + css + '</style>')
+    for script in ("fences.js?v=10", "steps.js?v=1", "view.js?v=12"):
         page = once(page, f'<script defer src="{script}"></script>', "")
     page = re.sub(r'^[ \t]*<a id="offline" .*?</a>\n', '', page, count=1, flags=re.M)
     if 'id="offline"' in page or 'readme-replay-browser.zip' in page:

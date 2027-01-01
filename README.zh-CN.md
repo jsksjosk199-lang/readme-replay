@@ -1,25 +1,44 @@
 # Readme Replay
 
-**同一条 README 命令，在两个 Git 版本里都返回 0。它们真的输出了正确结果吗？**
+> **源码预览分支** · 新的整行检查和 Python 交互记录选项尚未正式发布。正式下载保持 v0.12.0。
 
-[**打开自己的 README，免安装检查**](https://jsksjosk199-lang.github.io/readme-replay/inspect/?lang=zh) · [试用命令行](#安装) · [接入 GitHub Actions](docs/github-actions.md) · [English](README.md)
+**在两个 Git 提交里复跑同一段 README 示例，检查程序到底输出了什么。**
 
-Stashpad 的中英文文档各有三条命令，第二步却做了不同的事。[查看修复前后，也可以对照自己的命令](https://jsksjosk199-lang.github.io/readme-replay/?lang=zh#translations)。拖入 Markdown 文件即可定位示例，全程不上传、不执行。[下载离线版和练习文件](https://jsksjosk199-lang.github.io/readme-replay/inspect/readme-replay-browser.zip)。
+[**免安装试一次 →**](https://jsksjosk199-lang.github.io/readme-replay/try/?lang=zh) · [检查自己的 README](https://jsksjosk199-lang.github.io/readme-replay/inspect/?lang=zh&case=blank) · [安装 v0.12.0](#安装) · [English](README.md)
 
-[![带高亮标记的 bash 代码块被跳过，普通 sh 代码块可选中。](docs/inspect/preview-zh.png)](https://jsksjosk199-lang.github.io/readme-replay/inspect/?lang=zh)
+文档要求输出 `ready`，程序却打印 `already`。退出码是 0，查找 `ready` 也能通过。点下面的示例，换成正确输出，看看两种检查有什么区别。
 
-示例中第一条能选中的命令在第 8 行。[试着去掉 {1}](https://jsksjosk199-lang.github.io/readme-replay/inspect/?lang=zh&case=labels)，第 4 行也会出现。还可以[查看旧版有两段相同代码时的结果](https://jsksjosk199-lang.github.io/readme-replay/inspect/?lang=zh&case=duplicates)。[查看选取规则](docs/inspect-guide.md#中文说明)
+[![already 包含 ready，所以包含检查通过。整行检查能发现多出的两个字母。](docs/try/preview-zh.png)](https://jsksjosk199-lang.github.io/readme-replay/try/?lang=zh)
+
+网页只在本机比较文字，不上传、不执行。**正式版 v0.12.0** 支持包含匹配。整行匹配可在网页和[源码预览](https://github.com/jsksjosk199-lang/readme-replay/blob/71c24dd38a282facfeb5679249f4116133a48381/docs/exact-output.md#中文)中试用。
+
+[整行检查](docs/exact-output.md#中文) · [保留 pycon 标签](docs/python-prompts.md#highlighted-example)
 
 ## 退出码相同，输出却错了
 
 [Bash Handbook 的真实改动](docs/field-test.md#a-one-character-documentation-fix)只多了一个 `$`。旧版 `echo now` 打印单词 `now`，修复后 `echo $now` 输出时间。两次退出码都是 0。要求结果中包含时间里的冒号，就能拦住旧版。
 
+| 你想核对什么 | 从哪里开始 |
+| --- | --- |
+| 能否选到文档里的命令 | [打开 Markdown](https://jsksjosk199-lang.github.io/readme-replay/inspect/?lang=zh&case=blank) 或[下载离线检查器](https://jsksjosk199-lang.github.io/readme-replay/inspect/readme-replay-browser.zip) |
+| 测试有没有空跑 | [看一份零测试报告](https://jsksjosk199-lang.github.io/readme-replay/node-test-summary/?lang=zh&case=empty) |
+| 中英文步骤是否一致 | [对照 Stashpad 修复前后的第 2 步](https://jsksjosk199-lang.github.io/readme-replay/?lang=zh#translations) |
+| 如何在发版前再查一次 | [受信分支的 GitHub Actions 检查](docs/github-actions.md) |
+
+<details>
+<summary>更多演示：高亮标记、重复示例与重试记录</summary>
+
+[![带高亮标记的 bash 代码块被跳过，普通 sh 代码块可选中。](docs/inspect/preview-zh.png)](https://jsksjosk199-lang.github.io/readme-replay/inspect/?lang=zh)
+
+示例中第一条能选中的命令在第 8 行。[试着去掉 {1}](https://jsksjosk199-lang.github.io/readme-replay/inspect/?lang=zh&case=labels)，第 4 行也会出现。还可以[查看旧版有两段相同代码时的结果](https://jsksjosk199-lang.github.io/readme-replay/inspect/?lang=zh&case=duplicates)。[查看选取规则](docs/inspect-guide.md#中文说明)
+
 [核对输出](https://jsksjosk199-lang.github.io/readme-replay/?lang=zh#try-output) · [区分不同重试](https://jsksjosk199-lang.github.io/readme-replay/?lang=zh&case=attempts#try-output) · [识别 Node 测试空跑](https://jsksjosk199-lang.github.io/readme-replay/node-test-summary/?lang=zh&case=empty) · [离线试跑](#单文件试跑)
+
+</details>
 
 [用一句话说说试用结果或卡住的地方](https://github.com/jsksjosk199-lang/readme-replay/issues/new?template=field-test.yml)。可以用虚构示例。如果帮你发现了问题，欢迎点个 Star，方便其他维护者找到它。
 
-命令行复跑会执行可信仓库中的示例，仍能访问本机文件和网络。请先审核命令、项目和依赖。
-项目采用 [MIT 许可](LICENSE)。
+命令行复跑会执行可信仓库中的示例，仍能访问本机文件和网络。请先审核命令、项目和依赖。 项目采用 [MIT 许可](LICENSE)。
 
 ## 安装
 

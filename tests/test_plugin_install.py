@@ -32,6 +32,13 @@ class PluginInstallTests(unittest.TestCase):
         for file in ["LICENSE", "scripts/replay.py", "scripts/audit.py"]:
             self.assertTrue((SKILL / file).is_file(), file)
 
+    def test_cli_advertises_the_installed_plugin_version(self):
+        version = read_json("plugin.json")["version"]
+        result = subprocess.check_output(
+            [sys.executable, "-I", "-B", str(SKILL / "scripts/replay.py"), "--version"],
+            text=True, timeout=15)
+        self.assertEqual(result.strip(), "Readme Replay " + version)
+
     def test_moved_example_checks_both_directions_from_a_copy(self):
         with tempfile.TemporaryDirectory() as temp:
             installed = Path(temp) / "plugin copy" / "skills" / SKILL.name

@@ -33,6 +33,9 @@ docs/python-prompts.md  2/2 accepted
 7dc0a8ceab5f  15/15 accepted. No examples executed.
 ```
 
+The preview branch also checks two transcript commands in the Python guide.
+It accepts 17 commands across the same three files.
+
 Change `--review` to `--review-file` on a test branch and commit that Markdown
 edit. The check exits 1 and prints the path and line without echoing arguments.
 Use `--ref` to select a different committed revision or repeat `--scan` to

@@ -5,6 +5,8 @@
   const input = $("input");
   const labels = [...document.querySelectorAll("[data-zh]")].map(el => [el,el.textContent]);
   const examples = [...document.querySelectorAll("[data-example]")];
+  const picker = $("sample-picker");
+  const optIn = $("allow-session");
   const params = new URLSearchParams(location.search);
   let zh = params.get("lang") === "zh";
   const t = (en,cn) => zh ? cn : en;
@@ -51,6 +53,10 @@
     $("other").href = t("../?case=runs#try-output","../?lang=zh&case=runs#try-output");
     $("language").textContent = t("简体中文","English");
     $("language").lang = t("zh-CN","en");
+    picker.setAttribute("aria-label",t("Choose an example","选择内置示例"));
+    picker.replaceChildren(new Option(t("Choose an example","选择内置示例"),""),
+      ...examples.map(btn => new Option(btn.textContent, btn.dataset.example)));
+    picker.value = sample;
   };
 
   function message(key) {
@@ -71,6 +77,7 @@
     input.setAttribute("aria-label",side ? t("Earlier Markdown","旧版 Markdown") : t("Current Markdown","当前 Markdown"));
     input.placeholder = side ? t("Paste an earlier version of this file…","粘贴该文件的旧版本…") : t("Paste your README here…","在这里粘贴 README…");
     examples.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.example === sample)));
+    picker.value = sample;
     gutter();
   }
   function changeSide(next) {
@@ -113,10 +120,13 @@
         : t("Both samples have the same three commands. Find where the order changed and try swapping two steps.",
             "两份示例各有三条相同的命令。找出顺序变化的位置，试试调换其中两步。");
     } else if (sample === "pycon") {
-      heading.textContent = fixed
+      heading.textContent = fixed || optIn.checked
         ? t("One block, two prompts.", "一个代码块，两条提示符。")
         : t("Why is Python skipped?", "为什么跳过了 Python 示例？");
-      lead.textContent = fixed
+      lead.textContent = optIn.checked && !fixed
+        ? t("The preview found both prompts with the original label. The browser did not run Python.",
+            "预览版用原标签选中了两条提示符。浏览器没有执行 Python。")
+        : fixed
         ? t("Only the label changed. The two prompts and their expected output stayed the same. Nothing ran.",
             "只换了标签。两条提示符和预期输出都保留了，网页未执行代码。")
         : t("Try a different label on this sample. The browser only checks selection.",
@@ -157,6 +167,9 @@
           "输出已单独放到第 9 行的 text 代码块里。两个终端代码块只剩第 5 行和第 13 行的命令。")
       : t("Line 5 prints line 6. Its output also starts with “$ ”, so Replay counts it as a third command. Try separating the output.",
           "第 5 行会打印出第 6 行。输出也以美元符号和空格开头，Replay 就多算了一条命令。试试把输出分开。");
+    if (sample === "pycon" && optIn.checked && !fixed) text = t(
+      "Source preview. Both prompts stay under the original pycon label. The v0.12.0 download needs a separate python copy.",
+      "源码预览保留原来的 pycon 标签。下载的 v0.12.0 需要另存 python 副本。");
     if (side) text = t("Editing the earlier version. Results describe the current file, matched against this one.", "正在编辑旧版本。结果仍列出当前版本的代码块，并与这里的内容比对。");
     if (!source[0] && source[1]) text = t(
       "Earlier version loaded. Open Current and add the other document to compare them.",
@@ -188,6 +201,7 @@
       "没有匹配到支持的语言。输出、配置和其他语言通常只用来展示，可以原样保留。"],
   };
   function badge(b) {
+    if (b.mode === "python-transcript" && b.why === "ready") return ["green",t("Transcript","交互记录")];
     if (b.why === "other") return ["neutral",t("Other","其他")];
     if (b.why !== "ready") return ["amber",t("Skipped","跳过")];
     return ["green", b.mode === "python" ? t("Python opt-in","Python 选项") : t("Selectable","可选中")];
@@ -212,6 +226,7 @@
       none: t("No fenced blocks found.", "未找到围栏代码块。"),
       ready: t("Replay can locate this block by line.", "选定的代码块可按行定位。"),
       python: t("The selected block needs the Python option.", "选定的代码块需启用 Python 选项。"),
+      transcript: t("The selected block requires a transcript review.", "选定的交互记录需要单独审阅。"),
     }[status] || t("Skipped", "已跳过") + " · " + t(...why[status].slice(0,2));
     const earlier = {
       missing: t("No earlier match.", "旧版未匹配。"),
@@ -220,7 +235,8 @@
       moved: t("The example moved.", "示例移动过。"),
     }[match];
     $("note").textContent = [
-      t("Readme Replay v0.12.0 browser preview. No commands ran.", "Readme Replay v0.12.0 浏览器预览，未执行命令。"),
+      optIn.checked ? t("Readme Replay source preview. No commands ran.", "Readme Replay 源码预览，未执行命令。") :
+        t("Readme Replay v0.12.0 browser preview. No commands ran.", "Readme Replay v0.12.0 浏览器预览，未执行命令。"),
       origin, resultText, earlier
     ].filter(Boolean).join(" ");
   }
@@ -323,7 +339,13 @@
     for (const row of seq) row.setAttribute("aria-pressed",String(Number(row.dataset.index)===chosen));
     $("copied").textContent = "";
     $("command").textContent = "";
+    $("next-review").open = false;
     $("explain").hidden = !b;
+    $("session-option").hidden = true;
+    $("next-review").hidden = true;
+    $("run-example").textContent = "";
+    $("preview-source").hidden = true;
+    $("get-stable").hidden = false;
     $("compare").textContent = "";
     promptIndex = 0;
     promptButton(b);
@@ -333,7 +355,7 @@
     $("location").textContent = "L" + b.start + "–" + b.end;
     const ready = b.why === "ready";
     if (ready) {
-      const shell = {bash:"Bash",pwsh:"PowerShell",console:"Console → Bash",python:"Python"}[b.mode];
+      const shell = {bash:"Bash",pwsh:"PowerShell",console:"Console → Bash",python:"Python","python-transcript":"Python"}[b.mode];
       const prompts = b.promptLines;
       const locations = prompts.slice(0,6).map(n=>"L"+n).join(zh?"、":", ")+(prompts.length>6?"…":"");
       $("selected").textContent = shell+" · "+(prompts.length
@@ -350,7 +372,12 @@
       $("reason").textContent = t(c,d);
     }
     const hint = engine.transcriptHint(b);
-    if (hint === "display") {
+    $("session-option").hidden = !optIn.checked && hint !== "display";
+    if (hint === "session") {
+      $("reason").textContent = t(
+        "Source preview only. Save and review both the prompts and their expected responses. Run with --min-doctests.",
+        "仅限源码预览版。请保存并核对提示符和预期响应，确认后用 --min-doctests 验证。");
+    } else if (hint === "display") {
       $("reason").textContent = t(
         "Keep this highlighting label in your guide. To inspect the prompts, use python or py on a separate copy. Save and review that copy before running it.",
         "原文可保留高亮标签。想检查提示符时，另存一份副本，标签写 python 或 py。运行前请先保存并审核检查记录。");
@@ -359,7 +386,8 @@
         "This looks like a Python session. Inspect with --python-example and --save-review. For trusted prompts, use --min-doctests N with the reviewed file. Count >>> lines, excluding ... continuations.",
         "这像是 Python 交互记录。先用 --python-example 和 --save-review 保存检查记录。确认内容可信后，用 --min-doctests N 检查。只数 >>> 提示符，... 续行不另计。");
     }
-    $("fix").hidden = !["labels","console","pycon"].includes(sample) || fixed || chosen !== 0;
+    $("fix").hidden = !["labels","console","pycon"].includes(sample) || fixed || chosen !== 0 ||
+      (sample === "pycon" && optIn.checked);
     $("fix").textContent = sample==="pycon" ? t("Try python on a copy","在副本中改用 python")
       : sample==="console" ? t("Separate output", "分开命令和输出") : t("Try removing {1}","试试去掉 {1}");
     $("old").hidden = b.matches !== 1;
@@ -387,10 +415,27 @@
         "仅列出已提交文件中的直接调用，不执行命令。若文件在别处，请替换 --scan 后的 README.md。核对清单中的行号，列入清单也不代表可以复跑。");
     }
     if (ready) {
-      $("command").textContent = engine.command(b);
-      $("assumes").textContent = t("For README.md committed at HEAD with the CLI in the repo root. ", "假设 README.md 已提交到 HEAD，且 CLI 位于仓库根目录。")+
+      $("command").textContent = engine.reviewCommand(b);
+      const preview = b.mode === "python-transcript";
+      const session = preview || hint === "prompts";
+      $("next-review").hidden = false;
+      $("preview-source").hidden = !preview;
+      $("get-stable").hidden = preview;
+      $("check-advice").textContent = session
+        ? t("Replace N with the minimum number of >>> prompts, counting imports. A ... continuation is part of the previous prompt.",
+            "请把 N 换成最低提示符数量，包括导入语句。以 ... 开头的续行属于上一条提示符。")
+        : t("Replace EXPECTED_TEXT with a stable piece of stdout. This example uses a substring check.",
+            "请把 EXPECTED_TEXT 换成稳定的输出片段。这里使用包含匹配。");
+      // Only controlled templates are shown. Never copy a pasted command or its arguments.
+      $("run-example").textContent = "python " + (preview ? "readme-replay-preview.pyz" : "readme-replay.pyz") +
+        " run --repo . --review replay-review.json " + (session ? "--min-doctests N" : '--expect "EXPECTED_TEXT"');
+      $("assumes").textContent = (preview
+        ? t("Use readme-replay-preview.pyz from the preview kit for a committed README.md. The v0.12.0 download lacks this mode. ",
+            "需要预览包中的 readme-replay-preview.pyz 和已提交的 README.md。正式版 v0.12.0 暂不支持此模式。")
+        : t("For README.md committed at HEAD with the CLI in the repo root. ", "假设 README.md 已提交到 HEAD，且 CLI 位于仓库根目录。"))+
         (b.matches===1 ? t("Assumes the earlier file is from HEAD~1.","这里假设旧版对应 HEAD~1。") : t("Checks only the current revision.","仅核对当前版本。"))+
-        t(" Adjust --doc or refs as needed. Inspect does not run the example.", "文件路径或版本不同时请调整 --doc 或引用。inspect 不执行示例。");
+        t(" Edit --doc or refs as needed. Inspect saves a new file and runs no examples.",
+          "需要时调整 --doc 或版本。inspect 只新建审阅记录，不执行示例。");
     }
     const cmd = $("command");
     const value = cmd.textContent;
@@ -462,7 +507,7 @@
     revision++;
     $("project").checked = false;
     $("step-ref").value = "";
-    result=engine.compare(source[0],source[1]||null);
+    result=engine.compare(source[0],source[1]||null,optIn.checked);
     message(result.error);
     chosen=Math.max(0,result.blocks.findIndex(b=>b.why!=="other"));
     limit=60;
@@ -473,12 +518,14 @@
     if (!sample && (source[0]||source[1]) &&
         !window.confirm(t("Replace both inputs with example text?","将两份输入都替换为示例？"))) return;
     pasteHistory=null;
+    optIn.checked=false;
     sample=name;fixed=false;
     [source[0],source[1]]=demo[name];
     practice[0]=true;practice[1]=!!source[1];
     changeSide(0);analyze();$("blocks").scrollTop=0;
   }
   function replace(value, wholeFile = false) {
+    if (!side && (!value || (wholeFile && value !== source[0]))) optIn.checked=false;
     const changed = engine.replaceVersion(source,practice,side,value,wholeFile);
     if (!changed && !sample && !$("project").checked) {
       revision++; // Discard any pending file read even if the input is identical.
@@ -555,6 +602,20 @@
     event.preventDefault();
     undoPaste();
   });
+  picker.addEventListener("change",()=>{
+    if (picker.value) useSample(picker.value);
+    picker.value=sample;
+  });
+  optIn.addEventListener("change",()=>{
+    const current=chosen;
+    analyze();
+    if (result.blocks[current]) {
+      chosen = current;
+      limit = Math.max(limit,current+1);
+      list();
+    }
+    showGuide();
+  });
   examples.forEach(btn=>btn.addEventListener("click",()=>useSample(btn.dataset.example)));
   function revealSteps() {
     if ($("step-check").hidden) return;
@@ -613,6 +674,7 @@
   $("reset").addEventListener("click",()=>{
     pasteHistory=null;
     practice.fill(false);
+    optIn.checked=false;
     sample="";fixed=false;source[0]=source[1]="";changeSide(0);analyze();input.focus();
   });
   $("clear").addEventListener("click",()=>{
@@ -623,7 +685,9 @@
     if (result.error || !result.blocks.length) return;
     const rows = [
       t("# Readme Replay selection checklist","# Readme Replay 选取清单"), "",
-      t("v0.12.0 line selection preview. No commands were run. Lines include the opening and closing fences.",
+      optIn.checked ? t("Source preview with transcripts. No commands ran. Lines include both fences.",
+        "交互记录源码预览，未执行命令。范围包含起止标记。") :
+        t("v0.12.0 line selection preview. No commands were run. Lines include the opening and closing fences.",
         "按 v0.12.0 的行号规则预览。没有执行命令。范围包含代码块的起止标记。"), "",
       t("| Lines | Mode | Selection | Earlier body line |", "| 行号 | 模式 | 选取结果 | 旧版正文行 |"),
       "| --- | --- | --- | --- |"

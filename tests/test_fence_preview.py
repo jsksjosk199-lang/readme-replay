@@ -172,6 +172,44 @@ class FencePreviewTests(unittest.TestCase):
                          "python readme-replay.pyz audit --repo . --scan README.md --command npm --inventory-only")
         self.assertFalse(any(r["inventory"] for r in rows[1:]))
 
+    def test_transcript_opt_in_preserves_existing_documents(self):
+        first = block("pycon", ">>> 6 * 7\n42")
+        script = block("python", ">>> 6 * 7\n42")
+        second = "Intro\n" + block("PYTHON-CONSOLE", ">>> 6 * 7\n42")
+        invalid = block("pycon", "print(42)")
+        samples = [[second, first], [second, script], [first, first + "\n" + first], [invalid, first]]
+        source = """
+            const f = require(process.argv[1]);
+            const pairs = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+            process.stdout.write(JSON.stringify(pairs.map(([now, old]) => {
+              const a = f.compare(now, old).blocks[0];
+              const b = f.compare(now, old, true).blocks[0];
+              return [f.reviewCommand(a), f.reviewCommand(b), f.outcome(b), b.matches, f.transcriptHint(b)];
+            })));
+        """
+        results = json.loads(subprocess.check_output(
+            ["node", "-e", source, str(JS)], input=json.dumps(samples).encode(), timeout=20))
+        self.assertEqual([row[0] for row in results], [""] * 4)
+        self.assertEqual(results[0][1],
+                         "python readme-replay-preview.pyz inspect --repo . --line 3 --python-transcript"
+                         " --base HEAD~1 --save-review replay-review.json")
+        self.assertEqual(results[0][2], ["transcript", "moved"])
+        self.assertEqual(results[1][2], ["transcript", "missing"])
+        self.assertEqual(results[2][2], ["transcript", "ambiguous"])
+        self.assertEqual(results[3][1], "")
+        self.assertNotIn("42", json.dumps(results))
+
+    def test_review_command_never_uses_document_arguments(self):
+        text = block("sh", "echo example_data")
+        source = """
+            const f = require(process.argv[1]);
+            const b = f.scan(require("node:fs").readFileSync(0, "utf8")).blocks[0];
+            process.stdout.write(f.reviewCommand(b));
+        """
+        value = subprocess.check_output(
+            ["node", "-e", source, str(JS)], input=text.encode(), timeout=20).decode()
+        self.assertEqual(value, "python readme-replay.pyz inspect --repo . --line 2 --save-review replay-review.json")
+
     def test_inventory_uses_known_programs_and_never_copies_arguments(self):
         cases = [("sh [pnpm]", "pnpm run private"), ("bash {1}", "$ node private.js"),
                  ("sh:line-numbers", "npm test"), ("bash {1}", "custom-tool private"),

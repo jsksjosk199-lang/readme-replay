@@ -20,6 +20,7 @@ from functools import cache
 from urllib.parse import quote
 
 
+VERSION = "0.13.0-preview.1"
 FENCE_MODES = {
     "bash": "bash", "sh": "bash", "shell": "bash",
     "powershell": "pwsh", "pwsh": "pwsh",
@@ -839,6 +840,7 @@ class StoreCheckOnce(argparse.Action):
 
 def parser_for_cli():
     parser = argparse.ArgumentParser(description=__doc__, epilog="Use locations --help for line numbers or audit --help for parser checks.")
+    parser.add_argument("--version", action="version", version=f"Readme Replay {VERSION}")
     parser.add_argument("action", choices=["inspect", "run", "workflow"])
     parser.add_argument("--repo", default=".", help="local Git checkout")
     parser.add_argument("--doc", help="repo-relative Markdown path (default: README.md)")

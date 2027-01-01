@@ -79,6 +79,39 @@ versions before running the saved review.
   [the script checks](python-examples.md). The workflow generator and
   GitHub Action currently accept shell examples only.
 
+## Inspect a highlighted transcript in the preview branch
+
+The [stable v0.12.0 CLI](https://github.com/jsksjosk199-lang/readme-replay/releases/tag/v0.12.0)
+uses `--python-example` on `python` and `py` blocks. The steps below are for
+the **preview source**. A `pycon` or `python-console` block needs its own
+selector. The command retains the original Markdown and saves a review
+before any prompt runs.
+
+### Highlighted example
+
+```pycon
+>>> q = "x=1&x=2&k="
+>>> q.split(
+...     "&"
+... )
+['x=1', 'x=2', 'k=']
+```
+
+From a preview checkout, use a new filename and inspect the recorded commit.
+After reviewing the transcript and trusting the checkout, check both prompts.
+
+```sh
+python skills/readme-replay/scripts/replay.py inspect --repo . --doc docs/python-prompts.md --heading "Highlighted example" --python-transcript --save-review console-session.json
+```
+
+```sh
+python skills/readme-replay/scripts/replay.py run --repo . --review console-session.json --min-doctests 2
+```
+
+Requiring three prompts catches the missing third attempt. Script output checks,
+direct execution without a saved review and generated workflows are unavailable
+in this mode. A `+SKIP` directive rejects the session.
+
 ## A real README
 
 In [banglachhanda #6](https://github.com/kishormorol/banglachhanda/issues/6),
@@ -95,6 +128,10 @@ and what the preview showed. Leave out personal
 data, access tokens, private filenames and internal code.
 
 ## 中文试跑
+
+**区分版本。** 下面的副本方法适用于正式版 v0.12.0。使用预览分支源码时，可以用上方
+[保留原标签的示例](#highlighted-example)。以 --python-transcript 选取 pycon 或 python-console，
+保存并审核后，再用 --min-doctests 2 验证。两行续行不会另计。预览命令不适用于正式版。
 
 [先试试两条 Python 提示符](https://jsksjosk199-lang.github.io/readme-replay/inspect/?lang=zh&case=pycon)。
 点“在副本中改用 python”，从无法选中变成可选中一个代码块。两行 `>>>` 是两条提示符，

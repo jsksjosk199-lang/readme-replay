@@ -1,33 +1,124 @@
 ---
 name: readme-replay
-description: Verify a README or docs quickstart by replaying a Bash, PowerShell, console, or Python code fence in clean local checkouts at pinned Git commits. Also inventory direct POSIX CLI invocations across committed Markdown and validate them with a maintainer-approved parser without running the examples. Use for broken install examples, README line links, outdated commands/flags, and release or PR evidence.
+description: Check whether a README or Markdown quickstart still works at one or two Git commits. Locate examples by line, audit documented CLI flags without running them, or replay a reviewed shell or Python example and verify its output. Use for documentation regressions, release checks and evidence for a pull request.
 license: MIT
 ---
 
 # Readme Replay
 
-Run one reviewed code fence against committed files. Use two revisions when the question concerns a fix or regression.
+Use the bundled [replay.py](scripts/replay.py) with Python 3.10+ and Git 2.31+.
+Replace `TOOL` below with the path to this copy of `scripts/replay.py`.
+Use `--repo` for the local project. A checkout can be read at a commit even
+when the working tree has edits. Uncommitted changes are outside the result.
 
-For several required stdout substrings, replace `--expect` with one `--expect-all '["ready","finished"]'` argument in `run` or a shell `workflow`. Use 2–32 distinct nonblank UTF-8 strings in a JSON array. Each commit runs once. Check `missing_expectation_indices` against the one-based order you supplied. For a single Node test summary, use `--min-node-passes 1` to require at least one pass and no failures or cancellations. Never repeat or combine output check flags. Use only public expectations in generated workflows.
+## Choose how much to do
 
-For a standalone `python` or `py` fence, inspect with `--python-example` and save a review. Read the entire example, project and dependencies before execution. Only run trusted code with permission. For a reviewed interactive session containing `>>>` prompts, use `run --review FILE --min-doctests N` with the expected minimum number of prompts, including imports. A skip directive rejects the block. For an ordinary Python script use `--expect` or, if a successful exit is sufficient, `--exit-only`. Python examples have no workflow generator. A saved review supplies the mode. Do not repeat selection options with `--review`.
+- **Find examples.** Use `locations --repo PROJECT --scan README.md --command CLI`.
+  This lists line numbers without printing arguments. Add `--require-each` if every
+  selected document must mention the command.
+- **Check options without executing documentation.** Use [the audit route](#audit-cli-arguments).
+- **Verify behavior.** Inspect one example, review what will execute, then run
+  it with a check that represents the user's intended outcome.
+- **Suggest CI.** Start with a passing, single-revision shell example. Use
+  [a trusted push workflow](#suggest-a-workflow) only if requested.
 
-Requires Git 2.31+ and Python 3.10+. Shell examples also need Bash or PowerShell 7.4+. On Windows, use Git Bash for Bash fences.
+## Select and review
 
-1. Identify the local repo, documentation path, target ref, and an observable success message. For a GitHub `/blob/` link with a line anchor, resolve the ref and repo-relative path against the local repo and pass its line with `--line`. If a range covers multiple fences, confirm which one to run. Given a heading, use its exact ATX text and the one-based fence ordinal. Choose the baseline from the user's reference or explain its provenance.
-2. Inspect before execution. Inspect prints the source, line span, commit ID, and digest for each revision. For `console` and `shell-session`, inspect lists the commands taken from lines beginning with `$ `. Those commands must be complete on one line. Confirm the selected commands, working directory, prerequisites, and effects. Execute trusted examples within the user's requested scope. Flag examples needing a secret, persistent service, privileged operation, or publication and explain what evidence is available locally.
-3. When selecting by line, a baseline is matched automatically when one fence has the same text and mode in the baseline document. For an edited or repeated example, identify the baseline fence and pass `--base-line`. Save the inspection with `--save-review`, then pass the reviewed file to `run --review` with the literal stdout substring. The runner checks the source lines, commands, and digests against the pinned commits before executing. Both checkouts start at the repo root with transient home and temp directories. The host filesystem and network remain available to the reviewed commands.
-4. Report the per-revision status, commit, source line or span, and whether the fence itself changed. Use `run --format markdown` for a table to paste into a PR. Add `--github-repo OWNER/REPO` if that GitHub repository contains the compared commits. Default JSON remains available for scripts. Limit conclusions to the selected fence and host. Make doc edits within the requested scope.
-
-5. If the user wants a recurring check in their own trusted GitHub.com project, first choose and review a **single-target** example and run it successfully with a public, stable expected stdout substring. With a current runner that supports `workflow`, ask which dedicated or protected branch is appropriate (or use the explicit branch the user already supplied), then generate YAML with `workflow --repo PROJECT --review replay-review.json --expect "EXPECTED_TEXT" --branch TRUSTED_BRANCH`. Show the proposed workflow and its limitations. It pins reviewed command content, not all future project code; execute only trusted project changes, with read-only permissions and no secrets. Do not add or publish a workflow unless authorized. If the document has no unique enclosing heading for a line selection, identify or add a stable heading within scope and inspect again. For a two-revision review use `run`, not the recurring workflow generator.
-
-6. If the request is to check command names or options across documentation without executing examples, choose `audit` instead of `run`. To locate lines without printing arguments, use `locations --repo PROJECT --scan DOCS_DIR --command CLI`. It also counts simple assignment prefixes and reports file paths. Add `--require-each` only when each selected document should mention the program. Report line matches separately from parser acceptance. Use `audit --repo PROJECT --scan README.md --scan DOCS_DIR --command CLI --inventory-only` for a committed inventory of direct invocations; do not label it a parser pass. For literal commands with a standalone trailing backslash followed by indented option lines, add `--join-options` only on unprompted POSIX examples. Report the full line range when `end_line` is present. For validation, use an explicitly trusted adapter (`--validator` with repeated `--validator-arg`) that calls the project's actual argument parser, or integrate the inventory into its native tests. Never execute documentation commands in this mode. Report the pinned commit, file/line, parser rejection or diagnostic, and whether dynamic tokens were replaced with explicit representative literals or pipeline tails omitted. Unsupported matched constructs and empty inventories must not be treated as success. Inspect the trusted parser and adapter; neither runs in a security sandbox. If CI integration is requested, ensure the check also runs on documentation-only PRs; don't modify other people's repositories or install workflow changes without authorization.
-
-Run the bundled [replay.py](scripts/replay.py) with the project repo as `--repo`. Replace the uppercase placeholders for the project. Omit `--base` for a single revision.
+1. Identify the local checkout, committed document, target and optional baseline.
+   Use the user's reference or explain how you chose the baseline. Resolve a
+   GitHub line link against that repository. If a range crosses several fences,
+   identify the intended example before proceeding.
+2. Use a line in the example, or replace `--line 60` with an exact heading
+   and a one-based block number such as `--heading "Quick start" --block 2`.
+   For a moved example, a unique identical baseline is matched automatically.
+   For edits or duplicates, review the old location and add `--base-line N`.
+3. Choose a new filename for `--save-review`. Omit `--base OLD_REF` for one
+   revision. The review contains source text. Keep private reviews local.
 
 ```text
-python PATH_TO_SKILL/scripts/replay.py inspect --repo PROJECT --base OLD_REF --ref NEW_REF --line 60 --save-review replay-review.json
-python PATH_TO_SKILL/scripts/replay.py run --repo PROJECT --review replay-review.json --expect "EXPECTED_TEXT"
+python TOOL inspect --repo PROJECT --doc README.md --line 60 --ref NEW_REF --base OLD_REF --save-review review.json
 ```
 
-Use Python's actual launcher on the host. Replace `60` with a line in the example. Set `--doc docs/start.md` for another document. To select by heading, use `--heading "Quick start" --block 2` in place of `--line`. The review file must be new and includes the snippet source. Use `--bash` to select Git Bash explicitly on Windows. Exit 0 means the target passed, 1 means the target failed its check, and 2 means the runner could not complete the replay. Read the JSON for the baseline status.
+Default selection covers Bash, PowerShell and console transcripts. Use Git Bash
+on Windows for Bash and console, or PowerShell 7.4+ for PowerShell. Inspect every
+`$ ` line in a console example, including lines that might actually be output.
+Use `--bash PATH` to select a specific Bash for local runs.
+
+For standalone `python` or `py` fences, add `--python-example` to inspection.
+For `pycon` or `python-console` sessions, add `--python-transcript` instead.
+Each selector counts its own fence types. Never change a highlighting label or
+reinterpret a transcript as a script just to make it selectable.
+
+Show the exact commands, source ranges and pinned commits. Check the project,
+dependencies, working directory, and effects. Respect any review pause the user
+requested. Only execute trusted examples with permission. A fresh checkout
+starts at the project root and still has access to the host and network.
+Stop before side effects outside scope such as publishing, installing a service
+or using credentials. Offer the inspection alone where appropriate.
+
+## Verify the requested outcome
+
+Use the saved file so Replay rechecks the preview against Git. Do not repeat
+inspection selectors, refs or digests with `--review`.
+
+```text
+python TOOL run --repo PROJECT --review review.json --expect-line "ready"
+```
+
+Choose **one** check. Never repeat or combine flags.
+
+| Promise | Check |
+| --- | --- |
+| Complete status or count on a line | `--expect-line "ready"`. Exact case and spaces. `already` fails. |
+| Stable text within a longer line | `--expect "TEXT"` |
+| Multiple distinct fragments, any order | `--expect-all '["ready","finished"]'`. Use 2–32 values. |
+| One complete Node 24 test summary | `--min-node-passes 1` or the actual minimum. No failures or cancellations. |
+| Python prompts and their expected responses | `--min-doctests N`. Required for `--python-transcript`. Count imports and `>>>` prompts, excluding `...` continuations. A skip directive rejects the block. |
+| An ordinary Python script where exit status alone suffices | `--exit-only` |
+
+A matching line can come from an earlier retry. Separate fragments can belong
+to different records. A count cannot identify which tests passed. If the
+promise concerns a particular record, package or test name, use a separately
+reviewed project-specific assertion and state which check proved what.
+
+Exit 0 means the **target** passed, 1 means it failed and 2 means Replay could
+not complete the check. Read both results. Report commits, source lines, whether
+the example changed and each status. For a complete line, `matched_stdout_line`
+is an output position, distinct from the Markdown source. For `--expect-all`,
+`missing_expectation_indices` starts at 1. Use `--format markdown` to prepare a
+PR table. Add `--github-repo OWNER/REPO` only if it contains both commits.
+Limit conclusions to the selected example and environment.
+
+## Audit CLI arguments
+
+```text
+python TOOL audit --repo PROJECT --scan README.md --scan DOCS_DIR --command CLI --inventory-only
+```
+
+Inventory is limited to direct invocations in supported POSIX shell fences.
+Use `--join-options` for literal indented continuation options in unprompted
+examples. Report the entire span if `end_line` is present. For parser verification,
+substitute an explicitly trusted `--validator` with repeated `--validator-arg`
+values. Inspect its source and the argument parser before using it. They execute
+on the host even though the documented commands are never run by this route.
+
+Report the commit, path, line, rejected arguments by position where possible,
+diagnostics, omitted pipeline tails and any explicit substitutions for dynamic
+tokens. An incomplete or empty inventory cannot prove success. Do not confuse
+finding a line with a parser accepting it.
+
+## Suggest a workflow
+
+Use a reviewed shell example at one revision and a stable public expectation.
+Use the trusted branch the user specified, or establish which branch is trusted
+before generating YAML. A line selection needs a unique enclosing heading.
+
+```text
+python TOOL workflow --repo PROJECT --review review.json --expect-line "ready" --branch TRUSTED_BRANCH
+```
+
+The proposal uses a pinned Action with read-only permissions. Future project
+code remains part of the trust decision. Keep secrets and untrusted pull
+requests out. Review the YAML before adoption and only publish workflow changes
+when authorized. For a separate parser-only CI check, ensure documentation-only
+changes are covered.
