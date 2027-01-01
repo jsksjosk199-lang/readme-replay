@@ -37,6 +37,7 @@ REPLAY_ACTION = "jsksjosk199-lang/readme-replay@111227bdb82e4e386d86abdf18fc03c7
 SETUP_NODE_ACTION = "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce"
 NODE_REPLAY_ACTION = "jsksjosk199-lang/readme-replay@7f14c41b935c367214a11dfcf3aeaae3a51633a9"
 ALL_REPLAY_ACTION = "jsksjosk199-lang/readme-replay@09bdf9a863784debd87510b4067bf8ef1bece609"
+EXACT_REPLAY_ACTION = "jsksjosk199-lang/readme-replay@f76524ddde608648fc975eff4c1a0419afb10cdb"
 BASH_WRAPPER = """
 snippet_path=$1
 failure_path=$2
@@ -790,7 +791,10 @@ def recurring_workflow(repo, args, target, doc):
         "        with:",
         '          python-version: "3.12"',
     ]
-    if args.expect_all:
+    if args.expect_line is not None:
+        action = EXACT_REPLAY_ACTION
+        check = "expect-line: " + workflow_scalar(args.expect_line, "expected line")
+    elif args.expect_all:
         action = ALL_REPLAY_ACTION
         # Validate decoded values too, including escaped GitHub expressions.
         for text in args.expect_all:
@@ -1045,8 +1049,8 @@ def main():
             parser.error("--min-doctests requires run and a positive count up to 999999999")
     if args.exit_only and args.action != "run":
         parser.error("--exit-only is for Python run")
-    if args.expect_line is not None and args.action != "run":
-        parser.error("--expect-line requires run")
+    if args.expect_line is not None and args.action == "inspect":
+        parser.error("--expect-line requires run or workflow")
     if args.python_transcript and args.action != "inspect":
         parser.error("inspect --python-transcript with --save-review, then run --review FILE --min-doctests N")
     if args.expect_all and args.action == "inspect":
@@ -1055,8 +1059,9 @@ def main():
         if args.action == "inspect" or not 1 <= args.min_node_passes <= 999_999_999:
             parser.error("--min-node-passes requires run or workflow and a positive count up to 999999999")
     if args.action == "workflow":
-        if not args.review or not (args.expect or args.expect_all or args.min_node_passes) or not args.branch:
-            parser.error("workflow requires --review, --branch and one of --expect, --expect-all or --min-node-passes")
+        if not args.review or not (args.expect or args.expect_line or args.expect_all or args.min_node_passes) or not args.branch:
+            parser.error("workflow requires --review, --branch and one of --expect, --expect-line, "
+                         "--expect-all or --min-node-passes")
         if args.timeout > 300:
             parser.error("workflow supports a per-fence timeout of at most 300 seconds")
         if args.bash is not None:

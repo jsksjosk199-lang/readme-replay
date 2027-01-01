@@ -181,6 +181,45 @@ class ContractTest(unittest.TestCase):
         self.assertEqual(target["failure_line"], 4)
         self.assertEqual(target["status"], "doctest_failed")
 
+    def test_generated_workflow_uses_the_pinned_exact_line_action(self):
+        self.commit(f"## Quick start\n{FENCE}sh\necho 'ready: yes'\n{FENCE}\n")
+        self.inspect("--line", "3")
+        flags = ("--review", self.review, "--branch", "main", "--expect-line")
+        doc = self.cli("workflow", *flags, "ready: yes").stdout
+        self.assertIn("jsksjosk199-lang/readme-replay@f76524ddde608648fc975eff4c1a0419afb10cdb", doc)
+        self.assertIn('expect-line: "ready: yes"', doc)
+        self.assertIn("contents: read", doc)
+        self.assertIn("persist-credentials: false", doc)
+        self.assertNotIn("pull_request", doc)
+        self.assertNotIn("setup-node", doc)
+        for bad in ("$" + "{{ github.sha }}", "first\nsecond", "  "):
+            self.assertFalse(self.cli("workflow", *flags, bad, code=2).stdout)
+
+    def test_shell_digest_cannot_reinterpret_a_saved_transcript(self):
+        self.commit("~~~pycon\n>>> 7\n7\n~~~\n")
+        view = self.inspect("--line", "2", "--python-transcript")
+        view["format"] = TOOLS["PYTHON_REVIEW_FORMAT"]
+        self.review.write_text(json.dumps(view), encoding="utf8")
+        failed = self.cli("run", "--review", self.review, "--min-doctests", 1, code=2)
+        self.assertFalse(failed.stdout)
+
+    def test_quick_demo_runs_in_a_temporary_repository(self):
+        import os
+        dummy = self.repo / "user-data"
+        dummy.write_text("untouched", encoding="utf8")
+        start = self.git("status", "--porcelain")
+        proc = subprocess.run(
+            [sys.executable, "-I", "-B", str(RUNNER.parents[3] / "examples" / "demo.py"), "--case", "exact"],
+            cwd=self.repo, capture_output=True, text=True, timeout=60,
+            env={**os.environ, "GIT_DIR": str(self.repo / ".git"), "GIT_WORK_TREE": str(self.repo)})
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("missing_expected_stdout", proc.stdout)
+        self.assertIn("pass", proc.stdout)
+        self.assertEqual(proc.stdout.count("exit 0"), 2)
+        self.assertEqual(self.git("status", "--porcelain"), start)
+        self.assertEqual(dummy.read_text(encoding="utf8"), "untouched")
+        self.assertFalse(self.git("branch", "--list"))
+
     def test_malformed_transcript_and_skip_rejected(self):
         self.commit(f"~~~pycon\nprint('example')\n~~~\n")
         self.cli("inspect", "--line", 2, "--python-transcript", code=2)

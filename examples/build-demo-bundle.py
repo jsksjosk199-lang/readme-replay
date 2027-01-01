@@ -19,14 +19,12 @@ from zipfile import ZipFile
 
 if len(sys.argv) == 1 or sys.argv[1] in ("-h", "--help"):
     print("Usage: python readme-replay.pyz demo | inspect [options] | run [options] | workflow [options] | audit [options] | locations [options]")
-    print("Use <command> --help for options. Older runner revisions may not support workflow, audit or locations.")
+    print("Try demo --case exact with Python 3.10+ and Git 2.31+. Use <command> --help for options.")
     raise SystemExit(0)
 
 command = sys.argv[1]
 if command not in ("demo", "inspect", "run", "workflow", "audit", "locations"):
     raise SystemExit("Choose demo, inspect, run, workflow, audit or locations.")
-if command == "demo" and len(sys.argv) != 2:
-    raise SystemExit("The demo takes no arguments.")
 runner = "skills/readme-replay/scripts/replay.py"
 audit = "skills/readme-replay/scripts/audit.py"
 with tempfile.TemporaryDirectory(prefix="readme-replay-bundle-") as directory:
@@ -41,7 +39,7 @@ with tempfile.TemporaryDirectory(prefix="readme-replay-bundle-") as directory:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(archive.read(name))
     entry = Path(directory, "examples/demo.py" if command == "demo" else runner)
-    args = [] if command == "demo" else sys.argv[1:]
+    args = sys.argv[2:] if command == "demo" else sys.argv[1:]
     result = subprocess.run([sys.executable, os.fspath(entry), *args], check=False)
 raise SystemExit(result.returncode)
 """

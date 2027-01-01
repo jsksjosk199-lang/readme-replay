@@ -29,6 +29,29 @@ jobs:
         run: python examples/build-demo-bundle.py HEAD readme-replay.pyz
       - name: Run the single-file demo
         run: python readme-replay.pyz demo
+      - name: Compare two successful exits in the single-file demo
+        run: python readme-replay.pyz demo --case exact
+      - name: Verify an exact status line
+        if: github.event_name == 'push'
+        id: line_ok
+        uses: ./
+        with:
+          ref: ${{ github.sha }}
+          digest: 1e5e9c27217b62058f2309df79d7f47bdfc225c5f617227f6b75c0f445c15aaf
+          doc: docs/exact-output.md
+          heading: A complete status line
+          expect-line: ready
+      - name: Reject a longer value with the same prefix
+        if: github.event_name == 'push'
+        id: line_miss
+        continue-on-error: true
+        uses: ./
+        with:
+          ref: ${{ github.sha }}
+          digest: 1e5e9c27217b62058f2309df79d7f47bdfc225c5f617227f6b75c0f445c15aaf
+          doc: docs/exact-output.md
+          heading: A complete status line
+          expect-line: count=3
       - name: Check bundled workflow generator help
         run: python readme-replay.pyz workflow --help
       - name: Check bundled parser-only audit
@@ -68,6 +91,9 @@ jobs:
         if: github.event_name == 'push'
         shell: bash
         env:
+          REPLAY_EXACT: ${{ steps.line_ok.outputs.report }}
+          REPLAY_MISS: ${{ steps.line_miss.outputs.report }}
+          REPLAY_MISS_OUTCOME: ${{ steps.line_miss.outcome }}
           REPLAY_CHECKED: ${{ steps.checked.outputs.report }}
           REPLAY_FAILED: ${{ steps.failed.outputs.report }}
           REPLAY_FAILED_OUTCOME: ${{ steps.failed.outcome }}
@@ -75,6 +101,13 @@ jobs:
           python - <<'PY'
           import json
           import os
+
+          exact = json.loads(os.environ["REPLAY_EXACT"])["runs"]["target"]
+          assert exact["status"] == "pass" and exact["matched_stdout_line"] == 2
+          assert os.environ["REPLAY_MISS_OUTCOME"] == "failure"
+          miss = json.loads(os.environ["REPLAY_MISS"])["runs"]["target"]
+          assert miss["exit_code"] == 0 and miss["status"] == "missing_expected_stdout"
+          assert miss["matched_stdout_line"] is None
 
           checked = json.loads(os.environ["REPLAY_CHECKED"])
           assert checked["same_fence"] is True
