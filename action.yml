@@ -14,6 +14,9 @@ inputs:
   expect:
     description: One literal public UTF-8 substring required in stdout. Use exactly one output check.
     required: false
+  expect-line:
+    description: One complete UTF-8 stdout line, matched exactly, including spaces.
+    required: false
   expect-all:
     description: JSON array of 2 to 32 distinct public strings required in the same stdout, in any order.
     required: false
@@ -67,6 +70,7 @@ runs:
         REPLAY_REF: ${{ inputs.ref }}
         REPLAY_DIGEST: ${{ inputs.digest }}
         REPLAY_EXPECT: ${{ inputs.expect }}
+        REPLAY_EXPECT_LINE: ${{ inputs.expect-line }}
         REPLAY_EXPECT_ALL: ${{ inputs.expect-all }}
         REPLAY_MIN_NODE_PASSES: ${{ inputs.min-node-passes }}
         REPLAY_BASE: ${{ inputs.base }}
@@ -89,6 +93,9 @@ runs:
         )
         if [[ -n "$REPLAY_EXPECT" ]]; then
           args+=("--expect=$REPLAY_EXPECT")
+        fi
+        if [[ -n "$REPLAY_EXPECT_LINE" ]]; then
+          args+=("--expect-line=$REPLAY_EXPECT_LINE")
         fi
         if [[ -n "$REPLAY_EXPECT_ALL" ]]; then
           args+=("--expect-all=$REPLAY_EXPECT_ALL")

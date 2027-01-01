@@ -26,6 +26,7 @@ FENCE_MODES = {
     "console": "console", "shell-session": "console",
 }
 PYTHON_FENCE_MODES = {"python": "python", "py": "python"}
+TRANSCRIPT_FENCE_MODES = {"pycon": "python-transcript", "python-console": "python-transcript"}
 HEADING = re.compile(r"^ {0,3}(#{1,6})[ \t]+(.+?)\s*$")
 FENCE = re.compile(r"^( {0,3})(`{3,}|~{3,})(.*)$")
 GITHUB_REPO = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*/[A-Za-z0-9_.-]+")
@@ -143,8 +144,9 @@ class ReplayError(Exception):
 REVIEW_FORMAT = "readme-replay/inspection-v1"
 LINE_REVIEW_FORMAT = "readme-replay/inspection-v2"
 PYTHON_REVIEW_FORMAT = "readme-replay/python-inspection-v1"
+TRANSCRIPT_REVIEW_FORMAT = "readme-replay/python-transcript-v1"
 REVIEW_OPTIONS = ("doc", "heading", "block", "line", "base_line", "ref", "base", "digest", "base_digest",
-                  "python_example")
+                  "python_example", "python_transcript")
 
 
 @dataclass(frozen=True)
@@ -172,6 +174,8 @@ class Snippet:
 
     @property
     def shell(self):
+        if self.mode == "python-transcript":
+            return "python"
         return "bash" if self.mode == "console" else self.mode
 
     @property
@@ -203,7 +207,7 @@ class Snippet:
             "lines": [self.first_line, self.last_line],
             "digest": self.digest,
         }
-        if self.mode in ("console", "python"):
+        if self.mode in ("console", "python", "python-transcript"):
             result["fence_mode"] = self.mode
         return result
 
@@ -229,8 +233,12 @@ def git(repo, *args, env=None):
     return result.stdout
 
 
-def scan_markdown(markdown, *, python_example=False):
-    modes = PYTHON_FENCE_MODES if python_example else FENCE_MODES
+def scan_markdown(markdown, *, python_example=False, python_transcript=False):
+    # Keep ordinal selection stable for existing script and shell reviews.
+    if python_transcript:
+        modes = TRANSCRIPT_FENCE_MODES
+    else:
+        modes = PYTHON_FENCE_MODES if python_example else FENCE_MODES
     open_fence = None
     for line_number, raw_line in enumerate(markdown.split("\n"), 1):
         line = raw_line.removesuffix("\r")
@@ -263,11 +271,11 @@ def scan_markdown(markdown, *, python_example=False):
         yield ShellFence(mode, opener + 1, line_number, "\n".join(body) + "\n", False)
 
 
-def select_fence(markdown, heading_name, block_number, *, python_example=False):
+def select_fence(markdown, heading_name, block_number, *, python_example=False, python_transcript=False):
     selected_level = None
     headings_found = 0
     blocks = []
-    for entry in scan_markdown(markdown, python_example=python_example):
+    for entry in scan_markdown(markdown, python_example=python_example, python_transcript=python_transcript):
         if isinstance(entry, Heading):
             if selected_level is not None and entry.level <= selected_level:
                 selected_level = None
@@ -279,7 +287,7 @@ def select_fence(markdown, heading_name, block_number, *, python_example=False):
 
     if headings_found != 1:
         raise ReplayError(f"Expected one ATX heading named {heading_name!r}, found {headings_found}.")
-    kind = "Python" if python_example else "shell"
+    kind = "Python transcript" if python_transcript else "Python" if python_example else "shell"
     if blocks and not blocks[-1].closed:
         raise ReplayError(f"The selected section contains an unclosed {kind} fence.")
     if block_number > len(blocks):
@@ -287,9 +295,9 @@ def select_fence(markdown, heading_name, block_number, *, python_example=False):
     return blocks[block_number - 1]
 
 
-def select_fence_at_line(markdown, line, *, python_example=False):
-    kind = "Python" if python_example else "shell"
-    for entry in scan_markdown(markdown, python_example=python_example):
+def select_fence_at_line(markdown, line, *, python_example=False, python_transcript=False):
+    kind = "Python transcript" if python_transcript else "Python" if python_example else "shell"
+    for entry in scan_markdown(markdown, python_example=python_example, python_transcript=python_transcript):
         if not isinstance(entry, ShellFence):
             continue
         last = entry.last_line + int(entry.closed)
@@ -297,12 +305,19 @@ def select_fence_at_line(markdown, line, *, python_example=False):
             if not entry.closed:
                 raise ReplayError(f"The {kind} fence at document line {line} is unclosed.")
             return entry
+    if not python_transcript:
+        for entry in scan_markdown(markdown, python_transcript=True):
+            if (isinstance(entry, ShellFence) and entry.closed
+                    and entry.first_line - 1 <= line <= entry.last_line + 1):
+                raise ReplayError(f"Python transcript at document line {line}. "
+                                  "Inspect with --python-transcript instead, then use --min-doctests.")
     raise ReplayError(f"No supported {kind} fence at document line {line}. Use a line inside the fenced example.")
 
 
 def find_matching_baseline(markdown, target):
     matches = [
-        entry for entry in scan_markdown(markdown, python_example=target.mode == "python")
+        entry for entry in scan_markdown(markdown, python_example=target.mode == "python",
+                                         python_transcript=target.mode == "python-transcript")
         if isinstance(entry, ShellFence) and entry.closed and (entry.mode, entry.body) == (target.mode, target.body)
     ]
     if len(matches) == 1:
@@ -313,7 +328,8 @@ def find_matching_baseline(markdown, target):
     raise ReplayError("No identical baseline fence. Pass --base-line for a changed example.")
 
 
-def load_snippet(repo, ref, doc, heading, block, *, line=None, same_as=None, python_example=False):
+def load_snippet(repo, ref, doc, heading, block, *, line=None, same_as=None, python_example=False,
+                 python_transcript=False):
     commit = git(repo, "rev-parse", "--verify", "--end-of-options", ref + "^{commit}").decode().strip()
     if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", commit):
         raise ReplayError("Git returned an unexpected commit ID.")
@@ -321,11 +337,15 @@ def load_snippet(repo, ref, doc, heading, block, *, line=None, same_as=None, pyt
     if same_as is not None:
         fence = find_matching_baseline(markdown, same_as)
     elif line is not None:
-        fence = select_fence_at_line(markdown, line, python_example=python_example)
+        fence = select_fence_at_line(markdown, line, python_example=python_example,
+                                     python_transcript=python_transcript)
     else:
-        fence = select_fence(markdown, heading, block, python_example=python_example)
+        fence = select_fence(markdown, heading, block, python_example=python_example,
+                             python_transcript=python_transcript)
     if not fence.body.strip():
         raise ReplayError("The selected fence is empty.")
+    if fence.mode == "python-transcript" and not fence.body.lstrip().startswith(">>> "):
+        raise ReplayError("A Python transcript must start with a '>>> ' prompt. Review the fence before running.")
     snippet = Snippet(commit, fence.mode, fence.first_line, fence.last_line, fence.body)
     if snippet.mode == "console":
         if not snippet.commands:
@@ -470,6 +490,38 @@ def parse_expect_all(value):
     raise argparse.ArgumentTypeError("expected a JSON array of 2 to 32 distinct, nonblank UTF-8 strings")
 
 
+def parse_expect_line(value):
+    """An exact record without its line terminator. Spaces remain significant."""
+    try:
+        if (value.strip() and not any(ch in value for ch in "\r\n\x00")
+                and len(value.encode("utf-8")) <= 16384):
+            return value
+    except UnicodeEncodeError:
+        pass
+    raise argparse.ArgumentTypeError("use one nonblank UTF-8 line up to 16 KiB, without CR, LF or NUL")
+
+
+def matching_line(stdout, expected):
+    """Return the first 1-based matching stdout line, using bounded memory."""
+    needle = expected.encode("utf-8")
+    number = 0
+    while chunk := stdout.readline(65536):
+        number += 1
+        if len(chunk) == 65536:
+            # A valid expectation is much shorter. Discard the entire record,
+            # including any short tail that could otherwise look like a match.
+            while not chunk.endswith(b"\n"):
+                chunk = stdout.readline(65536)
+                if not chunk:
+                    return None
+            continue
+        if chunk.endswith(b"\n"):
+            chunk = chunk[:-1].removesuffix(b"\r")
+        if chunk == needle:
+            return number
+    return None
+
+
 def missing_literals(stdout, literals):
     """Scan one output stream once. Positions in reports start at 1."""
     pending = {i: text.encode("utf-8") for i, text in enumerate(literals, 1)}
@@ -498,7 +550,8 @@ def doctest_summary(path):
     return {"attempted": attempted, "failed": failed, "skipped": skipped}
 
 
-def execute(repo, snippet, executable, expected, timeout, *, min_node_passes=None, min_doctests=None):
+def execute(repo, snippet, executable, expected, timeout, *, min_node_passes=None, min_doctests=None,
+            expect_line=None):
     with tempfile.TemporaryDirectory(prefix="readme-replay-") as directory:
         temp = Path(directory)
         home = temp / "home"
@@ -552,6 +605,9 @@ def execute(repo, snippet, executable, expected, timeout, *, min_node_passes=Non
                 counts = node_test_summary(stdout)
                 matched = (counts is not None and counts["pass"] >= min_node_passes
                            and counts["fail"] == 0 and counts["cancelled"] == 0)
+            elif expect_line is not None:
+                position = matching_line(stdout, expect_line)
+                matched = position is not None
             elif expected:
                 missing = missing_literals(stdout, expected)
                 matched = not missing
@@ -589,6 +645,8 @@ def execute(repo, snippet, executable, expected, timeout, *, min_node_passes=Non
             result["doctests"] = prompts
         elif min_node_passes is not None:
             result["node_tests"] = counts
+        elif expect_line is not None:
+            result["matched_stdout_line"] = position
         elif expected and len(expected) > 1:
             result["missing_expectation_indices"] = missing
         return result
@@ -616,7 +674,7 @@ def markdown_report(data, github_repo):
     if "same_fence" in data:
         lines.extend(["", "The code block is identical at both commits." if data["same_fence"]
                       else "The code block changed between commits."])
-    check_label = "Stdout matched"
+    check_label = "Exact stdout line" if data.get("check") == "expect-line" else "Stdout matched"
     if "min_doctests" in data:
         check_label = "Doctest prompts"
         lines.extend(["", f"**Python** At least {data['min_doctests']} prompts, all must pass."])
@@ -633,6 +691,8 @@ def markdown_report(data, github_repo):
         exit_code = result["exit_code"] if result["exit_code"] is not None else "n/a"
         checked = result["expected_stdout_matched"]
         matched = "Not checked" if checked is None else ("Yes" if checked else "No")
+        if result.get("matched_stdout_line") is not None:
+            matched += f" (line {result['matched_stdout_line']})"
         if "doctests" in result:
             prompts = result["doctests"]
             matched = "n/a" if prompts is None else (
@@ -781,8 +841,11 @@ def parser_for_cli():
     parser.add_argument("--heading", help="exact ATX heading text (default: Quick start)")
     parser.add_argument("--block", type=int, help="1-based supported fence under the heading (default: 1)")
     parser.add_argument("--line", type=int, help="1-based target document line inside or on a supported fence")
-    parser.add_argument("--python-example", action="store_true", default=None,
-                        help="opt in to standalone python/py fences instead of shell fences")
+    language = parser.add_mutually_exclusive_group()
+    language.add_argument("--python-example", action="store_true", default=None,
+                          help="opt in to standalone python/py fences instead of shell fences")
+    language.add_argument("--python-transcript", action="store_true", default=None,
+                          help="inspect pycon/python-console prompts only, for a reviewed --min-doctests run")
     parser.add_argument("--base-line", type=int, help="1-based baseline fence line if it changed or occurs more than once")
     parser.add_argument("--ref", help="target ref (default: HEAD)")
     parser.add_argument("--base", help="optional baseline ref")
@@ -790,6 +853,8 @@ def parser_for_cli():
     parser.add_argument("--base-digest", help="reviewed baseline fence digest from inspect")
     check = parser.add_mutually_exclusive_group()
     check.add_argument("--expect", action=StoreCheckOnce, help="literal UTF-8 stdout substring required at each ref")
+    check.add_argument("--expect-line", action=StoreCheckOnce, type=parse_expect_line, metavar="TEXT",
+                       help="require one complete UTF-8 stdout line (case and spaces matter)")
     check.add_argument("--expect-all", action=StoreCheckOnce, type=parse_expect_all, metavar="JSON",
                        help="require all 2 to 32 literal strings in a JSON array in the same stdout, in any order")
     check.add_argument("--min-node-passes", action=StoreCheckOnce, type=int, metavar="N",
@@ -826,7 +891,7 @@ def read_review(path, args):
     except (RecursionError, ValueError) as error:
         raise ReplayError("The inspection JSON exceeds supported nesting or number limits.") from error
     if not isinstance(review, dict) or review.get("format") not in (
-        REVIEW_FORMAT, LINE_REVIEW_FORMAT, PYTHON_REVIEW_FORMAT,
+        REVIEW_FORMAT, LINE_REVIEW_FORMAT, PYTHON_REVIEW_FORMAT, TRANSCRIPT_REVIEW_FORMAT,
     ):
         raise ReplayError("Expected a saved inspection. Generate one with inspect --save-review.")
     args.doc = review.get("document")
@@ -837,7 +902,8 @@ def read_review(path, args):
     if not isinstance(runs, dict) or set(runs) not in ({"target"}, {"base", "target"}):
         raise ReplayError("The saved inspection must include a target and may include a baseline.")
     args.python_example = review["format"] == PYTHON_REVIEW_FORMAT
-    if review["format"] == LINE_REVIEW_FORMAT or (args.python_example and "line" in review):
+    args.python_transcript = review["format"] == TRANSCRIPT_REVIEW_FORMAT
+    if review["format"] == LINE_REVIEW_FORMAT or ((args.python_example or args.python_transcript) and "line" in review):
         args.line = review.get("line")
         args.base_line = review.get("base_line")
         if type(args.line) is not int or ("base" in runs and type(args.base_line) is not int):
@@ -979,6 +1045,10 @@ def main():
             parser.error("--min-doctests requires run and a positive count up to 999999999")
     if args.exit_only and args.action != "run":
         parser.error("--exit-only is for Python run")
+    if args.expect_line is not None and args.action != "run":
+        parser.error("--expect-line requires run")
+    if args.python_transcript and args.action != "inspect":
+        parser.error("inspect --python-transcript with --save-review, then run --review FILE --min-doctests N")
     if args.expect_all and args.action == "inspect":
         parser.error("--expect-all requires run or workflow")
     if args.min_node_passes is not None:
@@ -1003,13 +1073,16 @@ def main():
             parser.error("--github-repo requires a GitHub OWNER/REPO")
     try:
         reviewed = read_review(args.review, args) if args.review else None
-        if args.min_doctests is not None and not args.python_example:
+        if args.python_transcript and args.action != "inspect":
+            if args.action != "run" or not reviewed or args.min_doctests is None:
+                parser.error("Python transcripts require run --review FILE --min-doctests N")
+        if args.min_doctests is not None and not (args.python_example or args.python_transcript):
             parser.error("--min-doctests is only supported for a reviewed Python example")
         if args.exit_only and not args.python_example:
             parser.error("--exit-only is only supported for a reviewed Python example")
         if args.python_example and args.min_node_passes is not None:
             parser.error("--min-node-passes is for shell examples")
-        if args.python_example and args.bash is not None:
+        if (args.python_example or args.python_transcript) and args.bash is not None:
             parser.error("--bash does not apply to Python examples")
         if args.python_example and args.action == "workflow":
             parser.error("workflow currently supports shell examples only; use the Python source-runner setup")
@@ -1026,7 +1099,8 @@ def main():
         if any(value is not None and value < 1 for value in (args.block, args.line, args.base_line, args.timeout)):
             parser.error("--block, --line, --base-line and --timeout must be positive")
         if args.action in ("run", "workflow"):
-            has_check = args.expect or args.expect_all or args.exit_only or args.min_node_passes or args.min_doctests
+            has_check = (args.expect or args.expect_line or args.expect_all or args.exit_only
+                         or args.min_node_passes or args.min_doctests)
             if not args.digest or not has_check or bool(args.base) != bool(args.base_digest):
                 parser.error("provide one output check and either --review or pinned commits with digests")
             pinned = [args.ref] + ([args.base] if args.base else [])
@@ -1036,12 +1110,13 @@ def main():
         source = Path(args.repo).resolve()
         repo = Path(os.fsdecode(git(source, "rev-parse", "--path-format=absolute", "--show-toplevel").rstrip(b"\r\n")))
         target = load_snippet(repo, args.ref, path.as_posix(), args.heading, args.block, line=args.line,
-                              python_example=args.python_example)
+                              python_example=args.python_example, python_transcript=args.python_transcript)
         snippets = {"target": target}
         if args.base:
             same_as = target if args.line is not None and args.base_line is None else None
             baseline = load_snippet(repo, args.base, path.as_posix(), args.heading, args.block,
-                                    line=args.base_line, same_as=same_as, python_example=args.python_example)
+                                    line=args.base_line, same_as=same_as, python_example=args.python_example,
+                                    python_transcript=args.python_transcript)
             snippets = {"base": baseline, **snippets}
         data = {"document": path.as_posix()}
         if args.line is None:
@@ -1066,9 +1141,12 @@ def main():
             print(recurring_workflow(repo, args, target, path.as_posix()), end="")
             return 0
         if args.action == "inspect":
-            data["format"] = PYTHON_REVIEW_FORMAT if args.python_example else (
-                REVIEW_FORMAT if args.line is None else LINE_REVIEW_FORMAT
-            )
+            if args.python_transcript:
+                data["format"] = TRANSCRIPT_REVIEW_FORMAT
+            elif args.python_example:
+                data["format"] = PYTHON_REVIEW_FORMAT
+            else:
+                data["format"] = REVIEW_FORMAT if args.line is None else LINE_REVIEW_FORMAT
             data["runs"] = {role: snippet.inspection() for role, snippet in snippets.items()}
             if args.save_review:
                 with args.save_review.open("x", encoding="utf-8", newline="\n") as output:
@@ -1089,6 +1167,9 @@ def main():
             elif args.min_node_passes is not None:
                 data["check"] = "node-tests"
                 data["min_node_passes"] = args.min_node_passes
+            elif args.expect_line is not None:
+                data["check"] = "expect-line"
+                data["expected_stdout_sha256"] = hashlib.sha256(args.expect_line.encode()).hexdigest()
             elif args.expect_all:
                 data["check"] = "expect-all"
                 data["expected_stdout_sha256s"] = [hashlib.sha256(text.encode()).hexdigest() for text in expected]
@@ -1096,7 +1177,8 @@ def main():
                 data["expected_stdout_sha256"] = hashlib.sha256(args.expect.encode()).hexdigest()
             data["runs"] = {
                 role: execute(repo, snippet, executables[snippet.shell], expected, args.timeout,
-                              min_node_passes=args.min_node_passes, min_doctests=args.min_doctests)
+                              min_node_passes=args.min_node_passes, min_doctests=args.min_doctests,
+                              expect_line=args.expect_line)
                 for role, snippet in snippets.items()
             }
             code = 0 if data["runs"]["target"]["status"] == "pass" else 1
