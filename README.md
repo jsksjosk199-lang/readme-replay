@@ -1,21 +1,36 @@
 # Readme Replay
 
-**Test a README command at two Git commits. Check what it prints, even when both runs exit 0.**
+**Run a README example at two Git commits and check what it prints.**
 
-[**Open your README in the browser**](https://jsksjosk199-lang.github.io/readme-replay/inspect/) · [Try the CLI](#try-it) · [GitHub Actions](docs/github-actions.md) · [简体中文](README.zh-CN.md)
+[**Try it in your browser →**](https://jsksjosk199-lang.github.io/readme-replay/try/) · [Check your README](https://jsksjosk199-lang.github.io/readme-replay/inspect/?case=blank) · [Install v0.12.0](#try-it) · [简体中文](README.zh-CN.md)
 
-Both Stashpad guides had three commands. Step 2 did different things. [Compare the translation fix or try your own commands](https://jsksjosk199-lang.github.io/readme-replay/#translations).
-Drop a Markdown file in the inspector to find selectable examples. Nothing runs or uploads. [Download the offline browser kit](https://jsksjosk199-lang.github.io/readme-replay/inspect/readme-replay-browser.zip).
+The guide promises `ready`. The command prints `already` and exits 0. Even a search for `ready` passes. Change the sample output below and compare the checks.
 
-[![A shell example with a highlighting marker is skipped. A plain sh example is selectable.](docs/inspect/preview-en.png)](https://jsksjosk199-lang.github.io/readme-replay/inspect/)
+[![The output already contains ready. Only the full-line check catches the extra letters.](docs/try/preview-en.png)](https://jsksjosk199-lang.github.io/readme-replay/try/)
 
-In this sample, the first selectable command is on line 8. [Try removing `{1}`](https://jsksjosk199-lang.github.io/readme-replay/inspect/?case=labels) to include line 4, or [see why two old matches need review](https://jsksjosk199-lang.github.io/readme-replay/inspect/?case=duplicates). [Selection rules](docs/inspect-guide.md)
+The browser compares text locally without running commands or uploading files. **Stable v0.12.0** supports substring checks. Whole-line matching is available in the browser and the [source preview](https://github.com/jsksjosk199-lang/readme-replay/blob/71c24dd38a282facfeb5679249f4116133a48381/docs/exact-output.md).
 
 ## What an exit code missed
 
 In [Bash Handbook](docs/field-test.md#a-one-character-documentation-fix), `echo now` printed the word `now`. Changing it to `echo $now` printed the time. Both exited 0. Checking for a colon in the output caught the old version.
 
+| What do you want to check? | Start here |
+| --- | --- |
+| Can Replay find my command? | [Open Markdown](https://jsksjosk199-lang.github.io/readme-replay/inspect/?case=blank) or [get the offline inspector](https://jsksjosk199-lang.github.io/readme-replay/inspect/readme-replay-browser.zip) |
+| Did any Node tests actually run? | [Try a zero-test report](https://jsksjosk199-lang.github.io/readme-replay/node-test-summary/?case=empty) |
+| Do the translated steps agree? | [Compare Stashpad’s second step before and after the fix](https://jsksjosk199-lang.github.io/readme-replay/#translations) |
+| How can I repeat this before a release? | [Review a trusted-branch GitHub Actions check](docs/github-actions.md) |
+
+<details>
+<summary>More examples with highlighted lines, duplicate blocks and retries</summary>
+
+[![A shell example with a highlighting marker is skipped. A plain sh example is selectable.](docs/inspect/preview-en.png)](https://jsksjosk199-lang.github.io/readme-replay/inspect/)
+
+In this sample, the first selectable command is on line 8. [Try removing `{1}`](https://jsksjosk199-lang.github.io/readme-replay/inspect/?case=labels) to include line 4, or [see why two old matches need review](https://jsksjosk199-lang.github.io/readme-replay/inspect/?case=duplicates). [Selection rules](docs/inspect-guide.md)
+
 [Check output locally](https://jsksjosk199-lang.github.io/readme-replay/#try-output) · [Compare retries](https://jsksjosk199-lang.github.io/readme-replay/?case=attempts#try-output) · [Spot an empty Node test run](https://jsksjosk199-lang.github.io/readme-replay/node-test-summary/?case=empty) · [Offline demo](#single-file-demo)
+
+</details>
 
 [Share a result or a blocker](https://github.com/jsksjosk199-lang/readme-replay/issues/new?template=field-test.yml). An invented example is enough. If this helped you catch a mistake, a star helps other maintainers find it.
 
