@@ -93,9 +93,9 @@ class OutputPreviewTests(unittest.TestCase):
         script = "process.stdout.write(JSON.stringify(require(process.argv[1]).linkCases))"
         samples = json.loads(subprocess.check_output(
             ["node", "-e", script, str(PREVIEW)], timeout=15))
-        self.assertEqual([s["key"] for s in samples], ["original", "restored", "broken", "both"])
+        self.assertEqual([s["key"] for s in samples], ["original", "restored", "broken", "both", "filename"])
         reports = self.preview([(s["stdout"], s["required"]) for s in samples])
-        self.assertEqual([r["missing"] for r in reports], [[], [2], [1], [1, 2]])
+        self.assertEqual([r["missing"] for r in reports], [[], [2], [1], [1, 2], []])
         for sample, result in zip(samples, reports, strict=True):
             parts = RUNNER["parse_expect_all"](result["json"])
             self.assertEqual(parts, ["New problems: 0.", "Possible retargets: 1."])
@@ -106,6 +106,26 @@ class OutputPreviewTests(unittest.TestCase):
             samples[3]["stdout"],
             "New problems: 1. No longer reported: 0. Possible retargets: 0.",
         )
+        self.assertIn("missing docs/New problems: 0.md", samples[-1]["stdout"])
+        self.assertEqual(samples[-1]["stdout"].splitlines()[-1], samples[2]["stdout"])
+        final = self.preview([(s["stdout"], s["required"], True) for s in samples])
+        self.assertEqual([r["missing"] for r in final], [[], [2], [1], [1, 2], [1]])
+
+    def test_last_line_retains_a_blank_final_record_and_full_input_limit(self):
+        cases = [
+            ("a b\nnone", [1, 2]),
+            ("a\nb\n", [1]),
+            ("a b\r\n", []),
+            ("a b\n\n", [1, 2]),
+            ("a b\r\n\r\n", [1, 2]),
+            ("", [1, 2]),
+            ("b only", [1]),
+            ("b a", []),
+        ]
+        result = self.preview([(text, "a\nb", True) for text, _ in cases])
+        self.assertEqual([x["missing"] for x in result], [miss for _, miss in cases])
+        self.assertEqual(self.preview([("x" * 262144 + "\na b", "a\nb", True)]),
+                         [{"error": "sample"}])
 
 
 if __name__ == "__main__":

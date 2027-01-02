@@ -17,7 +17,7 @@
 | 你想核对什么 | 从哪里开始 |
 | --- | --- |
 | 能否选到文档里的命令 | [打开 Markdown](https://jsksjosk199-lang.github.io/readme-replay/inspect/?lang=zh&case=blank) 或[下载离线检查器](https://jsksjosk199-lang.github.io/readme-replay/inspect/readme-replay-browser.zip) |
-| 同样退出 0，怎么判断结果 | [试试同时出错的两项检查](https://jsksjosk199-lang.github.io/readme-replay/?lang=zh&case=links&report=both#try-output) |
+| 文件名会让检查误判吗 | [比较整段输出与最后一行](https://jsksjosk199-lang.github.io/readme-replay/?lang=zh&case=links&report=filename#try-output) |
 | 测试有没有空跑 | [看一份零测试报告](https://jsksjosk199-lang.github.io/readme-replay/node-test-summary/?lang=zh&case=empty) |
 | 中英文步骤是否一致 | [对照 Stashpad 修复前后的第 2 步](https://jsksjosk199-lang.github.io/readme-replay/?lang=zh#translations) |
 | 如何在发版前再查一次 | [受信分支的 GitHub Actions 检查](docs/github-actions.md) |
@@ -147,7 +147,7 @@ v0.12.0 下载文件的 SHA-256 为 `e72a7428473416cb1bbb1a57e2d17323645cdae6474
 
 **一次运行想查两段输出？** 用 `--expect-all '["ready","total=3"]'` 替换原来的 `--expect`。如果命令只打印了 `ready`，即便退出码为 0，报告也会指出缺少第 2 项。两段文字出现的先后顺序不限。[命令行和 GitHub Actions 示例](docs/github-actions.md#check-several-literals-in-one-run)
 
-[切换四份链接报告](https://jsksjosk199-lang.github.io/readme-replay/?lang=zh&case=links#try-output)。四次都退出 0，只有一份同时满足两项预期。选择[还原指南并保留断链](https://jsksjosk199-lang.github.io/readme-replay/?lang=zh&case=links&report=both#try-output)，看两项为什么都失败。[查看 Starter 的四组测试](https://github.com/DioExodus99/codex-oss-starter/blob/e68bce716c635698994bc65468dae89a8faa60ce/test_bundle.py#L171-L199)。
+[试试五份链接报告](https://jsksjosk199-lang.github.io/readme-replay/?lang=zh&case=links&report=filename#try-output)。五次命令都正常退出。第五份报告里，缺失的文件名包含 `New problems: 0.`，实际新增了 1 个问题。选择**只看末行**就能发现误判。[在 v0.12.0 中筛选末行](docs/final-summary.md)。
 
 每次只选一种检查方式。重复传入 `--expect`、`--expect-all` 或 `--min-node-passes`，工具会在运行命令或生成 YAML 前报错，退出码为 2。
 

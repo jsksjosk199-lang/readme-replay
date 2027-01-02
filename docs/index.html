@@ -106,7 +106,19 @@ a{color:var(--blue)}
 #try-output[data-example="links"] #check-links{border-color:var(--blue)}
 #link-demo{margin-top:1rem;padding:.9rem 1rem;background:var(--panel);border:1px solid var(--line);border-radius:9px}
 #link-demo .try-presets{margin:0 0 .6rem}
-#link-demo button[aria-pressed="true"]{background:var(--blue);color:var(--bg);border-color:var(--blue)}
+#try-output[data-example="links"]:has([data-link-case="filename"][aria-pressed="true"]) #check-stdout{
+  height:calc(12lh + 2rem)
+}
+@supports (field-sizing:content){
+  #try-output[data-example="links"]:has([data-link-case="filename"][aria-pressed="true"]) #check-stdout{
+    field-sizing:content;height:auto;min-height:7.6rem
+  }
+}
+#check-scope{margin:.8rem 0}
+#check-scope .try-presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;margin:.5rem 0}
+#check-scope button{font-size:.94rem;padding:.5rem .3rem;overflow-wrap:anywhere}
+#check-scope button span{display:block;font-variant-numeric:tabular-nums;font-size:1.08rem}
+#link-demo button[aria-pressed="true"],#check-scope button[aria-pressed="true"]{background:var(--blue);color:var(--bg);border-color:var(--blue)}
 #link-verdict{color:var(--text);font-weight:600;margin:.4rem 0}
 #try-output[data-example="links"] #check-stdout{min-height:7.7rem}
 #attempt-demo{padding:1rem;border:1px solid var(--line);border-radius:9px;background:var(--panel)}
@@ -120,6 +132,7 @@ a{color:var(--blue)}
   #try-output #check-links{grid-column:1/-1}
   #link-demo{padding:.72rem}
   #link-demo #link-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
+  #link-options [data-link-case="filename"]{grid-column:1/-1}
   #link-demo #link-options button{padding:.4rem .2rem;font-size:.87rem;overflow-wrap:anywhere}
   #try-output[data-example="attempts"] .try-inputs{margin-top:.8rem;gap:.55rem}
   #try-output[data-example="attempts"] textarea:not([readonly]){height:5.4rem;padding:.55rem;font-size:.88rem}
@@ -247,11 +260,20 @@ a{color:var(--blue)}
       <button type="button" data-link-case="restored" data-zh="还原指南">Restore guide</button>
       <button type="button" data-link-case="broken" data-zh="新增断链">Add broken link</button>
       <button type="button" data-link-case="both" data-zh="还原指南并保留断链">Restore guide + keep broken link</button>
+      <button type="button" data-link-case="filename" data-zh="文件名里写了 0">A filename says “0”</button>
     </div>
     <p id="link-verdict" aria-live="polite"></p>
     <a class="hint" href="https://github.com/jsksjosk199-lang/readme-replay/issues/2#issuecomment-8175451254" data-zh="复跑命令">See the command</a>
     <span aria-hidden="true"> · </span>
     <a class="hint" href="https://github.com/DioExodus99/codex-oss-starter/blob/e68bce716c635698994bc65468dae89a8faa60ce/test_bundle.py#L171-L199" data-zh="上游的四组测试">Starter’s four tests</a>
+  </div>
+  <div id="check-scope" hidden>
+    <div class="try-presets" role="group" aria-label="Output to check">
+      <button type="button" id="scope-all" aria-pressed="true"><b data-zh="整段输出">Whole output</b><span></span></button>
+      <button type="button" id="scope-last" aria-pressed="false"><b data-zh="只看末行">Last line</b><span></span></button>
+    </div>
+    <p class="hint" id="scope-tip" data-zh="仅当最后一行是摘要时才这样筛选。复制的 JSON 只包含检查文字，不会筛选行。">Use the last line only when it contains the summary. The copied JSON lists the strings and cannot select a line.</p>
+    <a class="hint" href="https://github.com/jsksjosk199-lang/readme-replay/blob/main/docs/final-summary.md" data-zh="在 Bash 中筛选末行并保留失败状态">Filter the last line in Bash and keep the exit status</a>
   </div>
   <div class="try-inputs">
     <div>
@@ -498,7 +520,7 @@ stashpad doctor --client</textarea>
   pause();
 })();
 </script>
-<script src="output-preview.js?v=6"></script>
+<script src="output-preview.js?v=7"></script>
 <script src="inspect/steps.js?v=1"></script>
 <script src="translation-preview.js?v=1"></script>
 </body>

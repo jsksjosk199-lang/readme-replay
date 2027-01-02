@@ -1,7 +1,13 @@
 // A text-only preview of parse_expect_all and missing_literals in replay.py.
 (() => {
   "use strict";
-  function preview(stdout, required) {
+  // Like tail -n 1 on LF/CRLF output. A blank last line must stay blank.
+  function lastLine(text) {
+    const lines = text.replace(/\r\n?/g, "\n").split("\n");
+    if (lines[lines.length - 1] === "") lines.pop();
+    return lines.pop() || "";
+  }
+  function preview(stdout, required, lastOnly = false) {
     if (stdout.length > 262144) return { error: "sample" };
     if (required.length > 16384) return { error: "size" };
     const items = required.replace(/\r\n?/g, "\n").replace(/\n$/, "").split("\n");
@@ -15,6 +21,7 @@
     }
     const json = JSON.stringify(items);
     if (new TextEncoder().encode(json).length > 16384) return { error: "size" };
+    if (lastOnly) stdout = lastLine(stdout);
     const missing = [];
     items.forEach((item, i) => {
       if (!stdout.includes(item)) missing.push(i + 1);
@@ -33,7 +40,7 @@
     log: rows.map(([id, status, total]) => id + " status=" + status + " total=" + total + " items").join("\n"),
     hits: rows.filter(([, status, total]) => status === "ready" && total === 3).map(([id]) => id)
   }));
-  // Starter's four summaries (issue #2). Only the first uses the unmodified example.
+  // Starter at 483fcc1 (issue #2). The fifth report includes its diagnostics.
   const expectedLinks = "New problems: 0.\nPossible retargets: 1.";
   const linkCases = [
     ["original", 0, 1], ["restored", 0, 0], ["broken", 1, 1], ["both", 1, 0],
@@ -41,6 +48,10 @@
     key, required: expectedLinks,
     stdout: "New problems: " + problems + ". No longer reported: 0. Possible retargets: " + moves + ".",
   }));
+  linkCases.push({
+    key: "filename", required: expectedLinks,
+    stdout: "index.md:5: missing docs/New problems: 0.md\nindex.md:3: check guide.md#setup (review #setup-1) [guide.md before line 1, now lands on line 1, same section body on line 5]\nNew problems: 1. No longer reported: 0. Possible retargets: 1.",
+  });
   if (typeof module === "object" && module.exports) {
     module.exports = preview;
     module.exports.attempts = attempts;
@@ -77,6 +88,11 @@
   const linkChoices = byId("link-options").querySelectorAll("button");
   if (zh) byId("link-options").setAttribute("aria-label", "链接报告示例");
   let linkExample = null;
+  const scope = byId("check-scope");
+  const all = byId("scope-all");
+  const last = byId("scope-last");
+  if (zh) scope.querySelector('[role="group"]').setAttribute("aria-label", "选择检查范围");
+  let lastOnly = false;
   if (zh) byId("attempt-options").setAttribute("aria-label", "尝试示例");
   function explainExample() {
     if (linkExample && (stdout.value !== linkExample.stdout || required.value !== linkExample.required)) {
@@ -88,11 +104,13 @@
       section.dataset.example = "links";
       byId("trap").hidden = byId("attempt-demo").hidden = true;
       linkChoices.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.linkCase === linkExample.key)));
-      title.textContent = zh ? "四次都返回 0，哪份结果对？" : "All four exited 0. Which report matches?";
+      title.textContent = zh ? "五次都返回 0，哪份结果对？" : "All five exited 0. Which report matches?";
       intro.textContent = zh
-        ? "示例应该提示一处链接跳转变化，同时没有新增问题。切换四份实测摘要，看看两项检查各自拦住什么。"
-        : "The example should flag one possible section move and zero new problems. Compare the saved summaries to see why both checks matter.";
+        ? "我们希望看到 1 处跳转变化，且没有新增问题。试试第五个示例，比较整段输出和末行。"
+        : "The example should flag one possible section move and zero new problems. Try the filename example and compare both scopes.";
       const messages = {
+        filename: ["The filename supplies “New problems: 0.” The last line reports one new problem.",
+          "文件名里出现了 New problems: 0.，末行却显示新增了 1 个问题。"],
         original: ["Both checks pass. The move appears and there are no new problems.", "两项都满足。发现一处跳转变化，没有新增问题。"],
         restored: ["The original guide is back. Check #2 catches the missing move.", "指南已还原。第 2 项发现预期中的跳转变化消失了。"],
         both: ["Both checks fail. There’s a new broken link (#1) and the expected move is gone (#2).",
@@ -160,7 +178,27 @@
   }
   function update() {
     explainExample();
-    const check = preview(stdout.value, required.value);
+    const whole = preview(stdout.value, required.value);
+    const canFilter = !whole.error && !["attempts", "near-miss"].includes(section.dataset.example)
+      && stdout.value.replace(/\n$/, "").includes("\n");
+    scope.hidden = !canFilter;
+    if (!canFilter) lastOnly = false;
+    let check = whole;
+    if (canFilter) {
+      const ending = preview(stdout.value, required.value, true);
+      const count = item => (item.total - item.missing.length) + " / " + item.total;
+      all.querySelector("span").textContent = count(whole);
+      last.querySelector("span").textContent = count(ending);
+      all.setAttribute("aria-pressed", String(!lastOnly));
+      last.setAttribute("aria-pressed", String(lastOnly));
+      if (lastOnly) check = ending;
+    }
+    // Language links only carry the selected, known example. Never copy editor contents.
+    if (linkExample) {
+      const target = zh ? "?case=links" : "?lang=zh&case=links";
+      document.querySelector(".lang").href = target + "&report=" + linkExample.key
+        + (lastOnly ? "&scope=last" : "") + "#try-output";
+    }
     pending = check.missing || [];
     current = 0;
     markNext();
@@ -176,6 +214,12 @@
     const count = (total - missing.length) + " / " + total;
     const ids = missing.map(i => "#" + i).join(zh ? "、" : ", ");
     result.dataset.state = missing.length ? "missing" : "pass";
+    if (linkExample?.key === "filename" && !lastOnly) {
+      result.dataset.state = "misleading";
+      result.textContent = zh ? "整段输出匹配 2 / 2，但第 1 项来自文件名。请试试“只看末行”。"
+        : "Whole output matched 2 / 2, but #1 came from a filename. Try Last line.";
+      return;
+    }
     if (section.dataset.example === "attempts") {
       result.textContent = (zh ? "整段输出 · --expect-all 匹配 " : "Whole output · --expect-all matched ") + count;
       return;
@@ -183,8 +227,15 @@
     result.textContent = missing.length
       ? (zh ? "已匹配 " + count + "，缺少 " + ids : count + " matched · Missing " + ids)
       : (zh ? "全部匹配 " + count : "All matched · " + count);
+    if (canFilter) {
+      const label = lastOnly ? (zh ? "末行" : "Last line") : (zh ? "整段输出" : "Whole output");
+      result.textContent = label + " · " + result.textContent;
+    }
   }
+  all.addEventListener("click", () => { lastOnly = false; update(); });
+  last.addEventListener("click", () => { lastOnly = true; update(); });
   function sample(complete) {
+    lastOnly = false;
     stdout.value = complete ? "ready\ntotal=3" : "ready";
     required.value = "ready\ntotal=3";
     update();
@@ -210,13 +261,11 @@
     update();
   }
   byId("check-miss").addEventListener("click", nearMiss);
-  function showLinks(key) {
+  function showLinks(key, useLast = false) {
     const entry = linkCases.find(item => item.key === key);
     if (!entry) return;
     linkExample = entry;
-    // Only share a known example key across languages. Never copy the editor contents.
-    const otherLanguage = zh ? "?case=links" : "?lang=zh&case=links";
-    document.querySelector(".lang").href = otherLanguage + "&report=" + entry.key + "#try-output";
+    lastOnly = useLast;
     stdout.value = entry.stdout;
     required.value = entry.required;
     update();
@@ -254,7 +303,8 @@
   if (["links","near-miss","attempts","runs"].includes(preset)) {
     if (preset === "links") {
       const report = new URLSearchParams(location.search).get("report");
-      showLinks(linkCases.some(item => item.key === report) ? report : "broken");
+      showLinks(linkCases.some(item => item.key === report) ? report : "broken",
+        new URLSearchParams(location.search).get("scope") === "last");
     }
     else if (preset === "near-miss") nearMiss();
     else showAttempts(preset === "runs" ? "runs" : "split");
