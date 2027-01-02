@@ -93,15 +93,19 @@ class OutputPreviewTests(unittest.TestCase):
         script = "process.stdout.write(JSON.stringify(require(process.argv[1]).linkCases))"
         samples = json.loads(subprocess.check_output(
             ["node", "-e", script, str(PREVIEW)], timeout=15))
-        self.assertEqual([s["key"] for s in samples], ["original", "restored", "broken"])
+        self.assertEqual([s["key"] for s in samples], ["original", "restored", "broken", "both"])
         reports = self.preview([(s["stdout"], s["required"]) for s in samples])
-        self.assertEqual([r["missing"] for r in reports], [[], [2], [1]])
+        self.assertEqual([r["missing"] for r in reports], [[], [2], [1], [1, 2]])
         for sample, result in zip(samples, reports, strict=True):
             parts = RUNNER["parse_expect_all"](result["json"])
             self.assertEqual(parts, ["New problems: 0.", "Possible retargets: 1."])
             self.assertEqual(result["missing"], RUNNER["missing_literals"](
                 BytesIO(sample["stdout"].encode()), parts))
         self.assertIn("Possible retargets: 1.", samples[2]["stdout"])
+        self.assertEqual(
+            samples[3]["stdout"],
+            "New problems: 1. No longer reported: 0. Possible retargets: 0.",
+        )
 
 
 if __name__ == "__main__":

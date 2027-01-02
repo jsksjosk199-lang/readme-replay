@@ -119,7 +119,7 @@ a{color:var(--blue)}
   #try-output > .try-presets,#attempt-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
   #try-output #check-links{grid-column:1/-1}
   #link-demo{padding:.72rem}
-  #link-demo #link-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}
+  #link-demo #link-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
   #link-demo #link-options button{padding:.4rem .2rem;font-size:.87rem;overflow-wrap:anywhere}
   #try-output[data-example="attempts"] .try-inputs{margin-top:.8rem;gap:.55rem}
   #try-output[data-example="attempts"] textarea:not([readonly]){height:5.4rem;padding:.55rem;font-size:.88rem}
@@ -246,9 +246,12 @@ a{color:var(--blue)}
       <button type="button" data-link-case="original" data-zh="原始示例">Original</button>
       <button type="button" data-link-case="restored" data-zh="还原指南">Restore guide</button>
       <button type="button" data-link-case="broken" data-zh="新增断链">Add broken link</button>
+      <button type="button" data-link-case="both" data-zh="还原指南并保留断链">Restore guide + keep broken link</button>
     </div>
     <p id="link-verdict" aria-live="polite"></p>
-    <a class="hint" href="https://github.com/jsksjosk199-lang/readme-replay/issues/2#issuecomment-8175451254" data-zh="查看复跑命令和两组本地对照">See the commands and two local controls</a>
+    <a class="hint" href="https://github.com/jsksjosk199-lang/readme-replay/issues/2#issuecomment-8175451254" data-zh="复跑命令">See the command</a>
+    <span aria-hidden="true"> · </span>
+    <a class="hint" href="https://github.com/DioExodus99/codex-oss-starter/blob/e68bce716c635698994bc65468dae89a8faa60ce/test_bundle.py#L171-L199" data-zh="上游的四组测试">Starter’s four tests</a>
   </div>
   <div class="try-inputs">
     <div>
@@ -495,7 +498,7 @@ stashpad doctor --client</textarea>
   pause();
 })();
 </script>
-<script src="output-preview.js?v=5"></script>
+<script src="output-preview.js?v=6"></script>
 <script src="inspect/steps.js?v=1"></script>
 <script src="translation-preview.js?v=1"></script>
 </body>

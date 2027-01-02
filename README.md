@@ -17,6 +17,7 @@ In [Bash Handbook](docs/field-test.md#a-one-character-documentation-fix), `echo 
 | What do you want to check? | Start here |
 | --- | --- |
 | Can Replay find my command? | [Open Markdown](https://jsksjosk199-lang.github.io/readme-replay/inspect/?case=blank) or [get the offline inspector](https://jsksjosk199-lang.github.io/readme-replay/inspect/readme-replay-browser.zip) |
+| What if every run exits 0? | [Try a report that misses both checks](https://jsksjosk199-lang.github.io/readme-replay/?case=links&report=both#try-output) |
 | Did any Node tests actually run? | [Try a zero-test report](https://jsksjosk199-lang.github.io/readme-replay/node-test-summary/?case=empty) |
 | Do the translated steps agree? | [Compare Stashpad’s second step before and after the fix](https://jsksjosk199-lang.github.io/readme-replay/#translations) |
 | How can I repeat this before a release? | [Review a trusted-branch GitHub Actions check](docs/github-actions.md) |
@@ -149,7 +150,7 @@ SHA-256 for the v0.12.0 download is `e72a7428473416cb1bbb1a57e2d17323645cdae6474
 
 **Need two pieces of evidence from the same run?** With v0.12.0, use `--expect-all '["ready","total=3"]'` in place of `--expect`. A command that prints only `ready` fails even if it exits 0. The report identifies missing check #2. [CLI and GitHub Actions example](docs/github-actions.md#check-several-literals-in-one-run)
 
-[Compare three link reports](https://jsksjosk199-lang.github.io/readme-replay/?case=links#try-output). All three exited 0. Check both the expected section move and the absence of new problems.
+[Compare four link reports](https://jsksjosk199-lang.github.io/readme-replay/?case=links#try-output). All four commands exited 0. Only one report passed both checks. [Restore the guide and keep the broken link](https://jsksjosk199-lang.github.io/readme-replay/?case=links&report=both#try-output) to see both failures. [See the four cases in Starter’s test](https://github.com/DioExodus99/codex-oss-starter/blob/e68bce716c635698994bc65468dae89a8faa60ce/test_bundle.py#L171-L199).
 
 Choose one output check. Repeating `--expect`, `--expect-all` or `--min-node-passes` stops with exit 2 before execution or YAML generation.
 
